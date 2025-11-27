@@ -44,15 +44,15 @@ repos:
     hooks:
       - id: prettier
         name: Format frontend code (Prettier)
-        entry: bash -c 'cd frontend && npx prettier --write "${@#frontend/}"' --
+        entry: python .pre-commit-hooks/run-prettier.py
         language: system
         files: ^frontend/.*\.(ts|tsx|js|jsx|json|css|md)$
-        exclude: ^frontend/(node_modules|.next|package-lock\.json|package\.json)
+        exclude: ^frontend/(node_modules|.next|package-lock\.json)/
         pass_filenames: true
 
       - id: eslint
         name: Lint frontend code (ESLint)
-        entry: bash -c 'cd frontend && npx eslint --fix'
+        entry: python .pre-commit-hooks/run-eslint.py
         language: system
         files: ^frontend/.*\.(ts|tsx|js|jsx)$
         exclude: ^frontend/(node_modules|.next)/
