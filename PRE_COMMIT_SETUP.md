@@ -2,8 +2,6 @@
 
 This project uses [pre-commit](https://pre-commit.com/) to automatically lint and format code before commits.
 
-## Quick Setup
-
 ### 1. Install pre-commit
 
 ```bash
@@ -13,11 +11,10 @@ pip install pre-commit
 ### 2. Install the git hooks
 
 ```bash
-cd /home/dc/projects/cloud-app
 pre-commit install
 ```
 
-### 3. Install backend dependencies (optional, for local development)
+### 3. Install backend dependencies
 
 ```bash
 cd backend
@@ -44,7 +41,6 @@ Once installed, pre-commit will **automatically run** on every `git commit`:
 ```bash
 git add .
 git commit -m "Your commit message"
-# Pre-commit hooks will run automatically
 ```
 
 ### Manual run on all files
@@ -73,21 +69,6 @@ pre-commit run --files path/to/file.py path/to/file.tsx
 
 - **Prettier**: Code formatter for TS/TSX/JS/JSX/JSON/CSS (runs from frontend/node_modules)
 - **ESLint**: Linting with Next.js config (runs from frontend/node_modules)
-
-### General
-
-- Trailing whitespace removal
-- End-of-file fixer
-- YAML/JSON syntax checking
-- Large file check
-- Merge conflict detection
-
-## Important Notes
-
-- The frontend hooks use **local** Prettier and ESLint installations from `frontend/node_modules`
-- This avoids issues with the archived mirrors-prettier repository ([more info](https://github.com/pre-commit/mirrors-prettier))
-- Make sure to run `npm install` in the frontend directory before using pre-commit
-- **Cross-platform compatible**: Works on Linux, macOS, and Windows (uses Python wrapper scripts in `.pre-commit-hooks/`)
 
 ## Skipping hooks (not recommended)
 
