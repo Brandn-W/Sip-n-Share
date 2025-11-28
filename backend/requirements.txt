@@ -1,5 +1,8 @@
 # Uncomment to enable Azure Monitor OpenTelemetry
-# Ref: aka.ms/functions-azure-monitor-python 
-# azure-monitor-opentelemetry 
+# Ref: aka.ms/functions-azure-monitor-python
+# azure-monitor-opentelemetry
 
 azure-functions
+black
+flake8
+isort

@@ -1,0 +1,59 @@
+# Pre-commit hooks configuration
+# See https://pre-commit.com for more information
+
+repos:
+  # General checks for all files
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: mixed-line-ending
+
+  # Python backend formatting and linting
+  - repo: https://github.com/psf/black
+    rev: 24.10.0
+    hooks:
+      - id: black
+        name: Format Python code (Black)
+        files: ^backend/.*\.py$
+        language_version: python3
+
+  - repo: https://github.com/pycqa/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        name: Sort Python imports (isort)
+        files: ^backend/.*\.py$
+        args: ["--profile", "black"]
+
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.1.1
+    hooks:
+      - id: flake8
+        name: Lint Python code (Flake8)
+        files: ^backend/.*\.py$
+        args: ["--max-line-length=88", "--extend-ignore=E203,W503"]
+
+  # Frontend TypeScript/JavaScript formatting and linting
+  - repo: local
+    hooks:
+      - id: prettier
+        name: Format frontend code (Prettier)
+        entry: python .pre-commit-hooks/run-prettier.py
+        language: system
+        files: ^frontend/.*\.(ts|tsx|js|jsx|json|css|md)$
+        exclude: ^frontend/(node_modules|.next|package-lock\.json)/
+        pass_filenames: true
+
+      - id: eslint
+        name: Lint frontend code (ESLint)
+        entry: python .pre-commit-hooks/run-eslint.py
+        language: system
+        files: ^frontend/.*\.(ts|tsx|js|jsx)$
+        exclude: ^frontend/(node_modules|.next)/
+        pass_filenames: true
