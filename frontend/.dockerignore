@@ -1,0 +1,53 @@
+# Dependencies
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js
+.next
+out
+
+# Testing
+coverage
+.nyc_output
+
+# Development
+.env*.local
+.env
+*.log
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Documentation
+README.md
+*.md
+
+# Credentials and secrets (critical!)
+*.key
+*.pem
+*.p12
+*.json
+gcp-key.json
+gcp-key
+*-key.json
+credentials.json
+service-account*.json
+
+# CI/CD
+.gitlab-ci.yml
+.github
+.circleci
