@@ -1,0 +1,102 @@
+variables:
+  FRONTEND_IMAGE: "gcr.io/${GCP_PROJECT_ID}/${FRONTEND_SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+  FRONTEND_DIR: "frontend"
+  BACKEND_DIR: "backend"
+
+stages:
+  - build
+  - deploy
+
+build_frontend:
+  image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  stage: build
+  before_script:
+    # Must use 'cat' to avoid newline issues
+    - cat "$GCP_SA_KEY" > gcp-key.json
+    - gcloud auth activate-service-account --key-file=gcp-key.json
+    - rm -f gcp-key.json
+    - gcloud config set project "$GCP_PROJECT_ID"
+  script:
+    - cd ${FRONTEND_DIR}
+    - gcloud builds submit --tag ${FRONTEND_IMAGE}
+  only:
+    refs:
+      - main
+      - ci/cd
+    changes:
+      - frontend/**/*
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules/
+      - frontend/.next/cache/
+
+deploy_frontend_to_cloud_run:
+  image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  stage: deploy
+  before_script:
+    - cat "$GCP_SA_KEY" > gcp-key.json
+    - gcloud auth activate-service-account --key-file=gcp-key.json
+    - rm -f gcp-key.json
+    - gcloud config set project "$GCP_PROJECT_ID"
+    - gcloud config set run/region "$GCP_REGION"
+  script:
+    - gcloud run deploy ${FRONTEND_SERVICE_NAME}
+        --image ${FRONTEND_IMAGE}
+        --allow-unauthenticated
+        --platform managed
+        --region ${GCP_REGION}
+  needs:
+    - build_frontend
+  only:
+    refs:
+      - main
+      - ci/cd
+    changes:
+      - frontend/**/*
+
+
+build_backend:
+  image: alpine:latest
+  stage: build
+  before_script:
+    - apk add --no-cache zip
+  script:
+    - cd ${BACKEND_DIR}
+    - zip -r ../function_app.zip . -x "*.pyc" -x "__pycache__/*" -x "*/__pycache__/*" -x "local.settings.json" -x "*.md" -x ".venv/*" -x "venv/*" -x ".git/*" -x ".env*" -x "tests/*" -x "*.log"
+  artifacts:
+    paths:
+      - function_app.zip
+    expire_in: 1 hour
+  only:
+    refs:
+      - main
+      - ci/cd
+    changes:
+      - backend/**/*
+
+deploy_backend_to_azure_function_app:
+  image: mcr.microsoft.com/azure-cli:latest
+  stage: deploy
+  before_script:
+    - az login --service-principal
+        -u "$AZURE_CLIENT_ID"
+        -p "$AZURE_CLIENT_SECRET"
+        --tenant "$AZURE_TENANT_ID"
+  script:
+    - az functionapp deployment source config-zip
+        --resource-group "$AZURE_RESOURCE_GROUP"
+        --name "$AZURE_FUNCTION_APP_NAME"
+        --src function_app.zip
+  dependencies:
+    - build_backend
+  needs:
+    - build_backend
+  only:
+    refs:
+      - main
+      - ci/cd
+    changes:
+      - backend/**/*

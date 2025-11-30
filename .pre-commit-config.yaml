@@ -37,7 +37,7 @@ repos:
       - id: flake8
         name: Lint Python code (Flake8)
         files: ^backend/.*\.py$
-        args: ["--max-line-length=88", "--extend-ignore=E203,W503"]
+        args: ["--max-line-length=88", "--extend-ignore=E203,W503,E501"]
 
   # Frontend TypeScript/JavaScript formatting and linting
   - repo: local
