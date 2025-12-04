@@ -1,5 +1,12 @@
+spec:
+  inputs:
+    stage_to_run:
+      type: string
+      default: all
+      options: [test, build, deploy, all]
+---
 variables:
-  FRONTEND_IMAGE: "gcr.io/${GCP_PROJECT_ID}/${FRONTEND_SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+  FRONTEND_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/${FRONTEND_SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
   FRONTEND_DIR: "frontend"
   BACKEND_DIR: "backend"
 
@@ -10,17 +17,21 @@ stages:
 
 workflow:
   rules:
-    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "web"'
       when: always
     - when: never
 
-
 test_runner:
   stage: test
+  rules:
+    - if: '"$[[ inputs.stage_to_run ]]" == "test" || "$[[ inputs.stage_to_run ]]" == "all"'
+      when: always
+    - when: never
   script: echo "test runner works"
 
-build_frontend:
+build_and_deploy_frontend:
   image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  
   id_tokens:
     GCP_OIDC_TOKEN:
       aud: //iam.googleapis.com/projects/229254591976/locations/global/workloadIdentityPools/gitlab/providers/gitlab-repo
@@ -35,11 +46,13 @@ build_frontend:
 
   script:
     - cd ${FRONTEND_DIR}
-    - gcloud builds submit --tag ${FRONTEND_IMAGE}
+    - gcloud builds submit --tag ${FRONTEND_IMAGE} --suppress-logs --region=${GCP_REGION}
 
   after_script:
     - rm -f /tmp/oidc-token
   rules:
+    - if: '"$[[ inputs.stage_to_run ]]" == "build" || "$[[ inputs.stage_to_run ]]" == "all"'
+      when: always
     - changes:
         paths:
         - frontend/README.md
@@ -48,36 +61,6 @@ build_frontend:
         paths:
         - frontend/**/*
       when: always
-
-deploy_frontend_to_cloud_run:
-  image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-  id_tokens:
-    GCP_OIDC_TOKEN:
-      aud: //iam.googleapis.com/projects/229254591976/locations/global/workloadIdentityPools/gitlab/providers/gitlab-repo
-  stage: deploy
-  before_script:
-    - echo "$GCP_OIDC_TOKEN" > /tmp/oidc-token
-    - export GOOGLE_APPLICATION_CREDENTIALS="${CI_PROJECT_DIR}/gitlab-repo-oidc.json"
-    - gcloud auth login --cred-file="$GOOGLE_APPLICATION_CREDENTIALS"
-
-    - gcloud config set project "$GCP_PROJECT_ID"
-    - gcloud config set run/region "$GCP_REGION"
-    - gcloud auth list
-
-  script:
-    - gcloud run deploy ${FRONTEND_SERVICE_NAME}
-        --image ${FRONTEND_IMAGE}
-        --allow-unauthenticated
-        --platform managed
-        --region ${GCP_REGION}
-
-  dependencies:
-    - build_frontend
-  after_script:
-    - rm -f /tmp/oidc-token
-  needs:
-    - job: build_frontend
-      optional: true
 
 build_backend:
   image: alpine:latest
@@ -92,6 +75,8 @@ build_backend:
       - function_app.zip
     expire_in: 1 hour
   rules:
+    - if: '"$[[ inputs.stage_to_run ]]" == "build" || "$[[ inputs.stage_to_run ]]" == "all"'
+      when: always
     - changes:
         paths:
           - backend/README.md
@@ -118,9 +103,10 @@ deploy_backend_to_azure_function_app:
     - build_backend
   needs:
     - job: build_backend
-      optional: true
 
   rules:
+    - if: '"$[[ inputs.stage_to_run ]]" == "deploy" || "$[[ inputs.stage_to_run ]]" == "all"'
+      when: always
     - changes:
         paths:
           - backend/README.md

@@ -35,3 +35,12 @@ Thumbs.db
 # Azure Functions
 __azurite_*
 .venv/
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+terraform.tfstate
+terraform.tfstate.backup
+terraform.*.backup
+*.tfvars
+terraform.tfstate.lock.info
