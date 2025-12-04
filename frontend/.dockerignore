@@ -40,7 +40,6 @@ README.md
 *.key
 *.pem
 *.p12
-*.json
 gcp-key.json
 gcp-key
 *-key.json

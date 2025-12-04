@@ -1,0 +1,14 @@
+{
+  "universe_domain": "googleapis.com",
+  "type": "external_account",
+  "audience": "//iam.googleapis.com/projects/229254591976/locations/global/workloadIdentityPools/gitlab/providers/gitlab-repo",
+  "subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+  "token_url": "https://sts.googleapis.com/v1/token",
+  "service_account_impersonation_url": "https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/gitlab-deployer@sip-n-share.iam.gserviceaccount.com:generateAccessToken",
+  "credential_source": {
+    "file": "/tmp/oidc-token",
+    "format": {
+      "type": "text"
+    }
+  }
+}
