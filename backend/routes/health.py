@@ -1,6 +1,7 @@
 import logging
 
 import azure.functions as func
+from lib.cosmos import cosmos_container
 
 bp = func.Blueprint()
 
@@ -8,6 +9,9 @@ bp = func.Blueprint()
 @bp.route(route="http_trigger", auth_level=func.AuthLevel.FUNCTION)
 def http_trigger(req: func.HttpRequest) -> func.HttpResponse:
     logging.info("Python HTTP trigger function processed a request.")
+
+    items = list(cosmos_container.read_all_items())
+    logging.info(f"Items: {items}")
 
     name = req.params.get("name")
     if not name:

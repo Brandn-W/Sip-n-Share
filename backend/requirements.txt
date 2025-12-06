@@ -8,3 +8,5 @@ pyodbc
 sqlalchemy
 pymssql
 pre_commit
+azure-cosmos
+azure-keyvault-secrets
