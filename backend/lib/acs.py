@@ -1,4 +1,5 @@
 import datetime as dt
+from typing import TypedDict
 
 from azure.communication.identity import (
     CommunicationIdentityClient,
@@ -11,7 +12,13 @@ acs_client = CommunicationIdentityClient.from_connection_string(
 )
 
 
-def get_acs_token(acs_user_id: str | None):
+class AcsTokenResponse(TypedDict):
+    identity: str
+    token: str
+    expires_on: str
+
+
+def get_acs_token(acs_user_id: str | None) -> AcsTokenResponse:
     # 1. Create new ACS identity if needed
     if acs_user_id is None:
         identity = acs_client.create_user()
@@ -30,8 +37,9 @@ def get_acs_token(acs_user_id: str | None):
     if expires_at <= now:
         token_result = acs_client.get_token(identity, ["voip"])
 
-    return {
-        "identity": acs_user_id,
-        "token": token_result.token,
-        "expires_on": token_result.expires_on,
-    }
+    acs_token_response = AcsTokenResponse(
+        identity=acs_user_id,
+        token=token_result.token,
+        expires_on=token_result.expires_on,
+    )
+    return acs_token_response
