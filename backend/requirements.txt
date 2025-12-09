@@ -11,3 +11,4 @@ pre_commit
 azure-cosmos
 azure-keyvault-secrets
 azure-communication-identity
+azure-communication-rooms
