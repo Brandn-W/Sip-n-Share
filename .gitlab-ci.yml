@@ -7,6 +7,7 @@ spec:
 ---
 variables:
   FRONTEND_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/${FRONTEND_SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+  CI_NODE_PYTHON_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/ci-node-python:latest"
   FRONTEND_DIR: "frontend"
   BACKEND_DIR: "backend"
 
@@ -21,17 +22,45 @@ workflow:
       when: always
     - when: never
 
-test_runner:
+
+lint:
   stage: test
+  image: ${CI_NODE_PYTHON_IMAGE}
+
+  variables:
+    PRE_COMMIT_HOME: "${CI_PROJECT_DIR}/.cache/pre-commit"
+
+  cache:
+    - key: precommit-${CI_COMMIT_REF_SLUG}
+      paths:
+        - .cache/pre-commit
+      policy: pull-push
+
+    - key:
+        files:
+          - frontend/package-lock.json
+      paths:
+        - frontend/node_modules/
+      policy: pull-push
+
+
+  before_script:
+    - pip install pre-commit
+    - cd ${FRONTEND_DIR}
+    - npm ci
+    - cd ..
+  script:
+    - pre-commit install
+    - pre-commit run --all-files
+
   rules:
     - if: '"$[[ inputs.stage_to_run ]]" == "test" || "$[[ inputs.stage_to_run ]]" == "all"'
       when: always
     - when: never
-  script: echo "test runner works"
+
 
 build_and_deploy_frontend:
   image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-  
   id_tokens:
     GCP_OIDC_TOKEN:
       aud: //iam.googleapis.com/projects/229254591976/locations/global/workloadIdentityPools/gitlab/providers/gitlab-repo

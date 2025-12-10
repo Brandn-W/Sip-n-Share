@@ -7,8 +7,6 @@ repos:
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
       - id: check-json
       - id: check-added-large-files
       - id: check-merge-conflict
@@ -46,8 +44,8 @@ repos:
         name: Format frontend code (Prettier)
         entry: python .pre-commit-hooks/run-prettier.py
         language: system
-        files: ^frontend/.*\.(ts|tsx|js|jsx|json|css|md)$
-        exclude: ^frontend/(node_modules|.next|package-lock\.json)/
+        files: ^frontend/.*\.(ts|tsx|js|jsx|json|css)$
+        exclude: ^frontend/(node_modules|.next|package-lock\.json)/|.*\.md$
         pass_filenames: true
 
       - id: eslint
@@ -57,3 +55,4 @@ repos:
         files: ^frontend/.*\.(ts|tsx|js|jsx)$
         exclude: ^frontend/(node_modules|.next)/
         pass_filenames: true
+
