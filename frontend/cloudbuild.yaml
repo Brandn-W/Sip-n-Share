@@ -12,8 +12,8 @@ steps:
       - '--build-arg'
       - 'BUILDKIT_INLINE_CACHE=1'
       - '--file'
-      - 'frontend/Dockerfile'
-      - 'frontend'
+      - 'Dockerfile'
+      - '.'
     waitFor: ['-']
 
   - name: 'gcr.io/cloud-builders/docker'
