@@ -91,6 +91,15 @@ resource "azurerm_linux_function_app" "sip_n_share" {
     GOOGLE_PROVIDER_AUTHENTICATION_SECRET = "@Microsoft.KeyVault(SecretUri=https://cw2-keys.vault.azure.net/secrets/GOOGLE-PROVIDER-AUTHENTICATION-SECRET)"
     SQL_CONNECTION_STRING                 = "@Microsoft.KeyVault(SecretUri=https://cw2-keys.vault.azure.net/secrets/SQL-CONNECTION-STRING-ODBC)"
     VAULT_URL                             = "https://cw2-keys.vault.azure.net/"
+    location                              = azurerm_resource_group.default.location
+    UserContainerName                     = "users"
+    PostContainerName                     = "posts"
+    CommentsContainerName                 = "comments"
+    CommentLikesContainerName             = "commentLikes"
+    PostLikesContainerName                = "postLikes"
+    DeploymentURL                         = "https://sip-n-share.azurewebsites.net"
+    DatabaseName                          = "sip-n-share"
+    AzureCosmosDBConnectionString         = "@Microsoft.KeyVault(SecretUri=https://cw2-keys.vault.azure.net/secrets/COSMOS-DB-CONNECTION-STRING)"
   }
 
   lifecycle {
