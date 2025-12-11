@@ -6,22 +6,27 @@ spec:
       options: [test, build, deploy, all]
 ---
 variables:
-  FRONTEND_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/${FRONTEND_SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+  FRONTEND_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/${FRONTEND_SERVICE_NAME}:latest"
   CI_NODE_PYTHON_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/ci-node-python:latest"
   FRONTEND_DIR: "frontend"
   BACKEND_DIR: "backend"
+  GCP_PROJECT_NUMBER: "229254591976"
 
 stages:
   - test
   - build
   - deploy
 
+default:
+  id_tokens:
+    GCP_OIDC_TOKEN:
+      aud: //iam.googleapis.com/projects/${GCP_PROJECT_NUMBER}/locations/global/workloadIdentityPools/gitlab/providers/gitlab-repo
+
 workflow:
   rules:
     - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "web"'
       when: always
     - when: never
-
 
 lint:
   stage: test
@@ -59,23 +64,18 @@ lint:
     - when: never
 
 
-build_and_deploy_frontend:
+build_frontend:
   image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-  id_tokens:
-    GCP_OIDC_TOKEN:
-      aud: //iam.googleapis.com/projects/229254591976/locations/global/workloadIdentityPools/gitlab/providers/gitlab-repo
   stage: build
   before_script:
     - echo "$GCP_OIDC_TOKEN" > /tmp/oidc-token
     - export GOOGLE_APPLICATION_CREDENTIALS="${CI_PROJECT_DIR}/gitlab-repo-oidc.json"
     - gcloud auth login --cred-file="$GOOGLE_APPLICATION_CREDENTIALS"
-
     - gcloud config set project "$GCP_PROJECT_ID"
-    - gcloud auth list
 
   script:
     - cd ${FRONTEND_DIR}
-    - gcloud builds submit --tag ${FRONTEND_IMAGE} --suppress-logs --region=${GCP_REGION}
+    - gcloud builds submit --tag ${FRONTEND_IMAGE} --suppress-logs --region=${GCP_REGION} --config=cloudbuild.yaml --substitutions=_FRONTEND_IMAGE=${FRONTEND_IMAGE}
 
   after_script:
     - rm -f /tmp/oidc-token
@@ -90,6 +90,18 @@ build_and_deploy_frontend:
         paths:
         - frontend/**/*
       when: always
+
+deploy_frontend:
+  image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  stage: deploy
+  before_script:
+    - echo "$GCP_OIDC_TOKEN" > /tmp/oidc-token
+    - export GOOGLE_APPLICATION_CREDENTIALS="${CI_PROJECT_DIR}/gitlab-repo-oidc.json"
+    - gcloud auth login --cred-file="$GOOGLE_APPLICATION_CREDENTIALS"
+    - gcloud config set project "$GCP_PROJECT_ID"
+  script:
+    - gcloud run deploy ${FRONTEND_SERVICE_NAME} --image=${FRONTEND_IMAGE} --region=${GCP_REGION} --platform=managed --allow-unauthenticated
+
 
 build_backend:
   image: alpine:latest
@@ -115,7 +127,7 @@ build_backend:
           - backend/**/*
       when: always
 
-deploy_backend_to_azure_function_app:
+deploy_backend:
   image: mcr.microsoft.com/azure-cli:latest
   stage: deploy
   before_script:
