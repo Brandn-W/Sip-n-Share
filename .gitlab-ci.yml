@@ -75,7 +75,7 @@ build_frontend:
 
   script:
     - cd ${FRONTEND_DIR}
-    - gcloud builds submit --tag ${FRONTEND_IMAGE} --suppress-logs --region=${GCP_REGION} --config=cloudbuild.yaml --substitutions=_FRONTEND_IMAGE=${FRONTEND_IMAGE}
+    - gcloud builds submit --tag ${FRONTEND_IMAGE} --suppress-logs --config=cloudbuild.yaml --substitutions=_FRONTEND_IMAGE=${FRONTEND_IMAGE}
 
   after_script:
     - rm -f /tmp/oidc-token
