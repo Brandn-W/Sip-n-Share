@@ -43,4 +43,4 @@ terraform.tfstate
 terraform.tfstate.backup
 terraform.*.backup
 *.tfvars
-terraform.tfstate.lock.info
+**/*.tfstate.lock.info
