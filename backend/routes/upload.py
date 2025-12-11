@@ -2,6 +2,7 @@ import json
 import logging
 
 import azure.functions as func
+
 from lib.blob_client import get_blob_client
 from lib.creds import get_secret
 

@@ -2,10 +2,11 @@ import logging
 from contextlib import contextmanager
 from typing import Generator
 
-from lib.creds import get_secret
 from sqlalchemy import URL, create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
+
+from lib.creds import get_secret
 
 logger = logging.getLogger(__name__)
 

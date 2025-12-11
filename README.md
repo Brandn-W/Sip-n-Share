@@ -1,35 +1,42 @@
-## Cloud App Development CW2 Repo
+# Cloud App Development CW2 Repo
 
-`backend/` - has the backend logic (Python Azure Function App)
+## Base Setup
 
-`frontend/` - has the frontend logic (Next.js)
+### Root Folder [root](./)
 
-## Development Setup
+```bash
+npm install
+```
 
-### Running the Application
+### Backend Folder [backend](./backend)
 
-To run both the backend (Azure Function App) and frontend (Next.js) simultaneously:
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Frontend Folder [frontend](./frontend)
+
+```bash
+npm install
+```
+
+### Running the Application [root](./)
 
 ```bash
 npm run dev
 ```
 
-This will start:
+**Reason**: This will start the application.
+_Note: This will start the backend and frontend servers simultaneously._
 
-- Backend: Azure Function App on the default port (usually 7071)
-- Frontend: Next.js dev server on port 3000
+## Next Steps
 
-### Running Services Individually
+- [Setup pre-commit hooks](./docs/PRE_COMMIT_SETUP.md) (Recommended)
+- [Setup CI/CD](./docs/CI.md) (Optional)
+- [Setup Terraform](./docs/TERRAFORM.md) (Optional)
 
-- **Backend only**: `npm run dev:backend` or `cd backend && func start`
-- **Frontend only**: `npm run dev:frontend` or `cd frontend && npm run dev`
+## Troubleshooting
 
-### Prerequisites
-
-- Node.js and npm (for frontend and root scripts)
-- Python 3.9+ (for backend)
-- Azure Functions Core Tools (`func`) installed globally
-- Backend dependencies: `cd backend && pip install -r requirements.txt`
-- Frontend dependencies: `cd frontend && npm install`
-
-For pre-commit linting and formatting setup, see [PRE_COMMIT_SETUP.md](./PRE_COMMIT_SETUP.md)
+- `npm run dev` will not work if the backend or frontend folders are not set up, or if the virtual environment is not activated.
