@@ -3,28 +3,32 @@ spec:
     stage_to_run:
       type: string
       default: all
-      options: [test, build, deploy, all]
+      options: [lint, test, build, deploy, all]
 ---
 variables:
-  FRONTEND_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/${FRONTEND_SERVICE_NAME}:${CI_COMMIT_SHORT_SHA}"
+  FRONTEND_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/${FRONTEND_SERVICE_NAME}:latest"
   CI_NODE_PYTHON_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/ci-node-python:latest"
+  ALPINE_ZIP_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/alpine-zip:latest"
+  DEBIAN_AZ_IMAGE: "${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/debian-az:latest"
   FRONTEND_DIR: "frontend"
   BACKEND_DIR: "backend"
+  GCP_PROJECT_NUMBER: "229254591976"
+  GCP_WORKLOAD_IDENTITY_POOL_NAME: "gitlab"
+  GCP_WORKLOAD_IDENTITY_PROVIDER_NAME: "gitlab-repo"
 
 stages:
+  - lint
   - test
   - build
   - deploy
 
-workflow:
-  rules:
-    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main" || $CI_COMMIT_BRANCH == "main" || $CI_PIPELINE_SOURCE == "web"'
-      when: always
-    - when: never
+default:
+  id_tokens:
+    GCP_OIDC_TOKEN:
+      aud: //iam.googleapis.com/projects/${GCP_PROJECT_NUMBER}/locations/global/workloadIdentityPools/${GCP_WORKLOAD_IDENTITY_POOL_NAME}/providers/${GCP_WORKLOAD_IDENTITY_PROVIDER_NAME}
 
-
-lint:
-  stage: test
+lint_frontend:
+  stage: lint
   image: ${CI_NODE_PYTHON_IMAGE}
 
   variables:
@@ -43,7 +47,6 @@ lint:
         - frontend/node_modules/
       policy: pull-push
 
-
   before_script:
     - pip install pre-commit
     - cd ${FRONTEND_DIR}
@@ -51,51 +54,82 @@ lint:
     - cd ..
   script:
     - pre-commit install
-    - pre-commit run --all-files
+    - pre-commit run prettier --files $(git ls-files ${FRONTEND_DIR})
+    - pre-commit run eslint --files $(git ls-files ${FRONTEND_DIR})
 
   rules:
-    - if: '"$[[ inputs.stage_to_run ]]" == "test" || "$[[ inputs.stage_to_run ]]" == "all"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && ("$[[ inputs.stage_to_run ]]" == "lint" || "$[[ inputs.stage_to_run ]]" == "all")'
+      when: always
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
     - when: never
 
+lint_backend:
+  stage: lint
+  image: ${CI_NODE_PYTHON_IMAGE}
 
-build_and_deploy_frontend:
+  variables:
+    PRE_COMMIT_HOME: "${CI_PROJECT_DIR}/.cache/pre-commit"
+
+  cache:
+    - key: precommit-${CI_COMMIT_REF_SLUG}
+      paths:
+        - .cache/pre-commit
+      policy: pull-push
+
+  before_script:
+    - pip install pre-commit
+  script:
+    - pre-commit install
+    - pre-commit run black --files $(git ls-files ${BACKEND_DIR})
+    - pre-commit run flake8 --files $(git ls-files ${BACKEND_DIR})
+    - pre-commit run isort --files $(git ls-files ${BACKEND_DIR})
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && ("$[[ inputs.stage_to_run ]]" == "lint" || "$[[ inputs.stage_to_run ]]" == "all")'
+      when: always
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != "main"'
+      when: always
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - when: never
+
+build_frontend:
   image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-  id_tokens:
-    GCP_OIDC_TOKEN:
-      aud: //iam.googleapis.com/projects/229254591976/locations/global/workloadIdentityPools/gitlab/providers/gitlab-repo
   stage: build
   before_script:
     - echo "$GCP_OIDC_TOKEN" > /tmp/oidc-token
     - export GOOGLE_APPLICATION_CREDENTIALS="${CI_PROJECT_DIR}/gitlab-repo-oidc.json"
     - gcloud auth login --cred-file="$GOOGLE_APPLICATION_CREDENTIALS"
-
     - gcloud config set project "$GCP_PROJECT_ID"
-    - gcloud auth list
-
+  needs:
+    - lint_frontend
   script:
     - cd ${FRONTEND_DIR}
-    - gcloud builds submit --tag ${FRONTEND_IMAGE} --suppress-logs --region=${GCP_REGION}
+    - gcloud builds submit --suppress-logs --config=cloudbuild.yaml --substitutions=_FRONTEND_IMAGE=${FRONTEND_IMAGE}
 
   after_script:
     - rm -f /tmp/oidc-token
   rules:
-    - if: '"$[[ inputs.stage_to_run ]]" == "build" || "$[[ inputs.stage_to_run ]]" == "all"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && ("$[[ inputs.stage_to_run ]]" == "build" || "$[[ inputs.stage_to_run ]]" == "all")'
       when: always
-    - changes:
-        paths:
-        - frontend/README.md
-      when: never
-    - changes:
-        paths:
-        - frontend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
+    - when: never
 
 build_backend:
-  image: alpine:latest
+  image: ${ALPINE_ZIP_IMAGE}
   stage: build
-  before_script:
-    - apk add --no-cache zip
+  needs:
+    - lint_backend
   script:
     - cd ${BACKEND_DIR}
     - zip -r ../function_app.zip . -x "*.pyc" -x "__pycache__/*" -x "*/__pycache__/*" -x "local.settings.json" -x "*.md" -x ".venv/*" -x "venv/*" -x ".git/*" -x ".env*" -x "tests/*" -x "*.log"
@@ -104,19 +138,37 @@ build_backend:
       - function_app.zip
     expire_in: 1 hour
   rules:
-    - if: '"$[[ inputs.stage_to_run ]]" == "build" || "$[[ inputs.stage_to_run ]]" == "all"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && ("$[[ inputs.stage_to_run ]]" == "build" || "$[[ inputs.stage_to_run ]]" == "all")'
       when: always
-    - changes:
-        paths:
-          - backend/README.md
-      when: never
-    - changes:
-        paths:
-          - backend/**/*
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      when: manual
+    - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
+    - when: never
 
-deploy_backend_to_azure_function_app:
-  image: mcr.microsoft.com/azure-cli:latest
+deploy_frontend:
+  image: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  stage: deploy
+  before_script:
+    - echo "$GCP_OIDC_TOKEN" > /tmp/oidc-token
+    - export GOOGLE_APPLICATION_CREDENTIALS="${CI_PROJECT_DIR}/gitlab-repo-oidc.json"
+    - gcloud auth login --cred-file="$GOOGLE_APPLICATION_CREDENTIALS"
+    - gcloud config set project "$GCP_PROJECT_ID"
+  script:
+    - gcloud run deploy ${FRONTEND_SERVICE_NAME} --image=${FRONTEND_IMAGE} --region=${GCP_REGION} --platform=managed --allow-unauthenticated
+  after_script:
+    - rm -f /tmp/oidc-token
+  needs:
+    - build_frontend
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && ("$[[ inputs.stage_to_run ]]" == "deploy" || "$[[ inputs.stage_to_run ]]" == "all")'
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - when: never
+
+deploy_backend:
+  image: ${DEBIAN_AZ_IMAGE}
   stage: deploy
   before_script:
     - az login --service-principal
@@ -132,15 +184,9 @@ deploy_backend_to_azure_function_app:
     - build_backend
   needs:
     - job: build_backend
-
   rules:
-    - if: '"$[[ inputs.stage_to_run ]]" == "deploy" || "$[[ inputs.stage_to_run ]]" == "all"'
+    - if: '$CI_PIPELINE_SOURCE == "web" && ("$[[ inputs.stage_to_run ]]" == "deploy" || "$[[ inputs.stage_to_run ]]" == "all")'
       when: always
-    - changes:
-        paths:
-          - backend/README.md
-      when: never
-    - changes:
-        paths:
-          - backend/**/*
+    - if: '$CI_COMMIT_BRANCH == "main"'
       when: always
+    - when: never

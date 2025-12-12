@@ -105,7 +105,12 @@ resource "azurerm_linux_function_app" "sip_n_share" {
   lifecycle {
     ignore_changes = [
       app_settings["DEPLOYMENT_STORAGE_CONNECTION_STRING"],
+      app_settings["ContentSafetyEndpoint"],
+      app_settings["ContentSafetyKey"],
+      app_settings["TranslationEndpoint"],
+      app_settings["TranslationKey"],
       auth_settings_v2,
+      sticky_settings,
     ]
   }
 
