@@ -1,73 +1,53 @@
 data "azurerm_subscription" "current" {}
 
-resource "azurerm_role_assignment" "subscription_owners" {
-  for_each             = var.owners
-  scope                = data.azurerm_subscription.current.id
-  role_definition_name = "Owner"
-  principal_id         = each.value
-  description          = "Owner access for ${each.key} at subscription level"
+locals {
+  management_plane_roles = {
+    subscription   = { scope = data.azurerm_subscription.current.id, name = "Subscription" }
+    resource_group = { scope = azurerm_resource_group.default.id, name = "Resource Group" }
+  }
+
+  data_plane_roles = {
+    key_vault_data = { scope = azurerm_key_vault.cw2_keys.id, role = "Key Vault Administrator", name = "Key Vault - Administrator" }
+  }
 }
 
-resource "azurerm_role_assignment" "resource_group_owners" {
-  for_each             = var.owners
-  scope                = azurerm_resource_group.default.id
+resource "azurerm_role_assignment" "management_plane_resources" {
+  for_each = {
+    for combo in flatten([
+      for resource_key, resource in local.management_plane_roles : [
+        for owner_email, owner_id in var.owners : {
+          key          = "${resource_key}_${owner_email}"
+          scope        = resource.scope
+          principal_id = owner_id
+          description  = "Owner access for ${owner_email} on ${resource.name}"
+        }
+      ]
+    ]) : combo.key => combo
+  }
+
+  scope                = each.value.scope
   role_definition_name = "Owner"
-  principal_id         = each.value
-  description          = "Owner access for ${each.key} at resource group level"
+  principal_id         = each.value.principal_id
+  description          = each.value.description
 }
 
-resource "azurerm_role_assignment" "key_vault_owners" {
-  for_each             = var.owners
-  scope                = azurerm_key_vault.cw2_keys.id
-  role_definition_name = "Owner"
-  principal_id         = each.value
-  description          = "Owner access for ${each.key} on Key Vault"
-}
+resource "azurerm_role_assignment" "data_plane_resources" {
+  for_each = {
+    for combo in flatten([
+      for role_key, role_config in local.data_plane_roles : [
+        for owner_email, owner_id in var.owners : {
+          key          = "${role_key}_${owner_email}"
+          scope        = role_config.scope
+          role         = role_config.role
+          principal_id = owner_id
+          description  = "${role_config.name} access for ${owner_email}"
+        }
+      ]
+    ]) : combo.key => combo
+  }
 
-resource "azurerm_role_assignment" "storage_sipnshare_owners" {
-  for_each             = var.owners
-  scope                = azurerm_storage_account.sipnshare.id
-  role_definition_name = "Owner"
-  principal_id         = each.value
-  description          = "Owner access for ${each.key} on Storage Account (sipnshare)"
-}
-
-resource "azurerm_role_assignment" "storage_cw2b59e_owners" {
-  for_each             = var.owners
-  scope                = azurerm_storage_account.cw2b59e.id
-  role_definition_name = "Owner"
-  principal_id         = each.value
-  description          = "Owner access for ${each.key} on Storage Account (cw2b59e)"
-}
-
-resource "azurerm_role_assignment" "cosmosdb_owners" {
-  for_each             = var.owners
-  scope                = azurerm_cosmosdb_account.sip_n_share.id
-  role_definition_name = "Owner"
-  principal_id         = each.value
-  description          = "Owner access for ${each.key} on Cosmos DB"
-}
-
-resource "azurerm_role_assignment" "communication_owners" {
-  for_each             = var.owners
-  scope                = azurerm_communication_service.sip_n_share.id
-  role_definition_name = "Owner"
-  principal_id         = each.value
-  description          = "Owner access for ${each.key} on Communication Service"
-}
-
-resource "azurerm_role_assignment" "service_plan_owners" {
-  for_each             = var.owners
-  scope                = azurerm_service_plan.sip_n_share.id
-  role_definition_name = "Owner"
-  principal_id         = each.value
-  description          = "Owner access for ${each.key} on Service Plan"
-}
-
-resource "azurerm_role_assignment" "function_app_owners" {
-  for_each             = var.owners
-  scope                = azurerm_linux_function_app.sip_n_share.id
-  role_definition_name = "Owner"
-  principal_id         = each.value
-  description          = "Owner access for ${each.key} on Function App"
+  scope                = each.value.scope
+  role_definition_name = each.value.role
+  principal_id         = each.value.principal_id
+  description          = each.value.description
 }
