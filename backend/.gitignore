@@ -31,6 +31,7 @@ dist
 # Python Environments
 .env
 .venv
+COMP3207CW2
 env/
 venv/
 ENV/
@@ -46,3 +47,6 @@ __pycache__/
 __blobstorage__
 __queuestorage__
 __azurite_db*__.json
+
+# test directory, for now
+/tests
