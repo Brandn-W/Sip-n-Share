@@ -1,0 +1,271 @@
+import datetime
+import json
+import logging
+import os
+from enum import Enum
+
+import requests
+from azure.ai.contentsafety import ContentSafetyClient
+from azure.ai.contentsafety.models import AnalyzeTextOptions, TextCategory
+from azure.core.credentials import AzureKeyCredential
+from azure.core.exceptions import HttpResponseError
+from azure.cosmos import CosmosClient, PartitionKey
+from azure.cosmos.exceptions import CosmosHttpResponseError, CosmosResourceNotFoundError
+from shared_code.shared_definitions import *
+
+
+class Relation(Enum):
+    LT = 1
+    LEQ = 2
+    EQ = 3
+    GT = 4
+    GEQ = 5
+    NEQ = 6
+
+
+def hasUniqueUsername(username: str) -> bool:
+    try:
+        query_dict = {"username": (Relation.EQ, username)}
+        query_results_all = getFromTableByFilter(
+            os.environ["UserContainerName"], query_dict
+        )
+        logging.info(query_results_all)
+        return len(query_results_all) == 0
+    except Exception as e:
+        logging.info("Something went wrong.")
+        logging.error(e)
+        return False
+
+
+def promptExists(prompts: dict) -> bool:
+    try:
+        query_dict = {"texts": (Relation.EQ, prompts)}
+        query_results_all = getFromTableByFilter(
+            os.environ["PostContainerName"], query_dict
+        )
+        logging.info(query_results_all)
+        return len(query_results_all) > 0
+    except Exception as e:
+        logging.info("Something went wrong.")
+        logging.error(e)
+        return False
+
+
+def getRelationString(relationType: Relation) -> str:
+    match relationType:
+        case Relation.LT:
+            return "<"
+        case Relation.LEQ:
+            return "<="
+        case Relation.EQ:
+            return "="
+        case Relation.GT:
+            return ">"
+        case Relation.GEQ:
+            return ">="
+        case Relation.NEQ:
+            return "<>"
+
+
+def getValueString(value):
+    if isinstance(value, str):
+        return f'"{value}"'
+    else:
+        return value
+
+
+def buildQuery(table: str, query_filter: dict) -> str:
+    query = f"SELECT * FROM {table} t"
+    logging.info(query_filter)
+    logging.info(len(query_filter))
+    if len(query_filter) > 0:
+        query += " WHERE "
+        for param in query_filter.keys():
+            query += f" t.{param} {getRelationString(query_filter[param][0])} {getValueString(query_filter[param][1])}"
+            query += " AND "
+    query = query.removesuffix(" AND ")
+    logging.info(query)
+    return query
+
+
+def getProxy(table: str):
+    if table == os.environ["PostContainerName"]:
+        return PostContainerProxy
+    if table == os.environ["UserContainerName"]:
+        return UserContainerProxy
+    if table == os.environ["CommentsContainerName"]:
+        return CommentsContainerProxy
+    if table == os.environ["CommentLikesContainerName"]:
+        return CommentLikesContainerProxy
+    if table == os.environ["PostLikesContainerName"]:
+        return PostLikesContainerProxy
+
+
+def getFromTableByFilter(table: str, query_filter: dict):
+    try:
+        query_results_all = []
+        for queried_item in getProxy(table).query_items(
+            query=buildQuery(table, query_filter),
+            enable_cross_partition_query=True,
+        ):
+            # logging.info(json.dumps(queried_item, indent=True))
+            query_results_all.append(json.loads(json.dumps(queried_item, indent=True)))
+        return query_results_all
+    except Exception as e:
+        logging.error(e)
+        return []
+
+
+def getGeneralQuery(query: str):
+    query_results_all = []
+    logging.info(query)
+    for queried_item in PostContainerProxy.query_items(
+        query=query,
+        enable_cross_partition_query=True,
+    ):
+        print(json.dumps(queried_item, indent=True))
+        query_results_all.append(json.loads(json.dumps(queried_item, indent=True)))
+    return query_results_all
+
+
+def format_translations(text, detectedLanguage, translations):
+    formatted_translations = []
+    for translation in translations:
+        if translation["to"] != detectedLanguage["language"]:
+            formatted_translations.append(
+                {"language": translation["to"], "text": translation["text"]}
+            )
+        else:
+            formatted_translations.append({"language": translation["to"], "text": text})
+    return formatted_translations
+
+
+def remove_duplicates(xs: list):
+    seen = dict()
+    y = []
+    for x in xs:
+        if not seen.get(x):
+            seen[x] = True
+            y.append(x)
+    return y
+
+
+def unsupported_language(translation: dict) -> bool:
+    return (
+        translation["score"] < 0.2 or translation["language"] not in supported_languages
+    )
+
+
+def getModerationInfo(prompt):
+    key = os.environ["ContentSafetyKey"]
+    endpoint = os.environ["ContentSafetyEndpoint"]
+    client = ContentSafetyClient(endpoint, AzureKeyCredential(key))
+    logging.info(f"all texts: {prompt['texts']}")
+    prompt_text = prompt["texts"][0]["text"]  # moderating only English text. Yay!
+    logging.info(f"moderating text: {prompt_text}")
+    request = AnalyzeTextOptions(text=prompt_text)
+    # Analyze text
+    try:
+        response = client.analyze_text(request)
+    except HttpResponseError as e:
+        logging.error(f"Text analysis failed. {e}")
+        raise
+    except Exception as e:
+        logging.error(f"Some error occured. {e}")
+        raise
+
+    logging.info(f"response: {response}")
+
+    for responseCategory in response.categories_analysis:
+        match responseCategory.category:
+            case TextCategory.HATE:
+                hate_result = responseCategory
+            case TextCategory.SELF_HARM:
+                self_harm_result = responseCategory
+            case TextCategory.SEXUAL:
+                sexual_result = responseCategory
+            case TextCategory.VIOLENCE:
+                violence_result = responseCategory
+
+    avg = (
+        violence_result.severity
+        + sexual_result.severity
+        + self_harm_result.severity
+        + hate_result.severity
+    ) / 4
+    logging.info(f"avg: {avg}")
+    return (avg > 2, avg)
+
+
+def getSQLArrayString(xs: str) -> str:
+    logging.info(xs)
+    # xs = xs.split(",")
+    final = "["
+    for x in xs:
+        final += f'"{x}"'
+        final += ","
+    final = final.removesuffix(",")
+    final += "]"
+    return final
+
+
+def translate_text(text: str):
+    body = [{"text": text}]
+    logging.info(f"[translate text] params: {params}")
+    logging.info(f"[translate text] headers: {headers}")
+    logging.info(f"[translate text] body: {body}")
+    return requests.post(
+        os.environ["TranslationEndpoint"], params=params, headers=headers, json=body
+    )
+
+
+def valid_details(username, password):
+    if not (5 <= len(username) < 13):
+        raise InvalidUsernameError()
+
+    if not (8 <= len(password) < 13):
+        raise InvalidPasswordError()
+
+    return True
+
+
+def createUserBody(username: str, password: str):
+    body = {
+        "username": username,
+        "password": password,
+        "displayName": username,
+        "bio": "Hey! I am new to SipNShare!",
+        "avatarURL": "https://static.wikia.nocookie.net/onepiece/images/6/6d/Monkey_D._Luffy_Anime_Post_Timeskip_Infobox.png/revision/latest?cb=20240306200817",
+        "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"),
+    }
+    return body
+
+
+def createPostBody(username: str, translations):
+    body = {
+        "username": username,
+        "texts": translations,
+        "mediaJSON": [],
+        "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"),
+    }
+    return body
+
+
+def createCommentBody(username: str, post, repliesTo, translations):
+    body = {
+        "username": username,
+        "texts": translations,
+        "postId": post,
+        "repliesTo": repliesTo,
+        "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"),
+    }
+    return body
+
+
+def createLikeBody(liked, username, liking):
+    body = {
+        "username": username,
+        f"{liking}Id": liked,
+        "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"),
+    }
+    return body
