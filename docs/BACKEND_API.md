@@ -47,7 +47,8 @@ This API returns HTTP 200 for all logic flows (success and validation errors) an
 Returns when the username is unique and meets all validation criteria.
 - Status Code: `200 OK`
 - Content-Type: `application/json`
-Response Body:
+
+**Response Body:**
 
 ```JSON
 {
@@ -112,7 +113,7 @@ Returns when an unhandled exception occurs (e.g., database connection failure).
 
 Status Code: `500 Internal Server Error`
 
-Response Body:
+**Response Body:**
 
 ```JSON
 {
@@ -172,7 +173,7 @@ Status Code: 200 OK
 
 Content-Type: application/json
 
-Response Body: The body object contains the full user record retrieved from the database.
+**Response Body:** The body object contains the full user record retrieved from the database.
 
 ```JSON
 
@@ -196,7 +197,7 @@ Returns when no matching user is found, or if the password does not match the us
 
 Status Code: 200 OK
 
-Response Body:
+**Response Body:**
 
 ```JSON
 
@@ -211,7 +212,7 @@ Returns when an unhandled exception occurs (e.g., database connection failure).
 
 Status Code: 500 Internal Server Error
 
-Response Body:
+**Response Body:**
 
 ```JSON
 
@@ -365,7 +366,7 @@ The request body must be a JSON object containing the post content and author:
   "username": "LuffyKing",
   "text": "I'm going to become the King of the Pirates! Does anyone know where the best meat is in this town?"
 }
-````
+```
 
 -----
 
