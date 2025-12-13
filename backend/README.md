@@ -4,13 +4,13 @@
 Contains all the backend logic for the project.
 
 ## Installing requirements:
-Execute from backend folder
+Execute from `backend` folder
 ```bash
 pip install -r requirements.txt
 ```
 
 ## Deployment:
-Execute from backend folder.
+Execute from `backend` folder.
 ```bash
 func azure functionapp publish sip-n-share
 ```
