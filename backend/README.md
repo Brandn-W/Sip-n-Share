@@ -10,9 +10,9 @@ pip install -r requirements.txt
 ```
 
 ## Deployment:
-Execute from backend folder. <APPNAME> is undefined as of yet since none has been created
+Execute from backend folder.
 ```bash
-func azure functionapp publish <APPNAME>
+func azure functionapp publish sip-n-share
 ```
 
 ## Roadmap
