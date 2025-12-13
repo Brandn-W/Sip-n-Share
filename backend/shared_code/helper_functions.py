@@ -279,7 +279,7 @@ def createComment(req: func.HttpRequest) -> func.HttpResponse:
                 body=json.dumps(
                     {
                         "result": False,
-                        "msg": "Prompt less than 20 characters or more than 120 characters",
+                        "msg": "Prompt less than 20 characters or more than 50000 characters",
                     }
                 ),
                 mimetype="application/json",
