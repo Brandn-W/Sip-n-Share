@@ -12,6 +12,7 @@ from azure.core.exceptions import HttpResponseError
 from azure.cosmos import CosmosClient, PartitionKey
 from azure.cosmos.exceptions import CosmosHttpResponseError, CosmosResourceNotFoundError
 from shared_code.shared_definitions import *
+import azure.functions as func
 
 
 class Relation(Enum):
@@ -269,3 +270,113 @@ def createLikeBody(liked, username, liking):
         "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"),
     }
     return body
+
+def createComment(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        req_body = req.get_json()
+        if not (20 <= len(req_body["text"]) < 50000):
+            return func.HttpResponse(
+                body=json.dumps(
+                    {
+                        "result": False,
+                        "msg": "Prompt less than 20 characters or more than 120 characters",
+                    }
+                ),
+                mimetype="application/json",
+            )
+        strings = req_body["text"].split()
+        if not len(strings) < 1000:
+            return func.HttpResponse(
+                body=json.dumps(
+                    {"result": False, "msg": "Prompt over the string limit (1000)"}
+                ),
+                mimetype="application/json",
+            )
+        response = translate_text(req_body["text"])
+        translation_result = response.json()[0]
+        logging.info(translation_result)
+        if unsupported_language(translation_result["detectedLanguage"]):
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Unsupported language"}),
+                mimetype="application/json",
+            )
+        logging.info("formatting translations...")
+        translations = format_translations(
+            req_body["text"],
+            translation_result["detectedLanguage"],
+            translation_result["translations"],
+        )
+        usernameExists = not hasUniqueUsername(req_body["username"])
+        if usernameExists:
+            post_json = createCommentBody(
+                req_body["username"],
+                req_body["post"],
+                req_body["repliesTo"],
+                translations,
+            )
+            CommentsContainerProxy.create_item(
+                body=post_json, enable_automatic_id_generation=True
+            )
+            logging.info("post commenting successful.")
+            return func.HttpResponse(
+                body=json.dumps({"result": True, "msg": "OK"}),
+                mimetype="application/json",
+            )
+        else:
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Player does not exist"}),
+                mimetype="application/json",
+            )
+    except Exception as e:
+        logging.error(e)
+        return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": e.__str__}),
+            mimetype="application/json",
+            status_code=500,
+        )
+
+def like(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        req_body = req.get_json()
+        postToLike = req_body.get("postToLike")
+        commentToLike = req_body.get("commentToLike")
+
+        # If they are both null, return an error
+        # If neither of them are null, return an error
+        if (postToLike is None and commentToLike is None) or (
+            postToLike is not None and commentToLike is not None
+        ):
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Invalid like subject"}),
+                mimetype="application/json",
+            )
+        elif postToLike is not None:
+            proxy = PostLikesContainerProxy
+            liked = postToLike
+            liking = "post"
+        elif commentToLike is not None:
+            proxy = CommentLikesContainerProxy
+            liked = commentToLike
+            liking = "comment"
+        # For the non-null of the two, select its container proxy
+        usernameExists = not hasUniqueUsername(req_body["username"])
+        if usernameExists:
+            like_json = createLikeBody(liked, req_body["username"], liking)
+            proxy.create_item(body=like_json, enable_automatic_id_generation=True)
+            logging.info(f"{liking} upvoting successful.")
+            return func.HttpResponse(
+                body=json.dumps({"result": True, "msg": "OK"}),
+                mimetype="application/json",
+            )
+        else:
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Player does not exist"}),
+                mimetype="application/json",
+            )
+    except Exception as e:
+        logging.error(e)
+        return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": e.__str__}),
+            mimetype="application/json",
+            status_code=500,
+        )
