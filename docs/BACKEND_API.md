@@ -267,7 +267,7 @@ The request body must be a JSON object. The `username` is required to identify t
 {
   "username": "LuffyKing",
   "bio": "I found the One Piece!",
-  "avatar": "[https://new-image-url.com/gear5.png](https://new-image-url.com/gear5.png)"
+  "avatar": "[https://new-image-url.com/gear5.png]"
 }
 ```
 ## Responses
