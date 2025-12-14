@@ -3,14 +3,14 @@ import logging
 
 import azure.functions as func
 
-from backend.shared_code.helper_functions import (
+from shared_code.helper_functions import (
     createPostBody,
     format_translations,
     hasUniqueUsername,
     translate_text,
     unsupported_language,
 )
-from backend.shared_code.shared_definitions import PostContainerProxy
+from shared_code.shared_definitions import PostContainerProxy
 
 bp = func.Blueprint()
 
