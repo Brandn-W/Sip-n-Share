@@ -4,8 +4,8 @@ import os
 
 import azure.functions as func
 
-from backend.shared_code.helper_functions import Relation, getFromTableByFilter
-from backend.shared_code.shared_definitions import UserContainerProxy
+from shared_code.helper_functions import Relation, getFromTableByFilter
+from shared_code.shared_definitions import UserContainerProxy
 
 bp = func.Blueprint()
 

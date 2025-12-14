@@ -1,6 +1,6 @@
 import azure.functions as func
 
-from backend.shared_code.helper_functions import createComment
+from shared_code.helper_functions import createComment
 
 bp = func.Blueprint()
 
