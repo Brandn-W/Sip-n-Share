@@ -1,9 +1,18 @@
+import json
 import logging
 
 import azure.functions as func
 
-from shared_code.helper_functions import *
-from shared_code.shared_definitions import *
+from backend.shared_code.helper_functions import (
+    createUserBody,
+    hasUniqueUsername,
+    valid_details,
+)
+from backend.shared_code.shared_definitions import (
+    InvalidPasswordError,
+    InvalidUsernameError,
+    UserContainerProxy,
+)
 
 bp = func.Blueprint()
 

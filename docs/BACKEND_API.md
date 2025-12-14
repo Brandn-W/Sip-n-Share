@@ -2,7 +2,7 @@
 
 ## User Registration
 
-**Endpoint:** `user/register`  
+**Endpoint:** `user/register`
 **Version:** 1.0
 
 Registers a new user in the SipNShare system. This function validates the uniqueness of the username and enforces character length constraints on credentials before creating a user document in the database with default profile settings.
@@ -123,8 +123,8 @@ Status Code: `500 Internal Server Error`
 ```
 
 # User Login
- 
-**Endpoint:** `user/login`  
+
+**Endpoint:** `user/login`
 **Version:** 1.0
 
 ## Overview
@@ -226,7 +226,7 @@ Here is the API reference documentation for the `user/update` function.
 
 # Updating User Profiles
 
-**Endpoint:** `/user/update`  
+**Endpoint:** `/user/update`
 **Version:** 1.0
 
 ## Overview
@@ -322,7 +322,7 @@ Returns when an unhandled exception occurs (e.g., database connection failure).
 
 # Creating Posts
 
-**Endpoint:** `post/create`  
+**Endpoint:** `post/create`
 **Version:** 1.0
 
 ## Overview
@@ -465,8 +465,8 @@ These endpoints allow users to "upvote" or "like" content. There are distinct en
 
 ## 1. Like Post
 
-**Endpoint:** `post/like`  
-**Method:** `POST`  
+**Endpoint:** `post/like`
+**Method:** `POST`
 **Auth Level:** `Anonymous`
 
 ### Request
@@ -493,8 +493,8 @@ These endpoints allow users to "upvote" or "like" content. There are distinct en
 
 ## 2\. Like Comment
 
-**Endpoint:** `comment/like`  
-**Method:** `POST`  
+**Endpoint:** `comment/like`
+**Method:** `POST`
 **Auth Level:** `Anonymous`
 
 ### Request
@@ -599,8 +599,8 @@ These endpoints allow users to add comments to a post or reply to existing comme
 
 ## 1. Create Post Comment
 
-**Endpoint:** `post/comment`  
-**Method:** `POST`  
+**Endpoint:** `post/comment`
+**Method:** `POST`
 **Auth Level:** `Anonymous`
 
 Used when a user creates a top-level comment directly on a post.
@@ -609,8 +609,8 @@ Used when a user creates a top-level comment directly on a post.
 
 ## 2. Reply to Comment
 
-**Endpoint:** `comment/reply`  
-**Method:** `POST`  
+**Endpoint:** `comment/reply`
+**Method:** `POST`
 **Auth Level:** `Anonymous`
 
 Used when a user is replying to a specific existing comment.

@@ -1,14 +1,8 @@
-import logging
-
 import azure.functions as func
 
-from shared_code.helper_functions import *
-from shared_code.shared_definitions import *
+from backend.shared_code.helper_functions import like
 
 bp = func.Blueprint()
-
-
-
 
 
 @bp.route(
@@ -18,5 +12,3 @@ bp = func.Blueprint()
 )
 def upvotePost(req: func.HttpRequest) -> func.HttpResponse:
     return like(req)
-
-

@@ -1,0 +1,11 @@
+# Ignore backend directory - prettier should only format frontend files
+backend/
+
+# Ignore requirements.txt files anywhere
+**/requirements.txt
+
+# Ignore other common non-code files
+*.md
+*.log
+*.lock
+package-lock.json

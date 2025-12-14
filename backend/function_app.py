@@ -1,16 +1,16 @@
 import azure.functions as func
 
+from routes.comment_like import bp as comment_like_bp
 from routes.comment_reply import bp as comment_reply_bp
-from routes.post_comment import bp as post_comment_bp
 from routes.create import bp as create_bp
 from routes.health import bp as health_bp
-from routes.post_like import bp as post_like_bp
 from routes.login import bp as login_bp
+from routes.post_comment import bp as post_comment_bp
+from routes.post_like import bp as post_like_bp
 from routes.register import bp as register_bp
 from routes.upload import bp as upload_bp
 from routes.userUpdate import bp as user_update_bp
 from routes.welcome import bp as welcome_bp
-from routes.comment_like import bp as comment_like_bp
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.FUNCTION)
 

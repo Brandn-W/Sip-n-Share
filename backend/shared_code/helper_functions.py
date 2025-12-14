@@ -4,15 +4,25 @@ import logging
 import os
 from enum import Enum
 
+import azure.functions as func
 import requests
 from azure.ai.contentsafety import ContentSafetyClient
 from azure.ai.contentsafety.models import AnalyzeTextOptions, TextCategory
 from azure.core.credentials import AzureKeyCredential
 from azure.core.exceptions import HttpResponseError
-from azure.cosmos import CosmosClient, PartitionKey
-from azure.cosmos.exceptions import CosmosHttpResponseError, CosmosResourceNotFoundError
-from shared_code.shared_definitions import *
-import azure.functions as func
+
+from shared_code.shared_definitions import (
+    CommentLikesContainerProxy,
+    CommentsContainerProxy,
+    InvalidPasswordError,
+    InvalidUsernameError,
+    PostContainerProxy,
+    PostLikesContainerProxy,
+    UserContainerProxy,
+    headers,
+    params,
+    supported_languages,
+)
 
 
 class Relation(Enum):
@@ -271,6 +281,7 @@ def createLikeBody(liked, username, liking):
     }
     return body
 
+
 def createComment(req: func.HttpRequest) -> func.HttpResponse:
     try:
         req_body = req.get_json()
@@ -334,6 +345,7 @@ def createComment(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
             status_code=500,
         )
+
 
 def like(req: func.HttpRequest) -> func.HttpResponse:
     try:
