@@ -1,10 +1,9 @@
 import json
 import os
 from pathlib import Path
-from typing import Optional
 
 
-def get_secret(key: str, default: Optional[str] = None) -> Optional[str]:
+def get_secret(key: str, default: str = "") -> str:
     """
     Get a secret/configuration value from function app
     environment variables or local.settings.json.

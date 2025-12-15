@@ -1,3 +1,5 @@
+Create a copy of this file in the backend folder and name it local.settings.json.
+
 {
   "IsEncrypted": false,
   "Values": {

@@ -3,15 +3,15 @@ import logging
 
 import azure.functions as func
 
+from lib.cosmos import UserContainerProxy
+from lib.errors import (
+    InvalidPasswordError,
+    InvalidUsernameError,
+)
 from shared_code.helper_functions import (
     createUserBody,
     hasUniqueUsername,
     valid_details,
-)
-from shared_code.shared_definitions import (
-    InvalidPasswordError,
-    InvalidUsernameError,
-    UserContainerProxy,
 )
 
 bp = func.Blueprint()

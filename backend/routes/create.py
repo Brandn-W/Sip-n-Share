@@ -3,6 +3,7 @@ import logging
 
 import azure.functions as func
 
+from lib.cosmos import PostContainerProxy
 from shared_code.helper_functions import (
     createPostBody,
     format_translations,
@@ -10,7 +11,6 @@ from shared_code.helper_functions import (
     translate_text,
     unsupported_language,
 )
-from shared_code.shared_definitions import PostContainerProxy
 
 bp = func.Blueprint()
 

@@ -33,9 +33,15 @@ _Note: This will start the backend and frontend servers simultaneously._
 
 ## Next Steps
 
+- [Fill local.settings.json](./local.settings.json.example) (Required)
+
 - [Setup pre-commit hooks](./docs/PRE_COMMIT_SETUP.md) (Recommended)
+
 - [Setup CI/CD](./docs/CI.md) (Optional)
 - [Setup Terraform](./docs/TERRAFORM.md) (Optional)
+
+## Documentation
+- [Backend API Documentation](./docs/BACKEND_API.md)
 
 ## Troubleshooting
 
