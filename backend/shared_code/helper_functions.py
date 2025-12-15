@@ -1,7 +1,6 @@
 import datetime
 import json
 import logging
-import os
 from enum import Enum
 
 import azure.functions as func
@@ -11,6 +10,7 @@ from azure.ai.contentsafety.models import AnalyzeTextOptions, TextCategory
 from azure.core.credentials import AzureKeyCredential
 from azure.core.exceptions import HttpResponseError
 
+from lib.creds import get_secret
 from shared_code.shared_definitions import (
     CommentLikesContainerProxy,
     CommentsContainerProxy,
@@ -38,7 +38,7 @@ def hasUniqueUsername(username: str) -> bool:
     try:
         query_dict = {"username": (Relation.EQ, username)}
         query_results_all = getFromTableByFilter(
-            os.environ["UserContainerName"], query_dict
+            get_secret("UserContainerName", "users"), query_dict
         )
         logging.info(query_results_all)
         return len(query_results_all) == 0
@@ -52,7 +52,7 @@ def promptExists(prompts: dict) -> bool:
     try:
         query_dict = {"texts": (Relation.EQ, prompts)}
         query_results_all = getFromTableByFilter(
-            os.environ["PostContainerName"], query_dict
+            get_secret("PostContainerName", "posts"), query_dict
         )
         logging.info(query_results_all)
         return len(query_results_all) > 0
@@ -100,15 +100,15 @@ def buildQuery(table: str, query_filter: dict) -> str:
 
 
 def getProxy(table: str):
-    if table == os.environ["PostContainerName"]:
+    if table == get_secret("PostContainerName", "posts"):
         return PostContainerProxy
-    if table == os.environ["UserContainerName"]:
+    if table == get_secret("UserContainerName", "users"):
         return UserContainerProxy
-    if table == os.environ["CommentsContainerName"]:
+    if table == get_secret("CommentsContainerName", "comments"):
         return CommentsContainerProxy
-    if table == os.environ["CommentLikesContainerName"]:
+    if table == get_secret("CommentLikesContainerName", "commentLiks"):
         return CommentLikesContainerProxy
-    if table == os.environ["PostLikesContainerName"]:
+    if table == get_secret("PostLikesContainerName", "postLikes"):
         return PostLikesContainerProxy
 
 
@@ -168,8 +168,8 @@ def unsupported_language(translation: dict) -> bool:
 
 
 def getModerationInfo(prompt):
-    key = os.environ["ContentSafetyKey"]
-    endpoint = os.environ["ContentSafetyEndpoint"]
+    key = get_secret("ContentSafetyKey", "content-safety-key")
+    endpoint = get_secret("ContentSafetyEndpoint", "content-safety-endpoint")
     client = ContentSafetyClient(endpoint, AzureKeyCredential(key))
     logging.info(f"all texts: {prompt['texts']}")
     prompt_text = prompt["texts"][0]["text"]  # moderating only English text. Yay!
@@ -226,7 +226,10 @@ def translate_text(text: str):
     logging.info(f"[translate text] headers: {headers}")
     logging.info(f"[translate text] body: {body}")
     return requests.post(
-        os.environ["TranslationEndpoint"], params=params, headers=headers, json=body
+        get_secret("TranslationEndpoint", "translation-endpoint"),
+        params=params,
+        headers=headers,
+        json=body,
     )
 
 

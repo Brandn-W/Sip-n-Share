@@ -5,6 +5,7 @@ locals {
     "roles/serviceusage.serviceUsageConsumer",
     "roles/storage.admin",
     "roles/viewer",
+    "roles/run.developer",
   ]
   impersonation_roles = [
     "roles/iam.serviceAccountTokenCreator",
