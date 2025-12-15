@@ -1,9 +1,9 @@
 import json
 import logging
-import os
 
 import azure.functions as func
 
+from lib.creds import get_secret
 from shared_code.helper_functions import Relation, getFromTableByFilter
 
 bp = func.Blueprint()
@@ -24,7 +24,7 @@ def login(req: func.HttpRequest) -> func.HttpResponse:
             "password": (Relation.EQ, password),
         }
         query_results_all = getFromTableByFilter(
-            os.environ["UserContainerName"], query_dict
+            get_secret("UserContainerName", "users"), query_dict
         )
         if len(query_results_all) == 1:
             logging.info("Successfully logged in.")

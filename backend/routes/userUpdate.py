@@ -1,9 +1,9 @@
 import json
 import logging
-import os
 
 import azure.functions as func
 
+from lib.creds import get_secret
 from shared_code.helper_functions import Relation, getFromTableByFilter
 from shared_code.shared_definitions import UserContainerProxy
 
@@ -25,7 +25,7 @@ def update(req: func.HttpRequest) -> func.HttpResponse:
         avatar = req_body.get("avatar")
         query_dict = {"username": (Relation.EQ, username)}
         query_results_all = getFromTableByFilter(
-            os.environ["UserContainerName"], query_dict
+            get_secret("UserContainerName", "users"), query_dict
         )
         if len(query_results_all) == 1:
             user = query_results_all[0]

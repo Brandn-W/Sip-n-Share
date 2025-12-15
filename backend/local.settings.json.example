@@ -1,0 +1,30 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+
+    "AzureCosmosDBConnectionString": "AccountEndpoint=https://your-cosmos-account.documents.azure.com:443/;AccountKey=your-account-key-here;",
+    "DatabaseName": "sip-n-share",
+    "UserContainerName": "users",
+    "PostContainerName": "posts",
+    "CommentsContainerName": "comments",
+    "CommentLikesContainerName": "commentLikes",
+    "PostLikesContainerName": "postLikes",
+
+    "AZURE_STORAGE_ACCOUNT_NAME": "sipnshare",
+    "AZURE_STORAGE_ACCOUNT_KEY": "your-storage-account-key-here",
+    "AZURE_STORAGE_ACCOUNT_URL": "https://sipnshare.blob.core.windows.net/",
+    "AZURE_BLOB_CONTAINER_NAME": "images",
+
+    "SQL_CONNECTION_STRING": "Driver={ODBC Driver 18 for SQL Server};Server=tcp:your-server.database.windows.net,1433;Database=your-database;Uid=your-username;Pwd=your-password;Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;",
+
+    "ContentSafetyKey": "your-content-safety-key-here",
+    "ContentSafetyEndpoint": "https://your-content-safety-endpoint.cognitiveservices.azure.com/",
+
+    "TranslationKey": "your-translation-key-here",
+    "TranslationLocation": "your-translation-location-here",
+    "TranslationEndpoint": "https://api.cognitive.microsofttranslator.com/translate"
+  }
+}
+
