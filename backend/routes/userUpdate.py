@@ -3,9 +3,9 @@ import logging
 
 import azure.functions as func
 
+from lib.cosmos import UserContainerProxy
 from lib.creds import get_secret
 from shared_code.helper_functions import Relation, getFromTableByFilter
-from shared_code.shared_definitions import UserContainerProxy
 
 bp = func.Blueprint()
 

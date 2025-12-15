@@ -10,19 +10,16 @@ from azure.ai.contentsafety.models import AnalyzeTextOptions, TextCategory
 from azure.core.credentials import AzureKeyCredential
 from azure.core.exceptions import HttpResponseError
 
-from lib.creds import get_secret
-from shared_code.shared_definitions import (
+from lib.cosmos import (
     CommentLikesContainerProxy,
     CommentsContainerProxy,
-    InvalidPasswordError,
-    InvalidUsernameError,
     PostContainerProxy,
     PostLikesContainerProxy,
     UserContainerProxy,
-    headers,
-    params,
-    supported_languages,
 )
+from lib.creds import get_secret
+from lib.errors import InvalidPasswordError, InvalidUsernameError
+from lib.translation import supported_languages, translation_headers, translation_params
 
 
 class Relation(Enum):
@@ -222,13 +219,13 @@ def getSQLArrayString(xs: str) -> str:
 
 def translate_text(text: str):
     body = [{"text": text}]
-    logging.info(f"[translate text] params: {params}")
-    logging.info(f"[translate text] headers: {headers}")
+    logging.info(f"[translate text] params: {translation_params}")
+    logging.info(f"[translate text] headers: {translation_headers}")
     logging.info(f"[translate text] body: {body}")
     return requests.post(
         get_secret("TranslationEndpoint", "translation-endpoint"),
-        params=params,
-        headers=headers,
+        params=translation_params,
+        headers=translation_headers,
         json=body,
     )
 

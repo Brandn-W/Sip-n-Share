@@ -1,11 +1,6 @@
-import uuid
-
 from azure.cosmos import CosmosClient
 
 from lib.creds import get_secret
-
-supported_languages = ["en", "es", "cy", "ta", "zh-Hans", "ar"]
-
 
 MyCosmos = CosmosClient.from_connection_string(
     get_secret("AzureCosmosDBConnectionString")
@@ -26,21 +21,3 @@ CommentLikesContainerProxy = SipNShareProxy.get_container_client(
 PostLikesContainerProxy = SipNShareProxy.get_container_client(
     get_secret("PostLikesContainerName", "postLikes")
 )
-params = {"api-version": "3.0", "to": supported_languages}
-
-headers = {
-    "Ocp-Apim-Subscription-Key": get_secret("TranslationKey", "translation-key"),
-    "Ocp-Apim-Subscription-Region": get_secret(
-        "TranslationLocation", "translation-location"
-    ),
-    "Content-type": "application/json",
-    "X-ClientTraceId": str(uuid.uuid4()),
-}
-
-
-class InvalidPasswordError(ValueError):
-    pass
-
-
-class InvalidUsernameError(ValueError):
-    pass
