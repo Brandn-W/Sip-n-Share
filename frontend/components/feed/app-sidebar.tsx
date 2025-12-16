@@ -9,6 +9,7 @@ import {
   SettingsIcon,
   UserIcon,
   TrendingUpIcon,
+  Sparkles,
 } from "lucide-react";
 
 import {
@@ -32,9 +33,14 @@ import { UserData } from "@/types/social-feed";
 const mainNavItems = [
   {
     title: "Home",
-    url: "#",
+    url: "/",
     icon: HomeIcon,
     isActive: true,
+  },
+  {
+    title: "AI Generator",
+    url: "/generate",
+    icon: Sparkles,
   },
   {
     title: "Explore",

@@ -1,0 +1,449 @@
+"use client";
+
+import { useState } from "react";
+import {
+  Sparkles,
+  Wand2,
+  Wine,
+  Flame,
+  Leaf,
+  RefreshCw,
+  Save,
+  ImageIcon,
+  Upload,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  SidebarProvider,
+  SidebarInset,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { AppSidebar } from "@/components/feed";
+import { aiApi } from "@/lib/api";
+import type { AIGeneratedDrink } from "@/types/ai-generator";
+import { toast } from "sonner";
+import Image from "next/image";
+
+const spiritOptions = ["Vodka", "Gin", "Rum", "Tequila", "Whiskey", "None"];
+const flavorOptions = ["Sweet", "Sour", "Bitter", "Fruity", "Herbal", "Smoky"];
+const strengthOptions = [
+  { value: "light", label: "Light", icon: Leaf },
+  { value: "medium", label: "Medium", icon: Wine },
+  { value: "strong", label: "Strong", icon: Flame },
+] as const;
+
+export default function AIGenerator() {
+  // TODO: Replace with actual auth context when implemented
+  const isAuthenticated = true; // Placeholder
+  const token = "placeholder_token"; // Placeholder
+
+  const [prompt, setPrompt] = useState("");
+  const [spirit, setSpirit] = useState<string | null>(null);
+  const [flavor, setFlavor] = useState<string | null>(null);
+  const [strength, setStrength] = useState<
+    "light" | "medium" | "strong" | null
+  >(null);
+  const [result, setResult] = useState<AIGeneratedDrink | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleGenerate = async () => {
+    if (!token || !prompt.trim()) {
+      toast.error("Please enter a description for your drink");
+      return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      const generated = await aiApi.generateDrink(
+        {
+          prompt,
+          preferences: {
+            spirit: spirit || undefined,
+            flavor: flavor || undefined,
+            strength: strength || undefined,
+          },
+        },
+        token
+      );
+      setResult(generated);
+      toast.success("Drink generated successfully!");
+    } catch (err) {
+      const errorMessage = "Failed to generate drink. Please try again.";
+      setError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRegenerateImage = async () => {
+    if (!result) return;
+
+    setIsGeneratingImage(true);
+    try {
+      const imageUrl = await aiApi.generateDrinkImage(
+        result.title,
+        result.description
+      );
+      setResult({ ...result, generatedImageUrl: imageUrl });
+      toast.success("Image regenerated successfully!");
+    } catch (err) {
+      toast.error("Failed to generate image. Please try again.");
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  };
+
+  const handleSaveDrink = async () => {
+    if (!result) return;
+
+    try {
+      await aiApi.saveDrink(result, token);
+      toast.success("Drink saved to your recipes!");
+    } catch (err) {
+      toast.error("Failed to save drink. Please try again.");
+    }
+  };
+
+  const handlePostDrink = () => {
+    // TODO: Implement post to feed functionality
+    toast.info("Post to feed - Coming soon!");
+  };
+
+  const handleUploadImage = () => {
+    // TODO: Implement custom image upload
+    toast.info("Upload your own image - Coming soon!");
+  };
+
+  return (
+    <SidebarProvider>
+      <AppSidebar
+        user={{
+          name: "John Doe",
+          email: "john.doe@example.com",
+          avatar: "https://github.com/shadcn.png",
+        }}
+      />
+      <SidebarInset>
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4">
+          <SidebarTrigger />
+          <div>
+            <h1 className="text-xl font-bold">AI Drink Generator</h1>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-auto p-4">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-6 text-center">
+              <p className="text-muted-foreground">
+                Describe your perfect drink and let AI create a custom recipe
+                for you
+              </p>
+            </div>
+
+            <div className="grid lg:grid-cols-2 gap-8">
+              {/* Input Section */}
+              <div className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                        <Sparkles size={24} className="text-white" />
+                      </div>
+                      <div>
+                        <CardTitle>AI Mixologist</CardTitle>
+                        <CardDescription>
+                          Describe your perfect drink
+                        </CardDescription>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <Textarea
+                      placeholder="e.g., A refreshing summer cocktail with tropical vibes, not too sweet..."
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.target.value)}
+                      rows={4}
+                    />
+
+                    {/* Spirit Selection */}
+                    <div>
+                      <label className="block text-sm font-medium mb-2">
+                        Base Spirit{" "}
+                        <span className="text-muted-foreground">(optional)</span>
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {spiritOptions.map((s) => (
+                          <Button
+                            key={s}
+                            type="button"
+                            variant={spirit === s ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setSpirit(spirit === s ? null : s)}
+                          >
+                            {s}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Flavor Selection */}
+                    <div>
+                      <label className="block text-sm font-medium mb-2">
+                        Flavor Profile{" "}
+                        <span className="text-muted-foreground">(optional)</span>
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {flavorOptions.map((f) => (
+                          <Button
+                            key={f}
+                            type="button"
+                            variant={flavor === f ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setFlavor(flavor === f ? null : f)}
+                          >
+                            {f}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Strength Selection */}
+                    <div>
+                      <label className="block text-sm font-medium mb-2">
+                        Strength{" "}
+                        <span className="text-muted-foreground">(optional)</span>
+                      </label>
+                      <div className="flex gap-3">
+                        {strengthOptions.map(({ value, label, icon: Icon }) => (
+                          <Button
+                            key={value}
+                            type="button"
+                            variant={strength === value ? "default" : "outline"}
+                            className="flex-1"
+                            onClick={() =>
+                              setStrength(strength === value ? null : value)
+                            }
+                          >
+                            <Icon className="mr-2 h-4 w-4" />
+                            {label}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {!isAuthenticated && (
+                      <p className="text-sm text-muted-foreground">
+                        <a href="/login" className="text-primary hover:underline">
+                          Sign in
+                        </a>{" "}
+                        to generate drinks
+                      </p>
+                    )}
+
+                    <Button
+                      onClick={handleGenerate}
+                      disabled={
+                        !isAuthenticated || !prompt.trim() || isLoading
+                      }
+                      className="w-full"
+                    >
+                      {isLoading ? (
+                        <>
+                          <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Wand2 className="mr-2 h-4 w-4" />
+                          Generate Drink
+                        </>
+                      )}
+                    </Button>
+
+                    {error && (
+                      <p className="text-sm text-destructive text-center">
+                        {error}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Result Section */}
+              <div>
+                {result ? (
+                  <Card>
+                    <CardContent className="space-y-6">
+                      {/* Image Section */}
+                      <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
+                        {result.generatedImageUrl ? (
+                          <Image
+                            src={result.generatedImageUrl}
+                            alt={result.title}
+                            fill
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full flex-col items-center justify-center gap-4 text-muted-foreground">
+                            <ImageIcon className="h-16 w-16" />
+                            <p className="text-sm">No image generated yet</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Image Actions */}
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleRegenerateImage}
+                          disabled={isGeneratingImage}
+                          className="flex-1"
+                        >
+                          {isGeneratingImage ? (
+                            <>
+                              <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                              Generating...
+                            </>
+                          ) : (
+                            <>
+                              <RefreshCw className="mr-2 h-4 w-4" />
+                              Generate Image
+                            </>
+                          )}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleUploadImage}
+                          className="flex-1"
+                        >
+                          <Upload className="mr-2 h-4 w-4" />
+                          Upload Image
+                        </Button>
+                      </div>
+
+                      {/* Drink Details */}
+                      <div>
+                        <h3 className="text-2xl font-bold mb-2">
+                          {result.title}
+                        </h3>
+                        <p className="text-muted-foreground mb-4">
+                          {result.description}
+                        </p>
+
+                        {/* AI Reasoning */}
+                        <div className="p-4 bg-purple-500/10 border border-purple-500/20 rounded-lg mb-4">
+                          <p className="text-sm flex items-start gap-2">
+                            <Sparkles
+                              size={16}
+                              className="flex-shrink-0 mt-0.5 text-purple-500"
+                            />
+                            <span>{result.aiReasoning}</span>
+                          </p>
+                        </div>
+
+                        {/* Tags */}
+                        {result.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-2 mb-6">
+                            {result.tags.map((tag) => (
+                              <Badge key={tag} variant="secondary">
+                                {tag}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Ingredients */}
+                        <div className="mb-6">
+                          <h4 className="text-lg font-semibold mb-3">
+                            Ingredients
+                          </h4>
+                          <ul className="space-y-2">
+                            {result.ingredients.map((ingredient, index) => (
+                              <li
+                                key={index}
+                                className="flex justify-between py-2 border-b last:border-0"
+                              >
+                                <span>{ingredient.name}</span>
+                                <span className="text-muted-foreground text-sm">
+                                  {ingredient.amount} {ingredient.unit}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Instructions */}
+                        <div className="mb-6">
+                          <h4 className="text-lg font-semibold mb-3">
+                            Instructions
+                          </h4>
+                          <ol className="space-y-3">
+                            {result.instructions.map((instruction, index) => (
+                              <li key={index} className="flex gap-3">
+                                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-semibold">
+                                  {index + 1}
+                                </span>
+                                <p className="text-sm">{instruction}</p>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-2">
+                          <Button
+                            variant="secondary"
+                            onClick={handleSaveDrink}
+                            className="flex-1"
+                          >
+                            <Save className="mr-2 h-4 w-4" />
+                            Save Recipe
+                          </Button>
+                          <Button onClick={handlePostDrink} className="flex-1">
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            Post to Feed
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <div className="h-full min-h-[400px] flex items-center justify-center">
+                    <Card className="border-dashed">
+                      <CardContent className="flex flex-col items-center justify-center py-16 text-center">
+                        <Sparkles
+                          size={48}
+                          className="mb-4 text-muted-foreground opacity-50"
+                        />
+                        <p className="text-muted-foreground">
+                          Your AI-generated drink will appear here
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
