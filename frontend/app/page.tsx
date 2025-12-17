@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar, SearchBar, Feed } from "@/components/feed";
 import { PostData } from "@/types/social-feed";
+import { useRequireAuth } from "@/hooks/use-require-auth";
 
 const samplePosts: PostData[] = [
   {
@@ -142,6 +143,7 @@ const samplePosts: PostData[] = [
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [posts] = useState<PostData[]>(samplePosts);
+  useRequireAuth();
 
   const filteredPosts = posts.filter(
     (post) =>

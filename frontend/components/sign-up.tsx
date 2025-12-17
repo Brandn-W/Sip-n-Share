@@ -13,13 +13,13 @@ import {
 } from "@/components/ui/card";
 
 interface SignUpProps {
-  onSubmit: (email: string, password: string, confirmPassword: string) => Promise<void>;
+  onSubmit: (username: string, password: string, confirmPassword: string) => Promise<void>;
   onSwitchToSignIn?: () => void;
   isLoading?: boolean;
 }
 
 export function SignUp({ onSubmit, onSwitchToSignIn, isLoading = false }: SignUpProps) {
-  const [email, setEmail] = React.useState("");
+  const [username, setUsername] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
   const [localError, setLocalError] = React.useState<string | null>(null);
@@ -28,18 +28,18 @@ export function SignUp({ onSubmit, onSwitchToSignIn, isLoading = false }: SignUp
     e.preventDefault();
     setLocalError(null);
 
-    if (!email || !password || !confirmPassword) {
+    if (!username || !password || !confirmPassword) {
       setLocalError("Please fill in all fields");
       return;
     }
 
-    if (!email.includes("@")) {
-      setLocalError("Please enter a valid email address");
+    if (username.length < 5 || username.length > 12) {
+      setLocalError("Username must be between 5 and 12 characters");
       return;
     }
 
-    if (password.length < 6) {
-      setLocalError("Password must be at least 6 characters");
+    if (password.length < 8) {
+      setLocalError("Password must be at least 8 characters");
       return;
     }
 
@@ -49,7 +49,7 @@ export function SignUp({ onSubmit, onSwitchToSignIn, isLoading = false }: SignUp
     }
 
     try {
-      await onSubmit(email, password, confirmPassword);
+      await onSubmit(username, password, confirmPassword);
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : "An error occurred");
     }
@@ -69,15 +69,15 @@ export function SignUp({ onSubmit, onSwitchToSignIn, isLoading = false }: SignUp
             </div>
           )}
           <div className="space-y-2">
-            <label htmlFor="signup-email" className="text-sm font-medium">
-              Email
+            <label htmlFor="signup-username" className="text-sm font-medium">
+              Username
             </label>
             <Input
-              id="signup-email"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              id="signup-username"
+              type="text"
+              placeholder="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               disabled={isLoading}
               required
               aria-invalid={!!localError}

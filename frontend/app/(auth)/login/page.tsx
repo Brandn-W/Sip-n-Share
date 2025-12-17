@@ -3,26 +3,65 @@
 import * as React from "react";
 import { SignIn } from "@/components/sign-in";
 import { SignUp } from "@/components/sign-up";
+import { authAtom } from "@/atoms/auth";
+import { useSetAtom } from "jotai/react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { MOCK_API_URL } from "@/config";
 
 export default function LoginPage() {
   const [mode, setMode] = React.useState<"signin" | "signup">("signin");
   const [isLoading, setIsLoading] = React.useState(false);
-
-  const handleSignIn = async (email: string, password: string) => {
+  const setAuth = useSetAtom(authAtom);
+  const router = useRouter();
+  const handleSignIn = async (username: string, password: string) => {
     setIsLoading(true);
     try {
-      // TODO: Implement sign in logic
-      console.log("Sign in:", email, password);
+      const response = await fetch(`${MOCK_API_URL}/user/login`, {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+      console.log("[Login] data:", data);
+      if (data.result === true) {
+        setAuth(data.body);
+        router.push("/");
+      } else {
+        toast.error(data.msg);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unknown error");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleSignUp = async (email: string, password: string, confirmPassword: string) => {
+  const handleSignUp = async (username: string, password: string, confirmPassword: string) => {
     setIsLoading(true);
+
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+
     try {
-      // TODO: Implement sign up logic
-      console.log("Sign up:", email, password, confirmPassword);
+      const response = await fetch(`${MOCK_API_URL}/user/register`, {
+        method: "POST",
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+      console.log("[Register] data:", data);
+
+      if (data.result === true) {
+        setAuth(data.body);
+        router.push("/");
+      } else {
+        toast.error(data.msg);
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unknown error");
     } finally {
       setIsLoading(false);
     }
