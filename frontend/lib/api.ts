@@ -163,8 +163,16 @@ export async function saveDrink(
   });
 }
 
+export async function createPost(post: any, token?: string): Promise<string> {
+  // TODO: call backend endpoint POST /api/posts/create
+  console.log("[API] createPost called with:", { post, token, endpoint: `${BACKEND_URL}/api/posts/create` });
+  return new Promise((resolve) => setTimeout(() => resolve(`post_${Date.now()}`), 500));
+}
+
 export const aiApi = {
   generateDrink,
   generateDrinkImage,
   saveDrink,
+  createPost, // new api to be implemented
 };
+

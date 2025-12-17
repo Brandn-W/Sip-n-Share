@@ -10,6 +10,7 @@ import {
   UserIcon,
   TrendingUpIcon,
   Sparkles,
+  PlusCircle,
 } from "lucide-react";
 
 import {
@@ -36,6 +37,11 @@ const mainNavItems = [
     url: "/",
     icon: HomeIcon,
     isActive: true,
+  },
+  {
+    title: "Create Post",
+    url: "/create",
+    icon: PlusCircle,
   },
   {
     title: "AI Generator",
