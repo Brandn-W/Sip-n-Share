@@ -13,13 +13,13 @@ import {
 } from "@/components/ui/card";
 
 interface SignInProps {
-  onSubmit: (email: string, password: string) => Promise<void>;
+  onSubmit: (username: string, password: string) => Promise<void>;
   onSwitchToSignUp?: () => void;
   isLoading?: boolean;
 }
 
 export function SignIn({ onSubmit, onSwitchToSignUp, isLoading = false }: SignInProps) {
-  const [email, setEmail] = React.useState("");
+  const [username, setUsername] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [localError, setLocalError] = React.useState<string | null>(null);
 
@@ -27,23 +27,18 @@ export function SignIn({ onSubmit, onSwitchToSignUp, isLoading = false }: SignIn
     e.preventDefault();
     setLocalError(null);
 
-    if (!email || !password) {
+    if (!username || !password) {
       setLocalError("Please fill in all fields");
       return;
     }
 
-    if (!email.includes("@")) {
-      setLocalError("Please enter a valid email address");
-      return;
-    }
-
-    if (password.length < 6) {
-      setLocalError("Password must be at least 6 characters");
+    if (password.length < 8) {
+      setLocalError("Password must be at least 8 characters");
       return;
     }
 
     try {
-      await onSubmit(email, password);
+      await onSubmit(username, password);
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : "An error occurred");
     }
@@ -63,15 +58,15 @@ export function SignIn({ onSubmit, onSwitchToSignUp, isLoading = false }: SignIn
             </div>
           )}
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium">
-              Email
+            <label htmlFor="username" className="text-sm font-medium">
+              Username
             </label>
             <Input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              id="username"
+              type="text"
+              placeholder="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               disabled={isLoading}
               required
               aria-invalid={!!localError}

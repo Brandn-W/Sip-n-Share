@@ -29,6 +29,8 @@ import { UserAvatar } from "./user-avatar";
 import { getInitials } from "@/lib/utils";
 import { APP_NAME } from "@/config";
 import { UserData } from "@/types/social-feed";
+import { useAtomValue } from "jotai/react";
+import { authAtom } from "@/atoms/auth";
 
 const mainNavItems = [
   {
@@ -88,6 +90,7 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ user }: AppSidebarProps) {
+  const auth = useAtomValue(authAtom);
   return (
     <Sidebar>
       <SidebarHeader className="border-b border-sidebar-border">
@@ -140,10 +143,14 @@ export function AppSidebar({ user }: AppSidebarProps) {
 
       <SidebarFooter className="border-t border-sidebar-border">
         <div className="flex items-center gap-3 p-2">
-          <UserAvatar src={user?.avatar} fallback={getInitials(user?.name || "")} size="sm" />
+          <UserAvatar
+            src={auth?.avatarURL}
+            fallback={getInitials(auth?.displayName || "")}
+            size="sm"
+          />
           <div className="flex flex-col text-sm">
-            <span className="font-medium">{user?.name}</span>
-            <span className="text-xs text-muted-foreground">{user?.email}</span>
+            <span className="font-medium">{auth?.displayName}</span>
+            <span className="text-xs text-muted-foreground">{auth?.username}</span>
           </div>
         </div>
       </SidebarFooter>
