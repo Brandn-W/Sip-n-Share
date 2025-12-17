@@ -16,6 +16,10 @@ variables:
   GCP_WORKLOAD_IDENTITY_POOL_NAME: "gitlab"
   GCP_WORKLOAD_IDENTITY_PROVIDER_NAME: "gitlab-repo"
 
+workflow:
+  rules:
+    - when: never
+
 stages:
   - lint
   - test

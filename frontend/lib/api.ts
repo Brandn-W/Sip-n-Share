@@ -175,4 +175,3 @@ export const aiApi = {
   saveDrink,
   createPost, // new api to be implemented
 };
-
