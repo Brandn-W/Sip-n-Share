@@ -257,7 +257,7 @@ The request body must be a JSON object. The `username` is required to identify t
 | `username` | string | **Yes** | Must exist in DB | The identifier of the user to update. |
 | `displayName` | string | No | > 0 characters | New display name. Ignored if omitted or empty. |
 | `bio` | string | No | > 0 characters | New biography text. Ignored if omitted or empty. |
-| `avatar` | string | No | > 0 characters | New avatar URL. Ignored if omitted or empty. |
+| `avatar` | {data: string, contentType: string} | No | > 0 characters | New avatar URL. Data is base64 encoded image data. Allowed content types: image/jpeg, image/png, image/gif, image/webp |
 
 > **Note:** Fields sent as `null` or empty strings `""` will be ignored and will not overwrite existing data.
 
@@ -267,7 +267,7 @@ The request body must be a JSON object. The `username` is required to identify t
 {
   "username": "LuffyKing",
   "bio": "I found the One Piece!",
-  "avatar": "[https://new-image-url.com/gear5.png]"
+  "avatar": { "data": "<base64-encoded-image-data>", "contentType": "image/jpeg" }
 }
 ```
 ## Responses

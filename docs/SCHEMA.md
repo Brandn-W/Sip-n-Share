@@ -2,6 +2,55 @@
 
 This document describes the Cosmos DB container schemas used by the SipNShare backend.
 
+## Users Container
+
+**Container Name:** `users`
+
+Stores all registered user accounts including their profile information and authentication credentials.
+
+### Schema
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | string | Yes | Auto-generated unique identifier (UUID) |
+| `username` | string | Yes | Unique username for the account |
+| `password` | string | Yes | User's password (hashed) |
+| `displayName` | string | No | User's display name shown on their profile |
+| `bio` | string | No | User's biography/description |
+| `avatarUrl` | string | No | URL to the user's avatar image (stored in Azure Blob Storage or external link) |
+| `createdAt` | string | Yes | Timestamp in format `MM/DD/YYYY, HH:MM:SS` |
+
+---
+
+### Example Document
+
+```json
+{
+  "id": "ad8071f0-e869-4c85-805c-d63887a3bce1",
+  "username": "testuser",
+  "password": "testpass",
+  "displayName": "testdisplay",
+  "bio": "hello im a bio",
+  "avatarUrl": "https://sipnshare.blob.core.windows.net/images/avatars/testuser_bfffc98c-f7a1-4d08-9362-36d2f5f1fbfe.jpg",
+  "createdAt": "12/19/2025, 21:56:56"
+}
+```
+
+---
+
+### Notes
+
+1. **Partition Key:** The container uses `username` as the partition key for efficient querying.
+
+2. **Avatar Images:** When a user uploads an avatar, it is stored in Azure Blob Storage under the `images/avatars` path. The filename follows the pattern `{username}_{uuid}.{extension}`. When updating an avatar, the old image is automatically deleted from blob storage (if it was stored there).
+
+3. **Allowed Avatar Types:** `image/jpeg`, `image/png`, `image/gif`, `image/webp`
+
+4. **Constraints:**
+   - Username: Must be unique
+   - Display Name: Must be > 0 characters if provided
+   - Bio: Must be > 0 characters if provided
+
 ---
 
 ## Posts Container
