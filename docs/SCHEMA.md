@@ -1,0 +1,163 @@
+# Database Schema Documentation
+
+This document describes the Cosmos DB container schemas used by the SipNShare backend.
+
+---
+
+## Posts Container
+
+**Container Name:** `posts`
+
+Stores all user-created posts including recipes with multilingual support. All text fields (title, content, ingredient names, and instructions) are automatically translated and stored in multiple languages.
+
+### Schema
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | string | Yes | Auto-generated unique identifier (UUID) |
+| `username` | string | Yes | The username of the post author |
+| `title` | Translation[] | Yes | Post title with translations |
+| `texts` | Translation[] | Yes | Post content/body with translations |
+| `prepTime` | int \| null | No | Preparation time in minutes |
+| `ingredients` | TranslatedIngredient[] | No | List of ingredients with translated names |
+| `instructions` | Translation[][] | No | List of instructions, each with translations |
+| `imageUrls` | string[] | No | Array of image URLs stored in Azure Blob Storage |
+| `createdAt` | string | Yes | Timestamp in format `MM/DD/YYYY, HH:MM:SS` |
+| `likesCount` | int | Yes | Number of likes on the post (default: 0) |
+| `commentsCount` | int | Yes | Number of comments on the post (default: 0) |
+
+---
+
+### Type Definitions
+
+#### Translation
+
+Represents a text value translated into a specific language.
+
+```typescript
+{
+  language: string;  // Language code (e.g., "en", "es", "zh-Hans")
+  text: string;      // The translated text
+}
+```
+
+#### TranslatedIngredient
+
+Represents an ingredient with a translated name.
+
+```typescript
+{
+  name: Translation[];  // Ingredient name with translations
+  amount: string;       // Quantity (e.g., "2", "500")
+  unit: string;         // Unit of measurement (e.g., "pieces", "ml", "cups")
+}
+```
+
+---
+
+### Supported Languages
+
+The following languages are supported for translations:
+
+| Code | Language |
+| :--- | :--- |
+| `en` | English |
+| `es` | Spanish |
+| `cy` | Welsh |
+| `ta` | Tamil |
+| `zh-Hans` | Chinese (Simplified) |
+| `ar` | Arabic |
+
+---
+
+### Example Document
+
+```json
+{
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "username": "LuffyKing",
+  "title": [
+    { "language": "en", "text": "Best Meat Recipe Ever!" },
+    { "language": "es", "text": "¡La mejor receta de carne de todas!" },
+    { "language": "cy", "text": "Rysáit Cig Gorau Erioed!" },
+    { "language": "ta", "text": "எப்போதும் சிறந்த இறைச்சி செய்முறை!" },
+    { "language": "zh-Hans", "text": "有史以来最棒的肉类食谱！" },
+    { "language": "ar", "text": "أفضل وصفة لحوم على الإطلاق!" }
+  ],
+  "texts": [
+    { "language": "en", "text": "I'm going to become the King of the Pirates! Does anyone know where the best meat is in this town?" },
+    { "language": "es", "text": "¡Voy a convertirme en el Rey de los Piratas! ¿Alguien sabe dónde está la mejor carne en este pueblo?" },
+    { "language": "cy", "text": "Rydw i'n mynd i ddod yn Frenin y Môr-ladron! Oes rhywun yn gwybod ble mae'r cig gorau yn y dref hon?" },
+    { "language": "ta", "text": "நான் கடற்கொள்ளையர்களின் ராஜாவாக ஆகப் போகிறேன்! இந்த ஊரில் சிறந்த இறைச்சி எங்கே இருக்கிறது என்று யாருக்காவது தெரியுமா?" },
+    { "language": "zh-Hans", "text": "我要成为海贼王！有人知道这镇上哪里的肉最好吗？" },
+    { "language": "ar", "text": "سأصبح ملك القراصنة! هل يعرف أحد أين أفضل لحم في هذه المدينة؟" }
+  ],
+  "prepTime": 30,
+  "ingredients": [
+    {
+      "name": [
+        { "language": "en", "text": "tomato" },
+        { "language": "es", "text": "tomate" },
+        { "language": "cy", "text": "tomato" },
+        { "language": "ta", "text": "தக்காளி" },
+        { "language": "zh-Hans", "text": "番茄" },
+        { "language": "ar", "text": "الطماطم" }
+      ],
+      "amount": "2",
+      "unit": "pieces"
+    },
+    {
+      "name": [
+        { "language": "en", "text": "water" },
+        { "language": "es", "text": "agua" },
+        { "language": "cy", "text": "dŵr" },
+        { "language": "ta", "text": "நீர்" },
+        { "language": "zh-Hans", "text": "水" },
+        { "language": "ar", "text": "الماء" }
+      ],
+      "amount": "500",
+      "unit": "ml"
+    }
+  ],
+  "instructions": [
+    [
+      { "language": "en", "text": "chop the tomato" },
+      { "language": "es", "text": "Pica el tomate" },
+      { "language": "cy", "text": "Torri'r tomato" },
+      { "language": "ta", "text": "தக்காளியை நறுக்கவும்" },
+      { "language": "zh-Hans", "text": "切番茄" },
+      { "language": "ar", "text": "قطع الطماطم" }
+    ],
+    [
+      { "language": "en", "text": "eat the tomato" },
+      { "language": "es", "text": "Come el tomate" },
+      { "language": "cy", "text": "Bwyta'r tomato" },
+      { "language": "ta", "text": "தக்காளி சாப்பிடுங்கள்" },
+      { "language": "zh-Hans", "text": "吃番茄" },
+      { "language": "ar", "text": "كل الطماطم" }
+    ]
+  ],
+  "imageUrls": [
+    "https://sipnshare.blob.core.windows.net/images/58114980-e6f2-41f3-a452-5f8ff19eae34.png"
+  ],
+  "createdAt": "12/19/2025, 16:26:44",
+  "likesCount": 0,
+  "commentsCount": 0
+}
+```
+
+---
+
+### Notes
+
+1. **Partition Key:** The container uses `username` as the partition key for efficient querying of user-specific posts.
+
+2. **Translations:** All text fields are automatically translated when a post is created via the `/post/create` endpoint. The original language is detected automatically.
+
+3. **Images:** Images are stored in Azure Blob Storage under the `images` container. The `imageUrls` field contains the full URLs to access them. Maximum of 5 images per post, each up to 5MB.
+
+4. **Constraints:**
+   - Title: 5-70 characters
+   - Content: 5-25,000 characters
+   - Ingredients: Maximum 50 items, name 1-100 characters each
+   - Instructions: Maximum 50 items, 1-100 characters each
