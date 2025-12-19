@@ -163,8 +163,119 @@ export async function saveDrink(
   });
 }
 
+export async function createPost(post: any, token?: string): Promise<string> {
+  // TODO: call backend endpoint POST /api/posts/create
+  console.log("[API] createPost called with:", { post, token, endpoint: `${BACKEND_URL}/api/posts/create` });
+  return new Promise((resolve) => setTimeout(() => resolve(`post_${Date.now()}`), 500));
+}
+
+/**
+ * Taste Tracker API Functions
+ */
+
+import type {
+  TasteProfile,
+  CreateTasteProfileRequest,
+  GetRecommendationsRequest,
+  TasteRecommendation,
+} from "@/types/taste-tracker";
+
+/**
+ * Get all taste profiles for a user
+ * Backend endpoint: GET /api/taste/profiles?username={username}
+ */
+export async function getTasteProfiles(username: string): Promise<TasteProfile[]> {
+  // TODO: Replace with actual backend call
+  console.log("[API] getTasteProfiles called with:", { username, endpoint: `${BACKEND_URL}/api/taste/profiles` });
+
+  // Mock data
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve([
+        {
+          id: "1",
+          username,
+          recipeId: "recipe1",
+          recipeName: "Mojito",
+          recipeCategory: "Cocktail",
+          rating: 5,
+          notes: "Super refreshing! Perfect for summer.",
+          dateTried: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+          flavorTags: ["refreshing", "sweet", "minty"],
+          createdAt: new Date().toISOString(),
+        },
+      ]);
+    }, 500);
+  });
+}
+
+/**
+ * Create a new taste profile
+ * Backend endpoint: POST /api/taste/profile
+ */
+export async function createTasteProfile(
+  data: CreateTasteProfileRequest
+): Promise<TasteProfile> {
+  // TODO: Replace with actual backend call
+  console.log("[API] createTasteProfile called with:", { data, endpoint: `${BACKEND_URL}/api/taste/profile` });
+
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        id: `taste_${Date.now()}`,
+        ...data,
+        createdAt: new Date().toISOString(),
+      });
+    }, 500);
+  });
+}
+
+/**
+ * Get AI-powered drink recommendations based on taste history
+ * Backend endpoint: POST /api/taste/recommendations
+ */
+export async function getRecommendations(
+  data: GetRecommendationsRequest
+): Promise<TasteRecommendation> {
+  // TODO: Replace with actual backend call (Azure OpenAI integration)
+  console.log("[API] getRecommendations called with:", { data, endpoint: `${BACKEND_URL}/api/taste/recommendations` });
+
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        taste_analysis: "Based on your preferences, you enjoy refreshing, tropical drinks with a good balance of sweet and sour flavors. You tend to rate citrus-forward cocktails highly.",
+        recommendations: [
+          {
+            name: "Caipirinha",
+            description: "Brazil's national cocktail made with cachaça, lime, and sugar",
+            why_recommended: "You love mojitos which share similar fresh lime and refreshing qualities",
+            category: "Cocktail",
+          },
+          {
+            name: "Paloma",
+            description: "Tequila mixed with grapefruit soda and lime",
+            why_recommended: "Citrus-forward like your favorites, with a unique grapefruit twist",
+            category: "Cocktail",
+          },
+          {
+            name: "Dark 'n' Stormy",
+            description: "Dark rum and ginger beer with lime",
+            why_recommended: "Refreshing and spicy, matches your preference for bold flavors",
+            category: "Cocktail",
+          },
+        ],
+      });
+    }, 2000);
+  });
+}
+
 export const aiApi = {
   generateDrink,
   generateDrinkImage,
   saveDrink,
+  createPost,
+  // Taste Tracker
+  getTasteProfiles,
+  createTasteProfile,
+  getRecommendations,
 };
