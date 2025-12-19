@@ -331,7 +331,7 @@ def upload_image_to_blob(
         file_extension = content_type.split("/")[-1]
         if file_extension == "jpeg":
             file_extension = "jpg"
-        blob_name = f"{uuid.uuid4()}.{file_extension}"
+        blob_name = f"posts/{username}_{uuid.uuid4()}.{file_extension}"
 
         # Get or create the container
         container_client = blob_client.get_container_client(container_name)
