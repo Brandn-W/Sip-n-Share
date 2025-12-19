@@ -739,3 +739,274 @@ Returns upon unhandled exceptions.
   "msg": "<Exception string details>"
 }
 ```
+
+# Taste Tracker & AI Recommendations
+
+**Version:** 1.0
+
+## Overview
+The Taste Tracker feature allows users to log their drink experiences with ratings, notes, and flavor tags. The AI recommendation system analyzes a user's taste history to suggest personalized drink recipes using Azure OpenAI.
+
+---
+
+## 1. Get Taste Profiles
+
+**Endpoint:** `/api/taste/profiles`
+**Method:** `GET`
+**Auth Level:** `Anonymous`
+
+Retrieves all taste profile entries for a specific user, ordered by date tried (most recent first).
+
+### Request
+
+**Query Parameters**
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `username` | string | **Yes** | The identifier of the user. |
+
+**Example Request**
+```
+GET /api/taste/profiles?username=LuffyKing
+```
+
+### Responses
+
+**Success**
+- **Status Code:** `200 OK`
+- **Content-Type:** `application/json`
+
+```json
+{
+  "result": true,
+  "msg": "OK",
+  "body": [
+    {
+      "id": "taste-profile-123",
+      "username": "LuffyKing",
+      "recipeId": "recipe-456",
+      "recipeName": "Mojito",
+      "recipeCategory": "Cocktail",
+      "rating": 5,
+      "notes": "Super refreshing! Perfect for summer.",
+      "dateTried": "2024-01-15T14:30:00Z",
+      "flavorTags": ["refreshing", "sweet", "minty"],
+      "createdAt": "2024-01-15T14:35:00Z"
+    }
+  ]
+}
+```
+
+**Server Error**
+- **Status Code:** `500 Internal Server Error`
+
+```json
+{
+  "result": false,
+  "msg": "<Exception string details>"
+}
+```
+
+---
+
+## 2. Create Taste Profile
+
+**Endpoint:** `/api/taste/profile`
+**Method:** `POST`
+**Auth Level:** `Anonymous`
+
+Creates a new taste profile entry for a user after trying a drink recipe.
+
+### Request
+
+**Headers**
+| Key | Value |
+| :--- | :--- |
+| `Content-Type` | `application/json` |
+
+**Body Parameters**
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `username` | string | **Yes** | The identifier of the user. |
+| `recipeId` | string | **Yes** | The unique ID of the recipe tried. |
+| `recipeName` | string | **Yes** | The name of the recipe. |
+| `recipeCategory` | string | **Yes** | The category (e.g., "Cocktail", "Mocktail"). |
+| `rating` | number | **Yes** | Rating from 1-5 stars. |
+| `notes` | string | **Yes** | User's tasting notes and comments. |
+| `dateTried` | string | **Yes** | ISO 8601 date string when the drink was tried. |
+| `flavorTags` | array | **Yes** | Array of flavor descriptors (e.g., ["sweet", "fruity"]). |
+
+**Example Request**
+```json
+{
+  "username": "LuffyKing",
+  "recipeId": "recipe-789",
+  "recipeName": "Piña Colada",
+  "recipeCategory": "Cocktail",
+  "rating": 4,
+  "notes": "Creamy and tropical, but a bit too sweet for me.",
+  "dateTried": "2024-01-20T18:00:00Z",
+  "flavorTags": ["sweet", "creamy", "tropical"]
+}
+```
+
+### Responses
+
+**Success**
+- **Status Code:** `200 OK`
+
+```json
+{
+  "result": true,
+  "msg": "OK",
+  "body": {
+    "id": "taste-profile-999",
+    "username": "LuffyKing",
+    "recipeId": "recipe-789",
+    "recipeName": "Piña Colada",
+    "recipeCategory": "Cocktail",
+    "rating": 4,
+    "notes": "Creamy and tropical, but a bit too sweet for me.",
+    "dateTried": "2024-01-20T18:00:00Z",
+    "flavorTags": ["sweet", "creamy", "tropical"],
+    "createdAt": "2024-01-20T18:05:00Z"
+  }
+}
+```
+
+**Server Error**
+- **Status Code:** `500 Internal Server Error`
+
+```json
+{
+  "result": false,
+  "msg": "<Exception string details>"
+}
+```
+
+---
+
+## 3. Get AI Recommendations
+
+**Endpoint:** `/api/taste/recommendations`
+**Method:** `POST`
+**Auth Level:** `Anonymous`
+
+Analyzes a user's taste history using Azure OpenAI to generate personalized drink recommendations.
+
+### Request
+
+**Headers**
+| Key | Value |
+| :--- | :--- |
+| `Content-Type` | `application/json` |
+
+**Body Parameters**
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `username` | string | **Yes** | The identifier of the user. |
+| `tasteHistory` | array | **Yes** | Array of recent taste profiles (max 10 recommended). |
+
+**Taste History Object Structure**
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `recipe_name` | string | Name of the recipe tried. |
+| `category` | string | Recipe category. |
+| `rating` | number | User's rating (1-5). |
+| `flavor_tags` | array | Array of flavor descriptors. |
+| `notes` | string | User's tasting notes. |
+
+**Example Request**
+```json
+{
+  "username": "LuffyKing",
+  "tasteHistory": [
+    {
+      "recipe_name": "Mojito",
+      "category": "Cocktail",
+      "rating": 5,
+      "flavor_tags": ["refreshing", "sweet", "minty"],
+      "notes": "Super refreshing! Perfect for summer."
+    },
+    {
+      "recipe_name": "Piña Colada",
+      "category": "Cocktail",
+      "rating": 4,
+      "flavor_tags": ["sweet", "creamy", "tropical"],
+      "notes": "Creamy and tropical, but a bit too sweet for me."
+    }
+  ]
+}
+```
+
+### Responses
+
+**Success**
+- **Status Code:** `200 OK`
+
+```json
+{
+  "result": true,
+  "msg": "OK",
+  "body": {
+    "taste_analysis": "Based on your preferences, you enjoy refreshing tropical flavors with mint and citrus notes. You prefer moderately sweet drinks over very sweet ones.",
+    "recommendations": [
+      {
+        "name": "Caipirinha",
+        "description": "A Brazilian classic made with cachaça, lime, and sugar over crushed ice.",
+        "why_recommended": "Similar refreshing citrus profile to the Mojito you loved, with a balanced sweetness level.",
+        "category": "Cocktail"
+      },
+      {
+        "name": "Cucumber Cooler",
+        "description": "A light mocktail with fresh cucumber, lime juice, mint, and sparkling water.",
+        "why_recommended": "Refreshing and herbaceous like your favorite Mojito, but alcohol-free and less sweet.",
+        "category": "Mocktail"
+      }
+    ]
+  }
+}
+```
+
+**Server Error**
+- **Status Code:** `500 Internal Server Error`
+
+```json
+{
+  "result": false,
+  "msg": "<Exception string details>"
+}
+```
+
+### Implementation Notes
+
+The recommendation endpoint uses Azure OpenAI with a system prompt that:
+1. Analyzes flavor preferences from highly-rated drinks
+2. Identifies patterns in flavor tags and notes
+3. Generates 3-5 personalized recommendations
+4. Explains why each recommendation matches the user's taste profile
+
+**Example Azure OpenAI Integration:**
+```python
+from openai import AzureOpenAI
+
+client = AzureOpenAI(
+    api_key=os.getenv("AZURE_OPENAI_KEY"),
+    api_version="2024-02-15-preview",
+    azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT")
+)
+
+response = client.chat.completions.create(
+    model="gpt-4",
+    messages=[
+        {
+            "role": "system",
+            "content": "You are a drink recommendation expert. Analyze taste profiles and suggest drinks."
+        },
+        {
+            "role": "user",
+            "content": f"Based on this taste history: {taste_history}, recommend drinks."
+        }
+    ],
+    temperature=0.7
+)
+```
