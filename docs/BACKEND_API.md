@@ -326,9 +326,9 @@ Returns when an unhandled exception occurs (e.g., database connection failure).
 **Version:** 1.0
 
 ## Overview
-Allows an existing user to create a new text post. This function performs several validation steps including character count, word count, and language detection (via an external translation service). It also verifies that the `username` corresponds to an existing user account before saving the post to the database.
+Allows an existing user to create a new post with optional recipe details and images. This function performs several validation steps including character count, language detection (via an external translation service), and image validation. All text fields (title, content, ingredient names, and instructions) are automatically translated to supported languages. It also verifies that the `username` corresponds to an existing user account before saving the post to the database.
 
-> **Note:** This endpoint currently supports text-only posts and does not yet handle media JSON.
+> **Note:** This endpoint supports up to 5 images per post. Images are uploaded to Azure Blob Storage and their URLs are stored with the post. All text content is translated and stored in multiple languages.
 
 ---
 
@@ -353,18 +353,50 @@ The request body must be a JSON object containing the post content and author:
 | Field | Type | Required | Constraints | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `username` | string | **Yes** | Must exist in DB | The identifier of the user creating the post. |
-| `text` | string | **Yes** | See below | The main content of the post. |
+| `title` | string | **Yes** | See below | The title of the post. |
+| `content` | string | **Yes** | See below | The content of the post |
+| `prepTime` | int | **No** | In minutes | The prep time for the recipe |
+| `ingredients` | { name: string; amount: string; unit: string }[] | **No** | Max 50 ingredients | The ingredients for the recipe. The `name` field will be translated to all supported languages. |
+| `instructions` | string[] | **No** | Max 50 instructions | The instructions for the recipe. Each instruction will be translated to all supported languages. |
+| `images` | array | **No** | Max 5 images, 5MB each | List of images. Each item can be an object `{ data: string, contentType: string }` or a base64 string (defaults to image/jpeg). Allowed types: image/jpeg, image/png, image/gif, image/webp |
 
 ### Text Constraints
-1.  **Character Length:** Must be at least **20** characters and less than **50,000** characters.
-2.  **Word Count:** Must be less than **1,000** words (split by whitespace).
-3.  **Language:** Must be a supported language (validated by the backend translation service).
+1.  **Title Length:** Must be at least **5** characters and less than **70** characters.
+2.  **Content Length:** Must be at least **5** characters and less than **25,000** characters.
+3.  **Ingredient length:** `name` must be at least **1** character and less than **100** characters per ingredient.
+4.  **Instruction length:** Must be at least **1** character and less than **100** characters per instruction.
+5.  **Language:** Must be a supported language (validated by the backend translation service).
+
+### Translation Behavior
+The following fields are automatically translated to all supported languages:
+- `title` → stored as array of `{ language: string, text: string }`
+- `content` → stored as array of `{ language: string, text: string }`
+- `ingredients[].name` → each ingredient's name is stored as array of `{ language: string, text: string }`
+- `instructions[]` → each instruction is stored as array of `{ language: string, text: string }`
 
 ### Example Request
 ```json
 {
   "username": "LuffyKing",
-  "text": "I'm going to become the King of the Pirates! Does anyone know where the best meat is in this town?"
+  "title": "Best Meat Recipe Ever!",
+  "content": "I'm going to become the King of the Pirates! Does anyone know where the best meat is in this town?",
+  "prepTime": 30,
+  "ingredients": [{"name": "tomato", "amount": "2", "unit": "pieces"}, {"name": "water", "amount": "500", "unit": "ml"}],
+  "instructions": ["chop the tomato", "eat the tomato", "idk"],
+  "images": [
+    { "data": "<base64-encoded-image-data>", "contentType": "image/jpeg" },
+    { "data": "<base64-encoded-image-data>", "contentType": "image/png" }
+  ]
+}
+```
+
+Alternatively, images can be provided as simple base64 strings (defaults to `image/jpeg`):
+```json
+{
+  "username": "LuffyKing",
+  "title": "Best Meat Recipe Ever!",
+  "content": "This is my amazing recipe!",
+  "images": ["<base64-encoded-image-data>", "<base64-encoded-image-data>"]
 }
 ```
 
@@ -378,7 +410,7 @@ This API returns **HTTP 200** for all logic flows. The `result` boolean indicate
 
 Returns when the user exists, the text meets all length requirements, and the language is supported.
 
-  - **Status Code:** `200 OK`
+  - **Status Code:** `201 Created`
   - **Content-Type:** `application/json`
 
 **Response Body:**
@@ -386,7 +418,10 @@ Returns when the user exists, the text meets all length requirements, and the la
 ```json
 {
   "result": true,
-  "msg": "OK"
+  "msg": "Post created successfully",
+  "data": {
+    "postId": "unique-post-id-uuid"
+  }
 }
 ```
 
@@ -396,29 +431,18 @@ Returns when the `text` field violates specific constraints.
 
 #### Scenario: Character Limit Violation
 
-*Occurs if text is \< 20 chars or \>= 50,000 chars.*
+*Occurs if content is \< 5 chars or \> 25,000 chars.*
 
 ```json
 {
   "result": false,
-  "msg": "Post less than 20 characters or more than 50000 characters"
-}
-```
-
-#### Scenario: Word Limit Violation
-
-*Occurs if text has \>= 1000 words.*
-
-```json
-{
-  "result": false,
-  "msg": "Post over the word limit (1000)"
+  "msg": "Post less than 5 characters or more than 25000 characters"
 }
 ```
 
 #### Scenario: Unsupported Language
 
-*Occurs if the translation service cannot process the detected language.*
+*Occurs if the detected language is not supported by the translation service.*
 
 ```json
 {
@@ -426,6 +450,7 @@ Returns when the `text` field violates specific constraints.
   "msg": "Unsupported language"
 }
 ```
+
 
 ### 3\. Logic Errors (User)
 
