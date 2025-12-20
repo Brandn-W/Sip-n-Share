@@ -185,28 +185,27 @@ import type {
  * Backend endpoint: GET /api/taste/profiles?username={username}
  */
 export async function getTasteProfiles(username: string): Promise<TasteProfile[]> {
-  // TODO: Replace with actual backend call
-  console.log("[API] getTasteProfiles called with:", { username, endpoint: `${BACKEND_URL}/api/taste/profiles` });
+  const response = await fetch(
+    `${BACKEND_URL}/api/taste/profiles?username=${encodeURIComponent(username)}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
 
-  // Mock data
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve([
-        {
-          id: "1",
-          username,
-          recipeId: "recipe1",
-          recipeName: "Mojito",
-          recipeCategory: "Cocktail",
-          rating: 5,
-          notes: "Super refreshing! Perfect for summer.",
-          dateTried: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-          flavorTags: ["refreshing", "sweet", "minty"],
-          createdAt: new Date().toISOString(),
-        },
-      ]);
-    }, 500);
-  });
+  if (!response.ok) {
+    throw new Error("Failed to fetch taste profiles");
+  }
+
+  const data = await response.json();
+
+  if (!data.result) {
+    throw new Error(data.msg || "Failed to fetch taste profiles");
+  }
+
+  return data.body || [];
 }
 
 /**
@@ -216,18 +215,25 @@ export async function getTasteProfiles(username: string): Promise<TasteProfile[]
 export async function createTasteProfile(
   data: CreateTasteProfileRequest
 ): Promise<TasteProfile> {
-  // TODO: Replace with actual backend call
-  console.log("[API] createTasteProfile called with:", { data, endpoint: `${BACKEND_URL}/api/taste/profile` });
-
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        id: `taste_${Date.now()}`,
-        ...data,
-        createdAt: new Date().toISOString(),
-      });
-    }, 500);
+  const response = await fetch(`${BACKEND_URL}/api/taste/profile`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
   });
+
+  if (!response.ok) {
+    throw new Error("Failed to create taste profile");
+  }
+
+  const responseData = await response.json();
+
+  if (!responseData.result) {
+    throw new Error(responseData.msg || "Failed to create taste profile");
+  }
+
+  return responseData.body;
 }
 
 /**
@@ -237,36 +243,25 @@ export async function createTasteProfile(
 export async function getRecommendations(
   data: GetRecommendationsRequest
 ): Promise<TasteRecommendation> {
-  // TODO: Replace with actual backend call (Azure OpenAI integration)
-  console.log("[API] getRecommendations called with:", { data, endpoint: `${BACKEND_URL}/api/taste/recommendations` });
-
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve({
-        taste_analysis: "Based on your preferences, you enjoy refreshing, tropical drinks with a good balance of sweet and sour flavors. You tend to rate citrus-forward cocktails highly.",
-        recommendations: [
-          {
-            name: "Caipirinha",
-            description: "Brazil's national cocktail made with cachaça, lime, and sugar",
-            why_recommended: "You love mojitos which share similar fresh lime and refreshing qualities",
-            category: "Cocktail",
-          },
-          {
-            name: "Paloma",
-            description: "Tequila mixed with grapefruit soda and lime",
-            why_recommended: "Citrus-forward like your favorites, with a unique grapefruit twist",
-            category: "Cocktail",
-          },
-          {
-            name: "Dark 'n' Stormy",
-            description: "Dark rum and ginger beer with lime",
-            why_recommended: "Refreshing and spicy, matches your preference for bold flavors",
-            category: "Cocktail",
-          },
-        ],
-      });
-    }, 2000);
+  const response = await fetch(`${BACKEND_URL}/api/taste/recommendations`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
   });
+
+  if (!response.ok) {
+    throw new Error("Failed to get recommendations");
+  }
+
+  const responseData = await response.json();
+
+  if (!responseData.result) {
+    throw new Error(responseData.msg || "Failed to get recommendations");
+  }
+
+  return responseData.body;
 }
 
 export const aiApi = {
