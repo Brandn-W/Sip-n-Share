@@ -1,0 +1,66 @@
+---
+title: Sip'n share - c4 context diagram
+config:
+    theme: base
+    themeVariables:
+        edgeLabelBackground: "#ffffff"
+---
+flowchart LR
+    %% User and Application
+    User([User])
+    App[Sip'n share<br/>Drinks recipe sharing platform]
+
+    %% Azure Services
+    subgraph Azure["Azure cloud"]
+        OpenAI[Azure openai system]
+        Communication[Azure communication services]
+        Translation[Translation service]
+        BlobStorage[(Azure blob storage)]
+        CosmosDB[(Azure cosmos db)]
+        ContentSafety[Azure content safety]
+    end
+
+    %% subgraph GCP["Google Cloud Platform"]
+    %%     CloudBuild[Cloud Build<br/>CI/CD Service]
+    %%     ArtifactRegistry[(Artifact Registry<br/>Container Storage)]
+    %%     CloudRun[Cloud Run<br/>Frontend Hosting]
+    %% end
+
+    %% subgraph AzureDeploy["Azure"]
+    %%     FunctionApp[Function App<br/>Backend Hosting]
+    %% end
+
+    %% User Flow
+    User -.->|"Uses application<br/>(https)"| App
+
+    %% Application to Azure Services
+    App -.->|"Send recipe/user data with<br/>(rest api)"| OpenAI
+    App -.->|"Handle live communication with<br/>(webrtc)"| Communication
+    App -.->|"Translate posts with<br/>(rest api)"| Translation
+    App <-.->|"Stores/retrieves images with<br/>(rest api)"| BlobStorage
+    App <-.->|"Stores/retrieves data with<br/>(rest api)"| CosmosDB
+    App -.->|"Moderate content with<br/>(rest api)"| ContentSafety
+    %% Azure Services to Application
+
+
+    %% Frontend CI/CD Flow
+    %% CloudBuild -.->|"Builds Frontend <br/> [Docker]"| App
+    %% CloudBuild -.->|"Publish Artifact <br/> [Docker Push]"| ArtifactRegistry
+    %% ArtifactRegistry -.->|"Pull Artifact <br/> [Docker Pull]"| CloudRun
+    %% CloudRun -.->|"Deploy Frontend <br/> [Container]"| App
+
+    %% Backend CI/CD Flow
+    %% FunctionApp -.->|"Build & Deploy Backend <br/> [Azure Deploy]"| App
+
+    %% Styling
+    classDef userStyle fill:#e1f5ff,stroke:#0078d4,stroke-width:3px
+    classDef appStyle fill:#ffd700,stroke:#ff8c00,stroke-width:3px
+    classDef azureStyle fill:#e8f4fd,stroke:#0078d4,stroke-width:2px
+    classDef gcpStyle fill:#e8f5e9,stroke:#34a853,stroke-width:2px
+    classDef dbStyle fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+
+    class User userStyle
+    class App appStyle
+    class OpenAI,Communication,Translation azureStyle
+    class CloudBuild,CloudRun gcpStyle
+    class BlobStorage,CosmosDB,ArtifactRegistry dbStyle

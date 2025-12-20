@@ -1,0 +1,62 @@
+---
+title: Sip'n share - c4 container diagram
+config:
+    theme: base
+    themeVariables:
+        edgeLabelBackground: "white"
+---
+flowchart LR
+    %% User
+    User([User])
+
+    %% Application Components
+    subgraph App["Sip'n share app"]
+        AppFrontend["<b>Frontend<br/>(next.js)</b><br>Provides ui and interacts with the backend"]
+
+        AppBackend["<b>Backend<br/>(azure function app)</b><br>Handles business logic, data storage, and ai services"]
+        BackendEnvironmentVariables["<b>Backend environment variables<br/>(function app)</b><br>Runtime configuration"]
+        BackendSecretStore["<b>Backend secret store<br/>(gcp key vault)</b><br>Secret configuration"]
+
+        %% Internal Connections
+        BackendSecretStore -.->|"Loads secrets into<br/>(rest api)"| BackendEnvironmentVariables
+        BackendEnvironmentVariables <-.->|"Reads configuration from<br/>(env vars)"| AppBackend
+        AppFrontend <-.->|"Makes api calls to<br/>(rest api)"| AppBackend
+    end
+
+    %% Azure Services - Organized in rows
+    subgraph Azure["Azure cloud"]
+        subgraph AzureAI["Ai services"]
+            OpenAI[Azure openai<br/>system]
+            Translation[Translation<br/>service]
+            ContentSafety[Azure content<br/>safety]
+        end
+        Communication[Azure communication<br/>services]
+        BlobStorage[(Azure blob<br/>storage)]
+        CosmosDB[(Azure cosmos<br/>db)]
+    end
+
+    %% User Flow
+    User -.->|"Uses web app<br/>(https)"| AppFrontend
+
+    %% Frontend to Azure Services
+    AppFrontend -.->|"Handle real-time communication with<br/>(webrtc)"| Communication
+    %% Backend to Azure Services
+    AppBackend <-.->|"Stores/retrieves<br/>images<br/>(rest api)"| BlobStorage
+    AppBackend <-.->|"Stores/retrieves<br/>data<br/>(rest api)"| CosmosDB
+    AppBackend -.->|"Handle authentication and authorization with<br/>(rest api)"| Communication
+    AppBackend -.->|"Send recipe/user data<br/>(rest api)"| OpenAI
+    AppBackend -.->|"Translate posts<br/>(rest api)"| Translation
+    AppBackend -.->|"Moderate content<br/>(rest api)"| ContentSafety
+
+    %% Styling
+    classDef userStyle fill:#e1f5ff,stroke:#0078d4,stroke-width:3px
+    classDef appStyle fill:#ffd700,stroke:#ff8c00,stroke-width:3px
+    classDef azureStyle fill:#e8f4fd,stroke:#0078d4,stroke-width:2px
+    classDef dbStyle fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    classDef configStyle fill:#f0f0f0,stroke:#666666,stroke-width:1px
+
+    class User userStyle
+    class App appStyle
+    class OpenAI,Communication,Translation,ContentSafety azureStyle
+    class BlobStorage,CosmosDB dbStyle
+    class FrontendEnvironmentVariables,BackendEnvironmentVariables,FrontendSecretStore,BackendSecretStore configStyle

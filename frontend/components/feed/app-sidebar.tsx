@@ -30,7 +30,6 @@ import {
 import { UserAvatar } from "./user-avatar";
 import { getInitials } from "@/lib/utils";
 import { APP_NAME } from "@/config";
-import { UserData } from "@/types/social-feed";
 import { useAtomValue } from "jotai/react";
 import { authAtom } from "@/atoms/auth";
 
@@ -97,11 +96,7 @@ const secondaryNavItems = [
   },
 ];
 
-interface AppSidebarProps {
-  user?: UserData;
-}
-
-export function AppSidebar({ user }: AppSidebarProps) {
+export function AppSidebar() {
   const auth = useAtomValue(authAtom);
   return (
     <Sidebar>

@@ -79,36 +79,9 @@ resource "azurerm_linux_function_app" "sip_n_share" {
     type = "SystemAssigned"
   }
 
-  app_settings = {
-    AZURE_BLOB_CONTAINER_NAME             = "images"
-    AZURE_STORAGE_ACCOUNT_KEY             = "@Microsoft.KeyVault(SecretUri=https://cw2-keys.vault.azure.net/secrets/AZURE-STORAGE-ACCOUNT-KEY)"
-    AZURE_STORAGE_ACCOUNT_NAME            = "sipnshare"
-    AZURE_STORAGE_ACCOUNT_URL             = "https://sipnshare.blob.core.windows.net/"
-    COSMOS_DB_CONNECTION_STRING           = "@Microsoft.KeyVault(SecretUri=https://cw2-keys.vault.azure.net/secrets/COSMOS-DB-CONNECTION-STRING)"
-    COSMOS_DB_ENDPOINT                    = "https://sip-n-share.documents.azure.com:443/"
-    COSMOS_DB_NAME                        = "sip-n-share"
-    COSMOS_USERS_CONTAINER_NAME           = "users"
-    GOOGLE_PROVIDER_AUTHENTICATION_SECRET = "@Microsoft.KeyVault(SecretUri=https://cw2-keys.vault.azure.net/secrets/GOOGLE-PROVIDER-AUTHENTICATION-SECRET)"
-    SQL_CONNECTION_STRING                 = "@Microsoft.KeyVault(SecretUri=https://cw2-keys.vault.azure.net/secrets/SQL-CONNECTION-STRING-ODBC)"
-    VAULT_URL                             = "https://cw2-keys.vault.azure.net/"
-    location                              = azurerm_resource_group.default.location
-    UserContainerName                     = "users"
-    PostContainerName                     = "posts"
-    CommentsContainerName                 = "comments"
-    CommentLikesContainerName             = "commentLikes"
-    PostLikesContainerName                = "postLikes"
-    DeploymentURL                         = "https://sip-n-share.azurewebsites.net"
-    DatabaseName                          = "sip-n-share"
-    AzureCosmosDBConnectionString         = "@Microsoft.KeyVault(SecretUri=https://cw2-keys.vault.azure.net/secrets/COSMOS-DB-CONNECTION-STRING)"
-  }
-
   lifecycle {
     ignore_changes = [
-      app_settings["DEPLOYMENT_STORAGE_CONNECTION_STRING"],
-      app_settings["ContentSafetyEndpoint"],
-      app_settings["ContentSafetyKey"],
-      app_settings["TranslationEndpoint"],
-      app_settings["TranslationKey"],
+      app_settings,
       auth_settings_v2,
       sticky_settings,
     ]

@@ -1,3 +1,14 @@
+export interface Translation {
+  language: string;
+  text: string;
+}
+
+export interface TranslatedIngredient {
+  name: Translation[];
+  amount: string;
+  unit: string;
+}
+
 export interface Ingredient {
   name: string;
   amount?: string;
@@ -18,16 +29,16 @@ export interface CommentData {
 
 export interface PostData {
   id: string;
-  author: { name: string; avatar?: string };
-  title?: string;             // new: post title (recipe title)
-  content: string;            // short description / body
-  prepTime?: string;          // new: e.g., "10 min"
-  ingredients?: Ingredient[]; // new
-  instructions?: string[];    // new
-  image?: string;
-  likes: number;
-  timestamp: string;
-  comments: CommentData[];
+  username: string;
+  title: Translation[];
+  texts: Translation[];
+  prepTime?: number | null;
+  ingredients?: TranslatedIngredient[];
+  instructions?: Translation[][];
+  imageUrls?: string[];
+  createdAt: string;
+  likesCount: number;
+  commentsCount: number;
 }
 
 export interface UserData {
