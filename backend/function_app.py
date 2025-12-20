@@ -8,6 +8,9 @@ from routes.login import bp as login_bp
 from routes.post_comment import bp as post_comment_bp
 from routes.post_like import bp as post_like_bp
 from routes.register import bp as register_bp
+from routes.taste_profile_create import bp as taste_profile_create_bp
+from routes.taste_profiles_get import bp as taste_profiles_get_bp
+from routes.taste_recommendations import bp as taste_recommendations_bp
 from routes.upload import bp as upload_bp
 from routes.userUpdate import bp as user_update_bp
 from routes.welcome import bp as welcome_bp
@@ -24,4 +27,7 @@ app.register_functions(post_comment_bp)
 app.register_functions(comment_reply_bp)
 app.register_functions(post_like_bp)
 app.register_functions(comment_like_bp)
+app.register_functions(taste_profile_create_bp)
+app.register_functions(taste_profiles_get_bp)
+app.register_functions(taste_recommendations_bp)
 app.register_functions(welcome_bp)

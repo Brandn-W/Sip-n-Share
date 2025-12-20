@@ -15,6 +15,7 @@ from lib.cosmos import (
     CommentsContainerProxy,
     PostContainerProxy,
     PostLikesContainerProxy,
+    TasteProfilesContainerProxy,
     UserContainerProxy,
 )
 from lib.creds import get_secret
@@ -107,6 +108,8 @@ def getProxy(table: str):
         return CommentLikesContainerProxy
     if table == get_secret("PostLikesContainerName", "postLikes"):
         return PostLikesContainerProxy
+    if table == get_secret("TasteProfilesContainerName", "tasteProfiles"):
+        return TasteProfilesContainerProxy
 
 
 def getFromTableByFilter(table: str, query_filter: dict):
@@ -278,6 +281,46 @@ def createLikeBody(liked, username, liking):
         "username": username,
         f"{liking}Id": liked,
         "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"),
+    }
+    return body
+
+
+def createTasteProfileBody(
+    username: str,
+    recipe_id: str,
+    recipe_name: str,
+    recipe_category: str,
+    rating: int,
+    notes: str,
+    date_tried: str,
+    flavor_tags: list,
+):
+    """
+    Create a taste profile document body for Cosmos DB.
+
+    Args:
+        username: User's username
+        recipe_id: Unique identifier for the recipe
+        recipe_name: Name of the drink/recipe
+        recipe_category: Category (e.g., "Cocktail", "Mocktail")
+        rating: Rating from 1-5 stars
+        notes: User's tasting notes
+        date_tried: ISO 8601 date string when drink was tried
+        flavor_tags: List of flavor descriptors
+
+    Returns:
+        Dictionary representing the taste profile document
+    """
+    body = {
+        "username": username,
+        "recipeId": recipe_id,
+        "recipeName": recipe_name,
+        "recipeCategory": recipe_category,
+        "rating": rating,
+        "notes": notes,
+        "dateTried": date_tried,
+        "flavorTags": flavor_tags,
+        "createdAt": datetime.datetime.now().isoformat(),
     }
     return body
 
