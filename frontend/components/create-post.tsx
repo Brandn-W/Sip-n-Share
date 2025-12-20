@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useAtom } from "jotai";
+import { authAtom } from "@/atoms/auth";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -15,6 +17,8 @@ import { aiApi } from "@/lib/api";
 
 export default function CreatePostForm() {
   const router = useRouter();
+  const [user] = useAtom(authAtom);
+  const username = user?.username || "username";
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [prepTime, setPrepTime] = useState("");
@@ -50,24 +54,30 @@ export default function CreatePostForm() {
     setIsSubmitting(true);
 
     try {
-      const post = {
+      // Prepare image data if present
+      const images = imagePreview ? [{
+        data: imagePreview.split(',')[1], // Remove "data:image/jpeg;base64," prefix
+        contentType: imagePreview.split(';')[0].split(':')[1] || "image/jpeg"
+      }] : undefined;
+
+      const result = await aiApi.createPost({
+        username,
         title,
         content,
-        prepTime,
+        prepTime: prepTime ? parseInt(prepTime) : undefined,
         ingredients: ingredients.filter((i) => i.name.trim()),
         instructions: instructions
           .split("\n")
           .map((s) => s.trim())
           .filter(Boolean),
-        image: imagePreview, // For now, base64. Later upload to blob storage
-      };
+        images,
+      });
 
-      // TODO: Implement actual backend endpoint
-      await aiApi.createPost(post);
-      toast.success("Recipe shared successfully!");
+      toast.success("Recipe shared successfully! 🎉");
       router.push("/");
     } catch (err) {
-      toast.error("Failed to create post");
+      const errorMessage = err instanceof Error ? err.message : "Failed to create post";
+      toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
