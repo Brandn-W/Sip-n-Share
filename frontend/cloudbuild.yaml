@@ -1,5 +1,11 @@
 steps:
   - name: 'gcr.io/cloud-builders/docker'
+    id: 'pull-frontend'
+    args:
+      - 'pull'
+      - '${_FRONTEND_IMAGE}'
+    waitFor: ['-']
+  - name: 'gcr.io/cloud-builders/docker'
     id: 'build-frontend'
     env:
       - 'DOCKER_BUILDKIT=1'
@@ -14,7 +20,7 @@ steps:
       - '--file'
       - 'Dockerfile'
       - '.'
-    waitFor: ['-']
+    waitFor: ['pull-frontend']
 
   - name: 'gcr.io/cloud-builders/docker'
     id: 'push-frontend'

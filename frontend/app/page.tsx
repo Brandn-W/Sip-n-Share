@@ -1,155 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar, SearchBar, Feed } from "@/components/feed";
-import { PostData } from "@/types/social-feed";
 import { useRequireAuth } from "@/hooks/use-require-auth";
+import { useFeedQuery } from "@/hooks/use-feed-query";
+import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
+import { Loader2 } from "lucide-react";
 
-const samplePosts: PostData[] = [
-  {
-    id: "1",
-    author: {
-      name: "Sarah Johnson",
-      avatar: "https://github.com/shadcn.png",
-    },
-    content:
-      "Just finished an amazing hike in the mountains! The views were absolutely breathtaking. Nature has a way of making all your worries disappear. 🏔️ #hiking #nature #adventure",
-    likes: 42,
-    timestamp: "2 hours ago",
-    comments: [
-      {
-        id: "c1",
-        author: {
-          name: "Mike Chen",
-          avatar: "https://github.com/shadcn.png",
-        },
-        content: "Wow, that looks incredible! Where is this?",
-        likes: 5,
-        timestamp: "1 hour ago",
-        replies: [
-          {
-            id: "c1-r1",
-            author: {
-              name: "Sarah Johnson",
-            },
-            content: "Thanks! This is at Rocky Mountain National Park. Highly recommend visiting!",
-            likes: 2,
-            timestamp: "45 min ago",
-            replies: [
-              {
-                id: "c1-r2",
-                author: {
-                  name: "Sarah Johnson",
-                },
-                content:
-                  "Thanks! This is at Rocky Mountain National Park. Highly recommend visiting!",
-                likes: 2,
-                timestamp: "45 min ago",
-                replies: [
-                  {
-                    id: "c1-r3",
-                    author: {
-                      name: "Sarah Johnson",
-                    },
-                    content: "I'm going to visit this place next week! 🤩",
-                    likes: 1,
-                    timestamp: "10 min ago",
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        id: "c2",
-        author: {
-          name: "Emma Davis",
-        },
-        content: "I need to get out more! This is inspiring 🌲",
-        likes: 3,
-        timestamp: "30 min ago",
-      },
-    ],
-  },
-  {
-    id: "2",
-    author: {
-      name: "Alex Rivera",
-    },
-    content:
-      "Working on a new coding project this weekend. Building a social media app with Next.js and it's coming along nicely! Any tips for optimizing React performance? 💻",
-    likes: 28,
-    timestamp: "5 hours ago",
-    comments: [
-      {
-        id: "c3",
-        author: {
-          name: "Tech Guru",
-        },
-        content:
-          "Use React.memo for expensive components and consider virtualization for long lists!",
-        likes: 12,
-        timestamp: "4 hours ago",
-      },
-    ],
-  },
-  {
-    id: "3",
-    author: {
-      name: "Jordan Lee",
-      avatar: "https://github.com/shadcn.png",
-    },
-    content:
-      "Coffee + good book + rainy day = perfect Sunday afternoon ☕📚 What are you all reading these days?",
-    likes: 156,
-    timestamp: "1 day ago",
-    comments: [
-      {
-        id: "c4",
-        author: {
-          name: "Book Lover",
-          avatar: "https://github.com/shadcn.png",
-        },
-        content: "Currently reading 'Project Hail Mary' by Andy Weir. Highly recommend!",
-        likes: 8,
-        timestamp: "20 hours ago",
-      },
-      {
-        id: "c5",
-        author: {
-          name: "Avid Reader",
-          avatar: "https://github.com/shadcn.png",
-        },
-        content: "The perfect vibe! I'm re-reading The Lord of the Rings trilogy.",
-        likes: 6,
-        timestamp: "18 hours ago",
-      },
-      {
-        id: "c6",
-        author: {
-          name: "Page Turner",
-          avatar: "https://github.com/shadcn.png",
-        },
-        content: "This is so cozy! ☕",
-        likes: 4,
-        timestamp: "12 hours ago",
-      },
-    ],
-  },
-];
+const ROOT_MARGIN = "200px";
+const THRESHOLD = 0;
+const ROOT = null;
+const PAGINATION_LIMIT = 2;
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [posts] = useState<PostData[]>(samplePosts);
   useRequireAuth();
 
-  const filteredPosts = posts.filter(
-    (post) =>
-      post.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      post.author.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } =
+    useFeedQuery(searchQuery, PAGINATION_LIMIT);
+
+  const posts = useMemo(() => {
+    return data?.pages.flatMap((page) => page.posts) ?? [];
+  }, [data]);
+
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const sentinelRef = useIntersectionObserver(handleLoadMore, {
+    threshold: THRESHOLD,
+    rootMargin: ROOT_MARGIN,
+    root: ROOT,
+    enabled: hasNextPage && !isFetchingNextPage,
+  });
 
   const handlePostLike = (postId: string) => {
     console.log("Liked post:", postId);
@@ -169,13 +55,7 @@ export default function Home() {
 
   return (
     <SidebarProvider>
-      <AppSidebar
-        user={{
-          name: "John Doe",
-          email: "john.doe@example.com",
-          avatar: "https://github.com/shadcn.png",
-        }}
-      />
+      <AppSidebar />
       <SidebarInset>
         {/* Header with search bar */}
         <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b bg-background px-4">
@@ -192,17 +72,60 @@ export default function Home() {
         <main className="flex-1 overflow-auto p-4">
           <div className="mx-auto max-w-2xl">
             <h1 className="mb-6 text-2xl font-bold">Your Feed</h1>
-            <Feed
-              posts={filteredPosts}
-              onPostLike={handlePostLike}
-              onPostComment={handlePostComment}
-              onCommentLike={handleCommentLike}
-              onCommentReply={handleCommentReply}
-            />
-            {filteredPosts.length === 0 && (
-              <div className="py-12 text-center text-muted-foreground">
-                <p>No posts found matching your search.</p>
+
+            {/* Loading state */}
+            {isLoading && (
+              <div className="flex items-center justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
+            )}
+
+            {/* Error state */}
+            {isError && (
+              <div className="rounded-lg border border-destructive bg-destructive/10 p-4">
+                <p className="text-sm text-destructive">
+                  Error loading feed: {error?.message || "Unknown error"}
+                </p>
+              </div>
+            )}
+
+            {/* Feed content */}
+            {!isLoading && !isError && (
+              <>
+                <Feed
+                  posts={posts}
+                  onPostLike={handlePostLike}
+                  onPostComment={handlePostComment}
+                  onCommentLike={handleCommentLike}
+                  onCommentReply={handleCommentReply}
+                />
+
+                {/* No results */}
+                {posts.length === 0 && (
+                  <div className="py-12 text-center text-muted-foreground">
+                    <p>No posts found matching your search.</p>
+                  </div>
+                )}
+
+                {/* Infinite scroll sentinel and loading indicator */}
+                {hasNextPage && (
+                  <div ref={sentinelRef} className="mt-6 flex justify-center py-4">
+                    {isFetchingNextPage && (
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <span className="text-sm">Loading more posts...</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* End of feed message */}
+                {!hasNextPage && posts.length > 0 && (
+                  <div className="mt-6 py-4 text-center text-sm text-muted-foreground">
+                    You have reached the end of your feed
+                  </div>
+                )}
+              </>
             )}
           </div>
         </main>
