@@ -72,7 +72,7 @@ def register(req: func.HttpRequest) -> func.HttpResponse:
     except Exception as e:
         logging.error(e)
         return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": e.__str__}),
+            body=json.dumps({"result": False, "msg": str(e)}),
             mimetype="application/json",
             status_code=500,
         )
