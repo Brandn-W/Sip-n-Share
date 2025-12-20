@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useAtom } from "jotai";
+import { authAtom } from "@/atoms/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +51,7 @@ const mockRecipes = [
 ];
 
 export default function TasteTracker() {
+  const [user] = useAtom(authAtom);
   const [tasteProfiles, setTasteProfiles] = useState<TasteProfile[]>([]);
   const [selectedRecipe, setSelectedRecipe] = useState<typeof mockRecipes[0] | null>(null);
   const [rating, setRating] = useState(5);
@@ -62,7 +65,7 @@ export default function TasteTracker() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const username = "John Doe"; // TODO: Get from auth context
+  const username = user?.username || "username"; // Fallback to "username" if not logged in
 
   useEffect(() => {
     loadTasteProfiles();
@@ -179,9 +182,9 @@ export default function TasteTracker() {
     <SidebarProvider>
       <AppSidebar
         user={{
-          name: "John Doe",
-          email: "john.doe@example.com",
-          avatar: "https://github.com/shadcn.png",
+          name: user?.displayName || user?.username || "Guest",
+          email: user?.username || "guest@example.com",
+          avatar: user?.avatarURL || "https://github.com/shadcn.png",
         }}
       />
       <SidebarInset>
