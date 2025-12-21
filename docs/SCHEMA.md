@@ -210,3 +210,74 @@ The following languages are supported for translations:
    - Content: 5-25,000 characters
    - Ingredients: Maximum 50 items, name 1-100 characters each
    - Instructions: Maximum 50 items, 1-100 characters each
+
+---
+
+## Comments Container
+
+**Container Name:** `comments`
+
+Stores all comments on posts, including replies to other comments. All comment text is automatically translated and stored in multiple languages.
+
+### Schema
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | string | Yes | Auto-generated unique identifier (UUID) |
+| `postId` | string | Yes | The ID of the post being commented on |
+| `username` | string | Yes | The username of the comment author |
+| `text` | Translation[] | Yes | Comment text with translations |
+| `likesCount` | int | Yes | Number of likes on the comment (default: 0) |
+| `repliesCount` | int | Yes | Number of replies to this comment (default: 0) |
+| `parentCommentId` | string | No | ID of parent comment if this is a reply |
+| `createdAt` | string | Yes | Timestamp in format `MM/DD/YYYY, HH:MM:SS` |
+
+### Notes
+
+1. **Partition Key:** The container uses `postId` as the partition key for efficient querying of post-specific comments.
+2. **Translations:** Comment text is automatically translated when created, similar to posts.
+3. **Nested Replies:** Comments can be replies to other comments via the `parentCommentId` field.
+
+---
+
+## Post Likes Container
+
+**Container Name:** `post_likes`
+
+Stores all likes on posts. Each document represents a single user liking a single post.
+
+### Schema
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | string | Yes | Auto-generated unique identifier (UUID) |
+| `username` | string | Yes | The username of the user who liked the post |
+| `postId` | string | Yes | The ID of the post being liked |
+| `createdAt` | string | Yes | Timestamp in format `MM/DD/YYYY, HH:MM:SS` |
+
+### Notes
+
+1. **Partition Key:** The container uses `postId` as the partition key.
+2. **Uniqueness:** Each user can only like a post once (enforced at application level).
+
+---
+
+## Comment Likes Container
+
+**Container Name:** `comment_likes`
+
+Stores all likes on comments. Each document represents a single user liking a single comment.
+
+### Schema
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | string | Yes | Auto-generated unique identifier (UUID) |
+| `username` | string | Yes | The username of the user who liked the comment |
+| `commentId` | string | Yes | The ID of the comment being liked |
+| `createdAt` | string | Yes | Timestamp in format `MM/DD/YYYY, HH:MM:SS` |
+
+### Notes
+
+1. **Partition Key:** The container uses `commentId` as the partition key.
+2. **Uniqueness:** Each user can only like a comment once (enforced at application level).
