@@ -12,6 +12,10 @@ terraform {
       source  = "hashicorp/azuread"
       version = "3.7.0"
     }
+    azapi = {
+      source  = "azure/azapi"
+      version = "2.8.0"
+    }
   }
 }
 
@@ -28,4 +32,8 @@ provider "azurerm" {
 
 provider "azuread" {
   tenant_id = var.tenant_id
+}
+
+provider "azapi" {
+  subscription_id = var.subscription_id
 }

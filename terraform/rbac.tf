@@ -20,7 +20,7 @@ resource "azurerm_role_assignment" "management_plane_resources" {
           scope        = resource.scope
           principal_id = owner_id
           description  = "Owner access for ${owner_email} on ${resource.name}"
-        }
+        } if owner_email != "azure-cli"
       ]
     ]) : combo.key => combo
   }

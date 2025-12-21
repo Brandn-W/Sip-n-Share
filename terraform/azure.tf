@@ -11,6 +11,10 @@ resource "azurerm_key_vault" "cw2_keys" {
   tenant_id           = var.tenant_id
   sku_name            = "standard"
 }
+data "azurerm_key_vault_secret" "azure_web_jobs_storage" {
+  name         = "AzureWebJobsStorage"
+  key_vault_id = azurerm_key_vault.cw2_keys.id
+}
 
 resource "azurerm_storage_account" "sipnshare" {
   name                     = "sipnshare"
@@ -69,8 +73,7 @@ resource "azurerm_linux_function_app" "sip_n_share" {
   resource_group_name                            = azurerm_resource_group.default.name
   location                                       = azurerm_resource_group.default.location
   service_plan_id                                = azurerm_service_plan.sip_n_share.id
-  storage_account_name                           = azurerm_storage_account.cw2b59e.name
-  storage_account_access_key                     = azurerm_storage_account.cw2b59e.primary_access_key
+  storage_key_vault_secret_id                    = data.azurerm_key_vault_secret.azure_web_jobs_storage.id
   builtin_logging_enabled                        = false
   client_certificate_mode                        = "Required"
   webdeploy_publish_basic_authentication_enabled = false
@@ -95,4 +98,65 @@ resource "azurerm_linux_function_app" "sip_n_share" {
       support_credentials = false
     }
   }
+}
+
+resource "azurerm_cognitive_account" "sipnshare_openai" {
+  name                = "sipnshare-openai"
+  location            = azurerm_resource_group.default.location
+  resource_group_name = azurerm_resource_group.default.name
+  kind                = "AIServices"
+  sku_name            = "S0"
+
+  custom_subdomain_name      = "sipnshare-openai"
+  project_management_enabled = true
+
+  network_acls {
+    default_action = "Allow"
+    ip_rules       = []
+  }
+
+  storage {
+    storage_account_id = azurerm_storage_account.sipnshare.id
+  }
+
+  identity {
+    type         = "SystemAssigned"
+    identity_ids = []
+  }
+}
+
+resource "azapi_resource" "sipnshare_openai_project" {
+  type      = "Microsoft.CognitiveServices/accounts/projects@2025-04-01-preview"
+  name      = "sipnshare-openai"
+  parent_id = azurerm_cognitive_account.sipnshare_openai.id
+
+  body = {
+    properties = {}
+  }
+
+  identity {
+    type         = "SystemAssigned"
+    identity_ids = []
+  }
+
+}
+
+resource "azurerm_cognitive_deployment" "phi_4" {
+  name                       = "Phi-4"
+  cognitive_account_id       = azurerm_cognitive_account.sipnshare_openai.id
+  dynamic_throttling_enabled = false
+  rai_policy_name            = "Microsoft.DefaultV2"
+
+  model {
+    format  = "Microsoft"
+    name    = "Phi-4"
+    version = "7"
+  }
+
+  sku {
+    name     = "GlobalStandard"
+    capacity = 1
+  }
+
+  version_upgrade_option = "OnceNewDefaultVersionAvailable"
 }
