@@ -33,6 +33,13 @@ resource "google_cloud_run_service" "default" {
       }
     }
   }
+
+  lifecycle {
+    ignore_changes = [
+      template[0].metadata[0].annotations["run.googleapis.com/client-name"],
+      template[0].metadata[0].annotations["run.googleapis.com/client-version"],
+    ]
+  }
 }
 
 resource "google_artifact_registry_repository" "default" {
@@ -140,8 +147,9 @@ resource "google_compute_instance" "gitlab_runner" {
     enable-oslogin = "TRUE"
   }
   scheduling {
-    provisioning_model = "SPOT"
-    preemptible        = true
-    automatic_restart  = false
+    provisioning_model          = "SPOT"
+    preemptible                 = true
+    automatic_restart           = false
+    instance_termination_action = "STOP"
   }
 }

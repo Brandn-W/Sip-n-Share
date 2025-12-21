@@ -39,5 +39,7 @@ variable "owners" {
     "dh3g23@soton.ac.uk"   = "3a6a8791-0a5b-4c5d-9482-b6e2f7ebca80"
     "pg1n23@soton.ac.uk"   = "bbb23491-8f22-414e-a8e4-be3e9d354244"
     "th6n23@soton.ac.uk"   = "5189aaef-806e-4538-94fe-67a77e8837e7"
+    # This is the Azure CLI service principal Object ID
+    "azure-cli" = "34fd89f3-3668-41b1-8090-2c34d61ecf62"
   }
 }
