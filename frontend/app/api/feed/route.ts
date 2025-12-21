@@ -16,9 +16,6 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get("limit") || "10", 10);
     const searchQuery = searchParams.get("search") || "";
 
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
     let dbPosts = mockFeedDb;
     if (searchQuery) {
       dbPosts = dbPosts.filter((post) => {

@@ -1,0 +1,89 @@
+---
+title: Sip'n share - ER Diagram
+config:
+    theme: base
+    themeVariables:
+        edgeLabelBackground: "#ffffff"
+---
+erDiagram
+    %% Logical Relationships (not truely enforced becase of Cosmos DB)
+    USERS ||--o{ POSTS : "creates many"
+    USERS ||--o{ COMMENTS : "creates many"
+    USERS ||--o{ POST_LIKES : "has many"
+    USERS ||--o{ COMMENT_LIKES : "has many"
+    POSTS ||--o{ COMMENTS : "has many"
+    POSTS ||--o{ POST_LIKES : "has many"
+    COMMENTS ||--o{ COMMENT_LIKES : "has many"
+    COMMENTS ||--o{ COMMENTS : "has many replies"
+
+    %% Entities
+    USERS {
+        string id PK "UUID"
+        string username UK "<b>PARTITION KEY</b>"
+        string password "Hashed"
+        string displayName "Optional"
+        string bio "Optional"
+        string avatarUrl "Optional, Azure Blob Storage URL"
+        string createdAt "MM/DD/YYYY, HH:MM:SS"
+    }
+
+    POSTS {
+        string id PK "UUID"
+        string username FK "<b>PARTITION KEY</b>"
+        Translation[] title "5-70 chars, multilingual"
+        Translation[] texts "5-25000 chars, multilingual"
+        int prepTime "Minutes, Optional"
+        TranslatedIngredient[] ingredients "Optional, max 50"
+        Translation[][] instructions "Optional, max 50"
+        string[] imageUrls "Azure Blob Storage URLs, max 5"
+        string createdAt "MM/DD/YYYY, HH:MM:SS"
+        int likesCount "Default 0"
+        int commentsCount "Default 0"
+    }
+
+    COMMENTS {
+        string id PK "UUID"
+        string postId FK "<b>PARTITION KEY</b>"
+        string username FK "References Users"
+        Translation[] text "Comment text, multilingual"
+        int likesCount "Default 0"
+        int repliesCount "Default 0"
+        int parentCommentId FK "References Comments"
+        string createdAt "MM/DD/YYYY, HH:MM:SS"
+    }
+
+    POST_LIKES {
+        string id PK "UUID"
+        string username FK "References Users"
+        string postId FK "<b>PARTITION KEY</b>"
+        string createdAt "MM/DD/YYYY, HH:MM:SS"
+    }
+
+    COMMENT_LIKES {
+        string id PK "UUID"
+        string username FK "References Users"
+        string commentId FK "<b>PARTITION KEY</b>"
+        string createdAt "MM/DD/YYYY, HH:MM:SS"
+    }
+
+    %% TODO: Add taste profiles
+    TASTE_PROFILES {
+        string id PK "UUID"
+        string username FK "<b>PARTITION KEY</b>"
+
+    }
+    %% Types
+
+    TRANSLATION {
+        string language "Language code: en, es, cy, ta, zh-Hans, ar"
+        string text "Translated content"
+    }
+
+    TRANSLATED_INGREDIENT {
+        Translation[] name "Ingredient name, 1-100 chars"
+        string amount "Quantity"
+        string unit "Unit of measurement"
+    }
+
+
+

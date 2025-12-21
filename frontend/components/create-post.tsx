@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Plus, X, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
-import { aiApi } from "@/lib/api";
+import { createPost } from "@/lib/api";
 
 export default function CreatePostForm() {
   const router = useRouter();
@@ -25,18 +25,16 @@ export default function CreatePostForm() {
   const [ingredients, setIngredients] = useState([{ name: "", amount: "", unit: "" }]);
   const [instructions, setInstructions] = useState("");
   const [imagePreview, setImagePreview] = useState<string | undefined>(undefined);
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [_, setImageFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const addIngredient = () =>
-    setIngredients([...ingredients, { name: "", amount: "", unit: "" }]);
+  const addIngredient = () => setIngredients([...ingredients, { name: "", amount: "", unit: "" }]);
 
-  const removeIngredient = (i: number) =>
-    setIngredients(ingredients.filter((_, idx) => idx !== i));
+  const removeIngredient = (i: number) => setIngredients(ingredients.filter((_, idx) => idx !== i));
 
   const updateIngredient = (i: number, field: string, value: string) => {
     const copy = [...ingredients];
-    (copy[i] as any)[field] = value;
+    (copy[i] as Record<string, string>)[field] = value;
     setIngredients(copy);
   };
 
@@ -55,12 +53,16 @@ export default function CreatePostForm() {
 
     try {
       // Prepare image data if present
-      const images = imagePreview ? [{
-        data: imagePreview.split(',')[1], // Remove "data:image/jpeg;base64," prefix
-        contentType: imagePreview.split(';')[0].split(':')[1] || "image/jpeg"
-      }] : undefined;
+      const images = imagePreview
+        ? [
+            {
+              data: imagePreview.split(",")[1], // Remove "data:image/jpeg;base64," prefix
+              contentType: imagePreview.split(";")[0].split(":")[1] || "image/jpeg",
+            },
+          ]
+        : undefined;
 
-      const result = await aiApi.createPost({
+      await createPost({
         username,
         title,
         content,
@@ -97,12 +99,7 @@ export default function CreatePostForm() {
               <div className="mt-2">
                 {imagePreview ? (
                   <div className="relative aspect-video rounded-lg overflow-hidden">
-                    <Image
-                      src={imagePreview}
-                      alt="preview"
-                      fill
-                      className="object-cover"
-                    />
+                    <Image src={imagePreview} alt="preview" fill className="object-cover" />
                     <Button
                       type="button"
                       variant="destructive"
@@ -119,9 +116,7 @@ export default function CreatePostForm() {
                 ) : (
                   <label className="flex flex-col items-center justify-center w-full aspect-video border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
                     <ImageIcon className="h-12 w-12 text-muted-foreground mb-2" />
-                    <span className="text-sm text-muted-foreground">
-                      Click to upload image
-                    </span>
+                    <span className="text-sm text-muted-foreground">Click to upload image</span>
                     <Input
                       id="image"
                       type="file"
@@ -179,26 +174,20 @@ export default function CreatePostForm() {
                     <Input
                       placeholder="Ingredient name"
                       value={ing.name}
-                      onChange={(e) =>
-                        updateIngredient(idx, "name", e.target.value)
-                      }
+                      onChange={(e) => updateIngredient(idx, "name", e.target.value)}
                       required
                     />
                     <Input
                       placeholder="Amount"
                       value={ing.amount}
-                      onChange={(e) =>
-                        updateIngredient(idx, "amount", e.target.value)
-                      }
+                      onChange={(e) => updateIngredient(idx, "amount", e.target.value)}
                       className="w-28"
                       required
                     />
                     <Input
                       placeholder="Unit"
                       value={ing.unit}
-                      onChange={(e) =>
-                        updateIngredient(idx, "unit", e.target.value)
-                      }
+                      onChange={(e) => updateIngredient(idx, "unit", e.target.value)}
                       className="w-24"
                       required
                     />

@@ -27,7 +27,7 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { UserAvatar } from "./user-avatar";
+import { UserAvatar } from "@/components/feed/user-avatar";
 import { getInitials } from "@/lib/utils";
 import { APP_NAME } from "@/config";
 import { useAtomValue } from "jotai/react";

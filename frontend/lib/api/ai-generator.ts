@@ -1,9 +1,5 @@
 import { BACKEND_URL } from "@/config";
-import type {
-  DrinkGenerationRequest,
-  DrinkGenerationResponse,
-  AIGeneratedDrink,
-} from "@/types/ai-generator";
+import type { DrinkGenerationRequest, AIGeneratedDrink } from "@/types/ai-generator";
 
 /**
  * API service for AI drink generation
@@ -49,7 +45,11 @@ export async function generateDrink(
   // return data.data;
 
   // PLACEHOLDER: Simulate API call with mock data
-  console.log("[API] generateDrink called with:", { request, token, endpoint: `${BACKEND_URL}/api/ai/generate-drink` });
+  console.log("[API] generateDrink called with:", {
+    request,
+    token,
+    endpoint: `${BACKEND_URL}/api/ai/generate-drink`,
+  });
 
   return new Promise((resolve) => {
     setTimeout(() => {
@@ -91,10 +91,7 @@ export async function generateDrink(
  * @param description - Description of the drink
  * @returns Promise<string> - URL of the generated image
  */
-export async function generateDrinkImage(
-  drinkTitle: string,
-  description: string
-): Promise<string> {
+export async function generateDrinkImage(drinkTitle: string, description: string): Promise<string> {
   // TODO: Replace with actual backend call
   // const response = await fetch(`${BACKEND_URL}/api/ai/generate-image`, {
   //   method: "POST",
@@ -112,7 +109,11 @@ export async function generateDrinkImage(
   // return data.imageUrl;
 
   // PLACEHOLDER: Return a placeholder image URL
-  console.log("[API] generateDrinkImage called with:", { drinkTitle, description, endpoint: `${BACKEND_URL}/api/ai/generate-image` });
+  console.log("[API] generateDrinkImage called with:", {
+    drinkTitle,
+    description,
+    endpoint: `${BACKEND_URL}/api/ai/generate-image`,
+  });
 
   return new Promise((resolve) => {
     setTimeout(() => {
@@ -132,10 +133,7 @@ export async function generateDrinkImage(
  * @param token - Authentication token
  * @returns Promise<string> - The saved drink ID
  */
-export async function saveDrink(
-  drink: AIGeneratedDrink,
-  token: string
-): Promise<string> {
+export async function saveDrink(drink: AIGeneratedDrink, token: string): Promise<string> {
   // TODO: Replace with actual backend call
   // const response = await fetch(`${BACKEND_URL}/api/drinks/save`, {
   //   method: "POST",
@@ -154,7 +152,11 @@ export async function saveDrink(
   // return data.drinkId;
 
   // PLACEHOLDER: Simulate saving
-  console.log("[API] saveDrink called with:", { drink, token, endpoint: `${BACKEND_URL}/api/drinks/save` });
+  console.log("[API] saveDrink called with:", {
+    drink,
+    token,
+    endpoint: `${BACKEND_URL}/api/drinks/save`,
+  });
 
   return new Promise((resolve) => {
     setTimeout(() => {
@@ -162,144 +164,3 @@ export async function saveDrink(
     }, 1000);
   });
 }
-
-/**
- * Create a new post (recipe or regular post)
- * Backend endpoint: POST /post/create
- */
-export async function createPost(data: {
-  username: string;
-  title: string;
-  content: string;
-  prepTime?: number;
-  ingredients?: Array<{ name: string; amount: string; unit: string }>;
-  instructions?: string[];
-  images?: Array<{ data: string; contentType: string }>;
-}): Promise<{ postId: string }> {
-  const response = await fetch(`${BACKEND_URL}/post/create`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.msg || "Failed to create post");
-  }
-
-  const result = await response.json();
-
-  if (!result.result) {
-    throw new Error(result.msg || "Failed to create post");
-  }
-
-  return result.data;
-}
-
-/**
- * Taste Tracker API Functions
- */
-
-import type {
-  TasteProfile,
-  CreateTasteProfileRequest,
-  GetRecommendationsRequest,
-  TasteRecommendation,
-} from "@/types/taste-tracker";
-
-/**
- * Get all taste profiles for a user
- * Backend endpoint: GET /api/taste/profiles?username={username}
- */
-export async function getTasteProfiles(username: string): Promise<TasteProfile[]> {
-  const response = await fetch(
-    `${BACKEND_URL}/api/taste/profiles?username=${encodeURIComponent(username)}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch taste profiles");
-  }
-
-  const data = await response.json();
-
-  if (!data.result) {
-    throw new Error(data.msg || "Failed to fetch taste profiles");
-  }
-
-  return data.body || [];
-}
-
-/**
- * Create a new taste profile
- * Backend endpoint: POST /api/taste/profile
- */
-export async function createTasteProfile(
-  data: CreateTasteProfileRequest
-): Promise<TasteProfile> {
-  const response = await fetch(`${BACKEND_URL}/api/taste/profile`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to create taste profile");
-  }
-
-  const responseData = await response.json();
-
-  if (!responseData.result) {
-    throw new Error(responseData.msg || "Failed to create taste profile");
-  }
-
-  return responseData.body;
-}
-
-/**
- * Get AI-powered drink recommendations based on taste history
- * Backend endpoint: POST /api/taste/recommendations
- */
-export async function getRecommendations(
-  data: GetRecommendationsRequest
-): Promise<TasteRecommendation> {
-  const response = await fetch(`${BACKEND_URL}/api/taste/recommendations`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to get recommendations");
-  }
-
-  const responseData = await response.json();
-
-  if (!responseData.result) {
-    throw new Error(responseData.msg || "Failed to get recommendations");
-  }
-
-  return responseData.body;
-}
-
-export const aiApi = {
-  generateDrink,
-  generateDrinkImage,
-  saveDrink,
-  createPost,
-  // Taste Tracker
-  getTasteProfiles,
-  createTasteProfile,
-  getRecommendations,
-};
