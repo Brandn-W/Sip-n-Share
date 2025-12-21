@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAtomValue } from "jotai/react";
 import { authAtom } from "@/atoms/auth";
+import { User } from "@/types/user";
 
 export function useRequireAuth() {
   const user = useAtomValue(authAtom);
@@ -13,4 +14,5 @@ export function useRequireAuth() {
       router.push("/login");
     }
   }, [user, router]);
+  return { user: user as unknown as User };
 }

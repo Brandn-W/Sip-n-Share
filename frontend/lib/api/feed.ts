@@ -1,3 +1,4 @@
+import { MOCK_API_URL } from "@/config";
 import type { PostData } from "@/types/social-feed";
 
 export interface FeedResponse {
@@ -17,7 +18,6 @@ export async function fetchFeedPosts({
   limit = 10,
   searchQuery = "",
 }: FeedParams = {}): Promise<FeedResponse> {
-  // Build query parameters
   const params = new URLSearchParams();
   params.append("cursor", cursor.toString());
   params.append("limit", limit.toString());
@@ -25,8 +25,7 @@ export async function fetchFeedPosts({
     params.append("search", searchQuery);
   }
 
-  // Make HTTP request to Next.js API route
-  const response = await fetch(`/api/feed?${params.toString()}`, {
+  const response = await fetch(`${MOCK_API_URL}/feed?${params.toString()}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",

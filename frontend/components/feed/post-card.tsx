@@ -2,51 +2,62 @@
 
 import { useState } from "react";
 import { HeartIcon, MessageCircleIcon, ImageIcon, ClockIcon, UtensilsCrossed } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { When } from "@/components/conditional/when";
 import { UserAvatar } from "./user-avatar";
+import { CommentThread } from "./comment-thread";
+import { CommentInput } from "./comment-input";
 import { PostData } from "@/types/social-feed";
+import { queryKeys } from "@/providers/react-query-provider";
 import { cn, getInitials, getTranslatedText } from "@/lib/utils";
+import { toast } from "sonner";
 import Image from "next/image";
 
 interface PostCardProps {
   post: PostData;
   className?: string;
-  onLike?: (postId: string) => void;
-  onComment?: (postId: string) => void;
-  onCommentLike?: (commentId: string) => void;
-  onCommentReply?: (commentId: string) => void;
 }
 
-export function PostCard({
-  post,
-  className,
-  onLike,
-  onComment,
-  onCommentLike,
-  onCommentReply,
-}: PostCardProps) {
+export function PostCard({ post, className }: PostCardProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(post.likesCount);
   const [showComments, setShowComments] = useState(false);
+  const queryClient = useQueryClient();
 
   const title = getTranslatedText(post.title);
   const content = getTranslatedText(post.texts);
   const displayName = post.username;
 
+  const { mutate: likePost } = useMutation({
+    mutationFn: async (postId: string) => {
+      // TODO: Replace with actual API call
+      console.log("Liking post:", postId);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return { success: true };
+    },
+    onMutate: async () => {
+      setIsLiked(!isLiked);
+      setLikeCount(isLiked ? likeCount - 1 : likeCount + 1);
+    },
+    onError: () => {
+      setIsLiked(!isLiked);
+      setLikeCount(isLiked ? likeCount + 1 : likeCount - 1);
+      toast.error("Failed to like post");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.feed.all });
+    },
+  });
+
   const handleLike = () => {
-    setIsLiked(!isLiked);
-    setLikeCount(isLiked ? likeCount - 1 : likeCount + 1);
-    onLike?.(post.id);
+    likePost(post.id);
   };
 
   const handleToggleComments = () => {
     setShowComments(!showComments);
-    if (!showComments) {
-      onComment?.(post.id);
-    }
   };
 
   return (
@@ -167,11 +178,24 @@ export function PostCard({
           </Button>
         </div>
 
-        <When condition={showComments && post.commentsCount > 0}>
+        <When condition={showComments}>
           <>
             <Separator />
-            <div className="w-full space-y-3 text-sm text-muted-foreground">
-              <p>Comments need to be fetched separately</p>
+            <div className="w-full space-y-4">
+              <CommentInput postId={post.id} placeholder="Write a comment..." />
+
+              {post.comments && post.comments.length > 0 ? (
+                <>
+                  <Separator />
+                  <CommentThread comments={post.comments} />
+                </>
+              ) : (
+                <div className="py-4 text-center text-sm text-muted-foreground">
+                  {post.commentsCount > 0
+                    ? "Loading comments..."
+                    : "No comments yet. Be the first to comment!"}
+                </div>
+              )}
             </div>
           </>
         </When>

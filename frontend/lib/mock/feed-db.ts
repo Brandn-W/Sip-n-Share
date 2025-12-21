@@ -83,6 +83,170 @@ export const mockFeedDb: PostData[] = [
     createdAt: "12/19/2025, 18:30:00",
     likesCount: 89,
     commentsCount: 12,
+    comments: [
+      {
+        id: "c1-1",
+        postId: "1",
+        username: "CocktailLover",
+        text: [
+          {
+            language: "en",
+            text: "This looks amazing! I've been looking for a good mojito recipe. How important is the muddling step?",
+          },
+          {
+            language: "es",
+            text: "¡Esto se ve increíble! He estado buscando una buena receta de mojito. ¿Qué tan importante es el paso de machacar?",
+          },
+        ],
+        likesCount: 15,
+        repliesCount: 2,
+        createdAt: "2025-12-19T18:45:00Z",
+      },
+      {
+        id: "c1-2",
+        postId: "1",
+        username: "MixMasterMike",
+        text: [
+          {
+            language: "en",
+            text: "The muddling is crucial! It releases the mint oils and makes all the difference in flavor.",
+          },
+          {
+            language: "es",
+            text: "¡El machacado es crucial! Libera los aceites de menta y marca toda la diferencia en el sabor.",
+          },
+        ],
+        likesCount: 8,
+        repliesCount: 1,
+        parentCommentId: "c1-1",
+        createdAt: "2025-12-19T18:47:00Z",
+      },
+      {
+        id: "c1-3",
+        postId: "1",
+        username: "CocktailLover",
+        text: [
+          { language: "en", text: "Thanks for the tip! I'll make sure to muddle properly." },
+          {
+            language: "es",
+            text: "¡Gracias por el consejo! Me aseguraré de machacar correctamente.",
+          },
+        ],
+        likesCount: 3,
+        repliesCount: 0,
+        parentCommentId: "c1-1",
+        createdAt: "2025-12-19T18:50:00Z",
+      },
+      {
+        id: "c1-4",
+        postId: "1",
+        username: "SummerDrinks",
+        text: [
+          {
+            language: "en",
+            text: "Perfect for summer! I made this last weekend and it was a hit at my party 🍹",
+          },
+          {
+            language: "es",
+            text: "¡Perfecto para el verano! Hice esto el fin de semana pasado y fue un éxito en mi fiesta 🍹",
+          },
+        ],
+        likesCount: 22,
+        repliesCount: 1,
+        createdAt: "2025-12-19T19:00:00Z",
+      },
+      {
+        id: "c1-5",
+        postId: "1",
+        username: "MixMasterMike",
+        text: [
+          { language: "en", text: "So glad you enjoyed it! Did you try any variations?" },
+          { language: "es", text: "¡Me alegra que te haya gustado! ¿Probaste alguna variación?" },
+        ],
+        likesCount: 5,
+        repliesCount: 0,
+        parentCommentId: "c1-4",
+        createdAt: "2025-12-19T19:05:00Z",
+      },
+      {
+        id: "c1-6",
+        postId: "1",
+        username: "BartenderPro",
+        text: [
+          {
+            language: "en",
+            text: "Great recipe! I'd suggest using crushed ice instead of cubes for better dilution.",
+          },
+          {
+            language: "es",
+            text: "¡Gran receta! Sugeriría usar hielo picado en lugar de cubos para una mejor dilución.",
+          },
+        ],
+        likesCount: 12,
+        repliesCount: 0,
+        createdAt: "2025-12-19T19:15:00Z",
+      },
+      {
+        id: "c1-7",
+        postId: "1",
+        username: "BartenderPro",
+        text: [
+          {
+            language: "en",
+            text: "I've been using crushed ice for years - it's the best way to dilute the drink.",
+          },
+        ],
+        likesCount: 3,
+        repliesCount: 0,
+        parentCommentId: "c1-6",
+        createdAt: "2025-12-19T19:18:00Z",
+      },
+      {
+        id: "c1-8",
+        postId: "1",
+        username: "BartenderPro",
+        text: [
+          {
+            language: "en",
+            text: "I've been using crushed ice for years - it's the best way to dilute the drink.",
+          },
+        ],
+        likesCount: 3,
+        repliesCount: 0,
+        parentCommentId: "c1-7",
+        createdAt: "2025-12-19T19:20:00Z",
+      },
+      {
+        id: "c1-10",
+        postId: "1",
+        username: "BartenderPro",
+        text: [
+          {
+            language: "en",
+            text: "I've been using asdfqwerqwerqwer2341234 ice for years - it's the best way to dilute the drink.",
+          },
+        ],
+        likesCount: 3,
+        repliesCount: 0,
+        parentCommentId: "c1-9",
+        createdAt: "2025-12-19T19:24:00Z",
+      },
+      {
+        id: "c1-9",
+        postId: "1",
+        username: "BartenderPro",
+        text: [
+          {
+            language: "en",
+            text: "I've been using sasdfkjasdf ice for years - it's the best way to dilute the drink.",
+          },
+        ],
+        likesCount: 3,
+        repliesCount: 0,
+        parentCommentId: "c1-8",
+        createdAt: "2025-12-19T19:22:00Z",
+      },
+    ],
   },
   {
     id: "2",
@@ -166,6 +330,128 @@ export const mockFeedDb: PostData[] = [
     createdAt: "12/19/2025, 16:15:00",
     likesCount: 124,
     commentsCount: 8,
+    comments: [
+      {
+        id: "c2-1",
+        postId: "2",
+        username: "CoffeeAddict",
+        text: [
+          {
+            language: "en",
+            text: "I've been trying to recreate this at home! What brand of vanilla syrup do you recommend?",
+          },
+          {
+            language: "es",
+            text: "¡He estado tratando de recrear esto en casa! ¿Qué marca de jarabe de vainilla recomiendas?",
+          },
+        ],
+        likesCount: 18,
+        repliesCount: 2,
+        createdAt: "2025-12-19T16:30:00Z",
+      },
+      {
+        id: "c2-2",
+        postId: "2",
+        username: "CoffeeLoverEmma",
+        text: [
+          {
+            language: "en",
+            text: "I use Torani vanilla syrup - it's the closest to coffee shop quality! You can find it at most grocery stores.",
+          },
+          {
+            language: "es",
+            text: "Uso jarabe de vainilla Torani: ¡es lo más cercano a la calidad de cafetería! Puedes encontrarlo en la mayoría de las tiendas de comestibles.",
+          },
+        ],
+        likesCount: 14,
+        repliesCount: 1,
+        parentCommentId: "c2-1",
+        createdAt: "2025-12-19T16:32:00Z",
+      },
+      {
+        id: "c2-3",
+        postId: "2",
+        username: "CoffeeAddict",
+        text: [
+          { language: "en", text: "Perfect! I'll pick some up today. Thanks!" },
+          { language: "es", text: "¡Perfecto! Lo compraré hoy. ¡Gracias!" },
+        ],
+        likesCount: 2,
+        repliesCount: 0,
+        parentCommentId: "c2-1",
+        createdAt: "2025-12-19T16:35:00Z",
+      },
+      {
+        id: "c2-4",
+        postId: "2",
+        username: "HomeBarista",
+        text: [
+          {
+            language: "en",
+            text: "This is my go-to morning drink! So much cheaper than buying it every day.",
+          },
+          {
+            language: "es",
+            text: "¡Esta es mi bebida matutina favorita! Mucho más barato que comprarla todos los días.",
+          },
+        ],
+        likesCount: 25,
+        repliesCount: 0,
+        createdAt: "2025-12-19T16:45:00Z",
+      },
+      {
+        id: "c2-5",
+        postId: "2",
+        username: "LatteLover",
+        text: [
+          {
+            language: "en",
+            text: "Do you use regular milk or a plant-based alternative? I'm lactose intolerant.",
+          },
+          {
+            language: "es",
+            text: "¿Usas leche regular o una alternativa vegetal? Soy intolerante a la lactosa.",
+          },
+        ],
+        likesCount: 9,
+        repliesCount: 1,
+        createdAt: "2025-12-19T17:00:00Z",
+      },
+      {
+        id: "c2-6",
+        postId: "2",
+        username: "CoffeeLoverEmma",
+        text: [
+          {
+            language: "en",
+            text: "Oat milk works perfectly! It froths really well and adds a nice creamy texture.",
+          },
+          {
+            language: "es",
+            text: "¡La leche de avena funciona perfectamente! Se espuma muy bien y añade una textura cremosa agradable.",
+          },
+        ],
+        likesCount: 11,
+        repliesCount: 0,
+        parentCommentId: "c2-5",
+        createdAt: "2025-12-19T17:02:00Z",
+      },
+      {
+        id: "c2-7",
+        postId: "2",
+        username: "CoffeeLoverEmma",
+        text: [
+          {
+            language: "en",
+            text: "I've been using Silk almond milk - it's lactose-free and tastes great!",
+          },
+        ],
+        likesCount: 3,
+        repliesCount: 0,
+        parentCommentId: "c2-6",
+        createdAt: "2025-12-19T17:05:00Z",
+      },
+    ],
   },
   {
     id: "3",
@@ -335,6 +621,169 @@ export const mockFeedDb: PostData[] = [
     createdAt: "12/18/2025, 20:00:00",
     likesCount: 145,
     commentsCount: 15,
+    comments: [
+      {
+        id: "c4-1",
+        postId: "4",
+        username: "WhiskeyEnthusiast",
+        text: [
+          {
+            language: "en",
+            text: "Classic! What's your preferred bourbon for this? I've been using Maker's Mark.",
+          },
+          {
+            language: "es",
+            text: "¡Clásico! ¿Cuál es tu bourbon preferido para esto? He estado usando Maker's Mark.",
+          },
+        ],
+        likesCount: 28,
+        repliesCount: 2,
+        createdAt: "2025-12-18T20:15:00Z",
+      },
+      {
+        id: "c4-2",
+        postId: "4",
+        username: "CocktailExpert",
+        text: [
+          {
+            language: "en",
+            text: "Maker's Mark is excellent! I also love Woodford Reserve for a slightly richer flavor. Both work beautifully.",
+          },
+          {
+            language: "es",
+            text: "¡Maker's Mark es excelente! También me encanta Woodford Reserve para un sabor ligeramente más rico. Ambos funcionan perfectamente.",
+          },
+        ],
+        likesCount: 19,
+        repliesCount: 1,
+        parentCommentId: "c4-1",
+        createdAt: "2025-12-18T20:18:00Z",
+      },
+      {
+        id: "c4-3",
+        postId: "4",
+        username: "WhiskeyEnthusiast",
+        text: [
+          {
+            language: "en",
+            text: "I'll have to try Woodford Reserve next time! Thanks for the recommendation.",
+          },
+          {
+            language: "es",
+            text: "¡Tendré que probar Woodford Reserve la próxima vez! Gracias por la recomendación.",
+          },
+        ],
+        likesCount: 6,
+        repliesCount: 0,
+        parentCommentId: "c4-1",
+        createdAt: "2025-12-18T20:20:00Z",
+      },
+      {
+        id: "c4-4",
+        postId: "4",
+        username: "BarTender",
+        text: [
+          {
+            language: "en",
+            text: "The orange peel garnish is key! Make sure to express the oils over the drink before dropping it in.",
+          },
+          {
+            language: "es",
+            text: "¡La decoración de cáscara de naranja es clave! Asegúrate de exprimir los aceites sobre la bebida antes de soltarla.",
+          },
+        ],
+        likesCount: 15,
+        repliesCount: 1,
+        createdAt: "2025-12-18T20:30:00Z",
+      },
+      {
+        id: "c4-5",
+        postId: "4",
+        username: "CocktailExpert",
+        text: [
+          {
+            language: "en",
+            text: "Absolutely! That citrus oil adds such a nice aromatic touch. Great tip!",
+          },
+          {
+            language: "es",
+            text: "¡Absolutamente! Ese aceite cítrico añade un toque aromático tan agradable. ¡Gran consejo!",
+          },
+        ],
+        likesCount: 8,
+        repliesCount: 0,
+        parentCommentId: "c4-4",
+        createdAt: "2025-12-18T20:32:00Z",
+      },
+      {
+        id: "c4-6",
+        postId: "4",
+        username: "ClassicCocktails",
+        text: [
+          {
+            language: "en",
+            text: "This is the gold standard of cocktails. Timeless and perfect every time.",
+          },
+          {
+            language: "es",
+            text: "Este es el estándar de oro de los cócteles. Atemporal y perfecto cada vez.",
+          },
+        ],
+        likesCount: 31,
+        repliesCount: 0,
+        createdAt: "2025-12-18T21:00:00Z",
+      },
+      {
+        id: "c4-7",
+        postId: "4",
+        username: "MixologyStudent",
+        text: [
+          {
+            language: "en",
+            text: "Question: Can I use simple syrup instead of a sugar cube? I don't always have cubes on hand.",
+          },
+          {
+            language: "es",
+            text: "Pregunta: ¿Puedo usar jarabe simple en lugar de un terroncito de azúcar? No siempre tengo cubos a mano.",
+          },
+        ],
+        likesCount: 12,
+        repliesCount: 2,
+        createdAt: "2025-12-18T21:15:00Z",
+      },
+      {
+        id: "c4-8",
+        postId: "4",
+        username: "CocktailExpert",
+        text: [
+          {
+            language: "en",
+            text: "Yes, absolutely! Use about 1/4 oz of simple syrup. The sugar cube is traditional, but syrup works great and dissolves easier.",
+          },
+          {
+            language: "es",
+            text: "¡Sí, absolutamente! Usa aproximadamente 1/4 oz de jarabe simple. El terroncito de azúcar es tradicional, pero el jarabe funciona muy bien y se disuelve más fácilmente.",
+          },
+        ],
+        likesCount: 16,
+        repliesCount: 0,
+        parentCommentId: "c4-7",
+        createdAt: "2025-12-18T21:17:00Z",
+      },
+      {
+        id: "c4-9",
+        postId: "4",
+        username: "MixologyStudent",
+        text: [
+          { language: "en", text: "Perfect! That's much more convenient. Thanks!" },
+          { language: "es", text: "¡Perfecto! Eso es mucho más conveniente. ¡Gracias!" },
+        ],
+        likesCount: 4,
+        repliesCount: 0,
+        parentCommentId: "c4-7",
+        createdAt: "2025-12-18T21:20:00Z",
+      },
+    ],
   },
   {
     id: "5",

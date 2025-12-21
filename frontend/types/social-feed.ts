@@ -17,14 +17,13 @@ export interface Ingredient {
 
 export interface CommentData {
   id: string;
-  author: {
-    name: string;
-    avatar?: string;
-  };
-  content: string;
-  likes: number;
-  timestamp: string;
-  replies?: CommentData[];
+  postId: string;
+  username: string;
+  text: Translation[];
+  likesCount: number;
+  repliesCount: number;
+  parentCommentId?: string;
+  createdAt: string;
 }
 
 export interface PostData {
@@ -39,6 +38,7 @@ export interface PostData {
   createdAt: string;
   likesCount: number;
   commentsCount: number;
+  comments?: CommentData[];
 }
 
 export interface UserData {
