@@ -19,7 +19,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { getTasteProfiles, createTasteProfile, getRecommendations } from "@/lib/api";
+import { getUserPosts } from "@/lib/api/posts";
 import type { TasteProfile, TasteRecommendation } from "@/types/taste-tracker";
+import type { PostData } from "@/types/social-feed";
+import { getTranslatedText } from "@/lib/utils";
 
 const flavorOptions = [
   "sweet",
@@ -34,20 +37,21 @@ const flavorOptions = [
   "aromatic",
 ];
 
-// Mock recipes - in real app, fetch from backend
-const mockRecipes = [
-  { id: "1", name: "Mojito", category: "Cocktail" },
-  { id: "2", name: "Margarita", category: "Cocktail" },
-  { id: "3", name: "Old Fashioned", category: "Whiskey" },
-  { id: "4", name: "Pina Colada", category: "Tropical" },
-  { id: "5", name: "Manhattan", category: "Whiskey" },
-  { id: "6", name: "Daiquiri", category: "Rum" },
-];
+type DrinkOption = {
+  id: string;
+  name: string;
+  category: string;
+};
 
 export default function TasteTracker() {
   const [user] = useAtom(authAtom);
   const [tasteProfiles, setTasteProfiles] = useState<TasteProfile[]>([]);
-  const [selectedRecipe, setSelectedRecipe] = useState<(typeof mockRecipes)[0] | null>(null);
+  const [userPosts, setUserPosts] = useState<DrinkOption[]>([]);
+  const [loadingPosts, setLoadingPosts] = useState(false);
+  const [selectedRecipe, setSelectedRecipe] = useState<DrinkOption | null>(null);
+  const [useManualEntry, setUseManualEntry] = useState(false);
+  const [manualDrinkName, setManualDrinkName] = useState("");
+  const [manualDrinkCategory, setManualDrinkCategory] = useState("");
   const [rating, setRating] = useState(5);
   const [notes, setNotes] = useState("");
   const [dateTried, setDateTried] = useState(new Date().toISOString().split("T")[0]);
@@ -59,6 +63,7 @@ export default function TasteTracker() {
 
   const username = user?.username || "username";
 
+  // Load taste profiles
   useEffect(() => {
     const loadProfiles = async () => {
       try {
@@ -74,16 +79,60 @@ export default function TasteTracker() {
     loadProfiles();
   }, [username]);
 
+  // Load user posts
+  useEffect(() => {
+    const loadUserPosts = async () => {
+      if (!username) return;
+
+      setLoadingPosts(true);
+      try {
+        const posts = await getUserPosts(username);
+
+        // Convert posts to drink options
+        const drinkOptions: DrinkOption[] = posts.map((post) => ({
+          id: post.id,
+          name: getTranslatedText(post.title),
+          category: post.ingredients && post.ingredients.length > 0 ? "Recipe" : "Drink",
+        }));
+
+        setUserPosts(drinkOptions);
+      } catch (error) {
+        console.error("Failed to load user posts:", error);
+        // Don't show error toast - user can still use manual entry
+      } finally {
+        setLoadingPosts(false);
+      }
+    };
+
+    loadUserPosts();
+  }, [username]);
+
   const handleSaveTaste = async () => {
-    if (!selectedRecipe) return;
+    // Validate inputs
+    if (useManualEntry) {
+      if (!manualDrinkName.trim()) {
+        toast.error("Please enter a drink name");
+        return;
+      }
+    } else {
+      if (!selectedRecipe) {
+        toast.error("Please select a drink");
+        return;
+      }
+    }
 
     setIsSaving(true);
     try {
+      // Use manual entry or selected recipe
+      const drinkId = useManualEntry ? `manual-${Date.now()}` : selectedRecipe!.id;
+      const drinkName = useManualEntry ? manualDrinkName.trim() : selectedRecipe!.name;
+      const drinkCategory = useManualEntry ? manualDrinkCategory.trim() || "Other" : selectedRecipe!.category;
+
       const newProfile = await createTasteProfile({
         username,
-        recipeId: selectedRecipe.id,
-        recipeName: selectedRecipe.name,
-        recipeCategory: selectedRecipe.category,
+        recipeId: drinkId,
+        recipeName: drinkName,
+        recipeCategory: drinkCategory,
         rating,
         notes,
         dateTried,
@@ -95,6 +144,8 @@ export default function TasteTracker() {
 
       // Reset form
       setSelectedRecipe(null);
+      setManualDrinkName("");
+      setManualDrinkCategory("");
       setRating(5);
       setNotes("");
       setFlavorTags([]);
@@ -246,22 +297,60 @@ export default function TasteTracker() {
                   <p className="text-gray-700">{recommendations.taste_analysis}</p>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-4">
                   {recommendations.recommendations?.map((rec, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-xl bg-white border-2 border-blue-200 hover:border-blue-400 transition-all"
+                      className="p-6 rounded-xl bg-white border-2 border-blue-200 hover:border-blue-400 transition-all"
                     >
-                      <div className="flex items-start justify-between mb-2">
-                        <h4 className="font-bold text-gray-800 text-lg">{rec.name}</h4>
-                        <Badge variant="secondary">{rec.category}</Badge>
+                      <div className="flex items-start justify-between mb-3">
+                        <h4 className="font-bold text-gray-800 text-2xl">{rec.name}</h4>
+                        <Badge variant="secondary" className="text-sm">{rec.category}</Badge>
                       </div>
-                      <p className="text-gray-600 text-sm mb-3">{rec.description}</p>
-                      <div className="p-2 rounded-lg bg-blue-50 border border-blue-100">
-                        <p className="text-xs text-blue-800">
-                          <span className="font-semibold">Why:</span> {rec.why_recommended}
+
+                      <p className="text-gray-600 mb-4">{rec.description}</p>
+
+                      <div className="p-3 rounded-lg bg-blue-50 border border-blue-100 mb-4">
+                        <p className="text-sm text-blue-800">
+                          <span className="font-semibold">Why recommended:</span> {rec.why_recommended}
                         </p>
                       </div>
+
+                      {/* Ingredients */}
+                      {rec.ingredients && rec.ingredients.length > 0 && (
+                        <div className="mb-4">
+                          <h5 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                            <span className="text-emerald-600">🥃</span> Ingredients
+                          </h5>
+                          <ul className="space-y-1">
+                            {rec.ingredients.map((ingredient, i) => (
+                              <li key={i} className="text-sm text-gray-700 flex items-start gap-2">
+                                <span className="text-emerald-500 mt-1">•</span>
+                                <span>
+                                  {ingredient.amount} {ingredient.unit} {ingredient.name}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Instructions */}
+                      {rec.instructions && rec.instructions.length > 0 && (
+                        <div>
+                          <h5 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                            <span className="text-blue-600">📝</span> Instructions
+                          </h5>
+                          <ol className="space-y-2">
+                            {rec.instructions.map((instruction, i) => (
+                              <li key={i} className="text-sm text-gray-700 flex gap-2">
+                                <span className="font-semibold text-blue-600 min-w-[20px]">{i + 1}.</span>
+                                <span>{instruction}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -288,29 +377,86 @@ export default function TasteTracker() {
                   </DialogHeader>
 
                   <div className="space-y-4 pt-4">
-                    <div>
-                      <Label>Select Drink</Label>
-                      <div className="grid grid-cols-2 gap-2 mt-2 max-h-48 overflow-y-auto p-2 border rounded-lg">
-                        {mockRecipes.map((recipe) => (
-                          <button
-                            key={recipe.id}
-                            onClick={() => setSelectedRecipe(recipe)}
-                            className={`p-3 rounded-lg border-2 text-left transition-all ${
-                              selectedRecipe?.id === recipe.id
-                                ? "border-emerald-500 bg-emerald-50"
-                                : "border-gray-200 hover:border-emerald-300"
-                            }`}
-                          >
-                            <p className="font-semibold text-sm">{recipe.name}</p>
-                            <Badge variant="secondary" className="mt-1 text-xs">
-                              {recipe.category}
-                            </Badge>
-                          </button>
-                        ))}
-                      </div>
+                    {/* Toggle between selection and manual entry */}
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        variant={!useManualEntry ? "default" : "outline"}
+                        onClick={() => setUseManualEntry(false)}
+                        className="flex-1"
+                      >
+                        Select from My Drinks
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={useManualEntry ? "default" : "outline"}
+                        onClick={() => setUseManualEntry(true)}
+                        className="flex-1"
+                      >
+                        Enter Manually
+                      </Button>
                     </div>
 
-                    {selectedRecipe && (
+                    {!useManualEntry ? (
+                      <div>
+                        <Label>Select Drink from Your Posts</Label>
+                        {loadingPosts ? (
+                          <div className="text-center py-8 text-gray-500">
+                            Loading your drinks...
+                          </div>
+                        ) : userPosts.length > 0 ? (
+                          <div className="grid grid-cols-2 gap-2 mt-2 max-h-48 overflow-y-auto p-2 border rounded-lg">
+                            {userPosts.map((recipe) => (
+                              <button
+                                key={recipe.id}
+                                type="button"
+                                onClick={() => setSelectedRecipe(recipe)}
+                                className={`p-3 rounded-lg border-2 text-left transition-all ${
+                                  selectedRecipe?.id === recipe.id
+                                    ? "border-emerald-500 bg-emerald-50"
+                                    : "border-gray-200 hover:border-emerald-300"
+                                }`}
+                              >
+                                <p className="font-semibold text-sm">{recipe.name}</p>
+                                <Badge variant="secondary" className="mt-1 text-xs">
+                                  {recipe.category}
+                                </Badge>
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-8 text-gray-500 border rounded-lg mt-2">
+                            <p className="mb-2">You haven&apos;t posted any drinks yet.</p>
+                            <p className="text-sm">Try manual entry or create a drink post first!</p>
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div>
+                          <Label htmlFor="manualDrinkName">Drink Name</Label>
+                          <Input
+                            id="manualDrinkName"
+                            value={manualDrinkName}
+                            onChange={(e) => setManualDrinkName(e.target.value)}
+                            placeholder="e.g., Mojito, Old Fashioned..."
+                            className="mt-2"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="manualDrinkCategory">Category (Optional)</Label>
+                          <Input
+                            id="manualDrinkCategory"
+                            value={manualDrinkCategory}
+                            onChange={(e) => setManualDrinkCategory(e.target.value)}
+                            placeholder="e.g., Cocktail, Whiskey, Rum..."
+                            className="mt-2"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {(selectedRecipe || (useManualEntry && manualDrinkName.trim())) && (
                       <>
                         <div>
                           <Label>Rating</Label>

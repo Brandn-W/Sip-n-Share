@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useAtom } from "jotai";
+import { authAtom } from "@/atoms/auth";
 import {
   Sparkles,
   Wand2,
@@ -30,9 +32,15 @@ const strengthOptions = [
 ] as const;
 
 export default function AIGenerator() {
-  // TODO: Replace with actual auth context when implemented
-  const isAuthenticated = true; // Placeholder
-  const token = "placeholder_token"; // Placeholder
+  const [user] = useAtom(authAtom);
+  const [mounted, setMounted] = useState(false);
+  const isAuthenticated = !!user;
+  const username = user?.username || "";
+
+  // Prevent hydration mismatch by only rendering after mount
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const [prompt, setPrompt] = useState("");
   const [spirit, setSpirit] = useState<string | null>(null);
@@ -44,7 +52,7 @@ export default function AIGenerator() {
   const [error, setError] = useState<string | null>(null);
 
   const handleGenerate = async () => {
-    if (!token || !prompt.trim()) {
+    if (!isAuthenticated || !prompt.trim()) {
       toast.error("Please enter a description for your drink");
       return;
     }
@@ -54,17 +62,14 @@ export default function AIGenerator() {
     setResult(null);
 
     try {
-      const generated = await generateDrink(
-        {
-          prompt,
-          preferences: {
-            spirit: spirit || undefined,
-            flavor: flavor || undefined,
-            strength: strength || undefined,
-          },
+      const generated = await generateDrink({
+        prompt,
+        preferences: {
+          spirit: spirit || undefined,
+          flavor: flavor || undefined,
+          strength: strength || undefined,
         },
-        token
-      );
+      });
       setResult(generated);
       toast.success("Drink generated successfully!");
     } catch (err) {
@@ -96,10 +101,10 @@ export default function AIGenerator() {
   };
 
   const handleSaveDrink = async () => {
-    if (!result) return;
+    if (!result || !username) return;
 
     try {
-      await saveDrink(result, token);
+      await saveDrink(result, username);
       toast.success("Drink saved to your recipes!");
     } catch (err) {
       toast.error("Failed to save drink. Please try again.");
@@ -115,6 +120,11 @@ export default function AIGenerator() {
     // TODO: Implement custom image upload
     toast.info("Upload your own image - Coming soon!");
   };
+
+  // Prevent hydration mismatch
+  if (!mounted) {
+    return null;
+  }
 
   return (
     <>
@@ -252,13 +262,13 @@ export default function AIGenerator() {
                 <Card>
                   <CardContent className="space-y-6">
                     {/* Image Section */}
-                    <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
+                    <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
                       {result.generatedImageUrl ? (
                         <Image
                           src={result.generatedImageUrl}
                           alt={result.title}
                           fill
-                          className="object-cover"
+                          className="object-contain"
                         />
                       ) : (
                         <div className="flex h-full flex-col items-center justify-center gap-4 text-muted-foreground">

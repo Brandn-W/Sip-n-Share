@@ -18,6 +18,12 @@ export interface TasteRecommendation {
     description: string;
     why_recommended: string;
     category: string;
+    ingredients: {
+      name: string;
+      amount: string;
+      unit: string;
+    }[];
+    instructions: string[];
   }[];
 }
 
