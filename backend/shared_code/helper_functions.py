@@ -13,6 +13,7 @@ from azure.core.exceptions import HttpResponseError
 from lib.cosmos import (
     CommentLikesContainerProxy,
     CommentsContainerProxy,
+    PostBookmarksContainerProxy,
     PostContainerProxy,
     PostLikesContainerProxy,
     TasteProfilesContainerProxy,
@@ -110,6 +111,8 @@ def getProxy(table: str):
         return PostLikesContainerProxy
     if table == get_secret("TasteProfilesContainerName", "tasteProfiles"):
         return TasteProfilesContainerProxy
+    if table == get_secret("PostBookmarksContainerName", "postBookmarks"):
+        return PostBookmarksContainerProxy
 
 
 def getFromTableByFilter(table: str, query_filter: dict):
@@ -432,6 +435,91 @@ def like(req: func.HttpRequest) -> func.HttpResponse:
         logging.error(e)
         return func.HttpResponse(
             body=json.dumps({"result": False, "msg": e.__str__}),
+            mimetype="application/json",
+            status_code=500,
+        )
+
+
+def createBookmarkBody(postId, username):
+    """Create bookmark document structure."""
+    body = {
+        "username": username,
+        "postId": postId,
+        "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"),
+    }
+    return body
+
+
+def toggleBookmark(req: func.HttpRequest) -> func.HttpResponse:
+    """Toggle bookmark status for a post."""
+    try:
+        req_body = req.get_json()
+        postId = req_body.get("postId")
+        username = req_body.get("username")
+
+        if not postId or not username:
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Missing postId or username"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+
+        # Verify user exists
+        usernameExists = not hasUniqueUsername(username)
+        if not usernameExists:
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "User does not exist"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+
+        # Check if bookmark already exists
+        query_dict = {
+            "username": (Relation.EQ, username),
+            "postId": (Relation.EQ, postId)
+        }
+        existing_bookmarks = getFromTableByFilter(
+            get_secret("PostBookmarksContainerName", "postBookmarks"),
+            query_dict
+        )
+
+        if len(existing_bookmarks) > 0:
+            # Unbookmark - remove it
+            bookmark_id = existing_bookmarks[0]["id"]
+            PostBookmarksContainerProxy.delete_item(
+                item=bookmark_id,
+                partition_key=username
+            )
+            logging.info(f"Removed bookmark for post {postId} by user {username}")
+            return func.HttpResponse(
+                body=json.dumps({
+                    "result": True,
+                    "msg": "Bookmark removed",
+                    "bookmarked": False
+                }),
+                mimetype="application/json",
+            )
+        else:
+            # Bookmark - create it
+            bookmark_json = createBookmarkBody(postId, username)
+            PostBookmarksContainerProxy.create_item(
+                body=bookmark_json,
+                enable_automatic_id_generation=True
+            )
+            logging.info(f"Created bookmark for post {postId} by user {username}")
+            return func.HttpResponse(
+                body=json.dumps({
+                    "result": True,
+                    "msg": "Bookmark added",
+                    "bookmarked": True
+                }),
+                mimetype="application/json",
+            )
+
+    except Exception as e:
+        logging.error(f"Error toggling bookmark: {e}")
+        return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": str(e)}),
             mimetype="application/json",
             status_code=500,
         )

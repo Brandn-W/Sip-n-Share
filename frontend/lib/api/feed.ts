@@ -1,4 +1,4 @@
-import { MOCK_API_URL } from "@/config";
+import { BACKEND_URL } from "@/config";
 import type { PostData } from "@/types/social-feed";
 
 export interface FeedResponse {
@@ -25,7 +25,7 @@ export async function fetchFeedPosts({
     params.append("search", searchQuery);
   }
 
-  const response = await fetch(`${MOCK_API_URL}/feed?${params.toString()}`, {
+  const response = await fetch(`${BACKEND_URL}/api/feed?${params.toString()}`, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",

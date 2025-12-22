@@ -39,6 +39,7 @@ export interface PostData {
   likesCount: number;
   commentsCount: number;
   comments?: CommentData[];
+  isBookmarked?: boolean;
 }
 
 export interface UserData {

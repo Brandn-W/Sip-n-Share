@@ -7,6 +7,9 @@ from routes.comment_reply import bp as comment_reply_bp
 from routes.create import bp as create_bp
 from routes.health import bp as health_bp
 from routes.login import bp as login_bp
+from routes.bookmarks_get import bp as bookmarks_get_bp
+from routes.feed_get import bp as feed_get_bp
+from routes.post_bookmark import bp as post_bookmark_bp
 from routes.post_comment import bp as post_comment_bp
 from routes.post_like import bp as post_like_bp
 from routes.posts_get import bp as posts_get_bp
@@ -27,9 +30,12 @@ app.register_functions(login_bp)
 app.register_functions(user_update_bp)
 app.register_functions(create_bp)
 app.register_functions(posts_get_bp)
+app.register_functions(feed_get_bp)
 app.register_functions(post_comment_bp)
 app.register_functions(comment_reply_bp)
 app.register_functions(post_like_bp)
+app.register_functions(post_bookmark_bp)
+app.register_functions(bookmarks_get_bp)
 app.register_functions(comment_like_bp)
 app.register_functions(taste_profile_create_bp)
 app.register_functions(taste_profiles_get_bp)

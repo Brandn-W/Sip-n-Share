@@ -22,4 +22,8 @@ export const queryKeys = {
     list: (limit: number, searchQuery: string) =>
       [...queryKeys.feed.all, limit, searchQuery] as const,
   },
+  bookmarks: {
+    all: ["bookmarks"] as const,
+    list: (username: string) => [...queryKeys.bookmarks.all, username] as const,
+  },
 };

@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "github.com",
       },
+      {
+        protocol: "https",
+        hostname: "sipnshare.blob.core.windows.net",
+      },
+      {
+        protocol: "https",
+        hostname: "*.blob.core.windows.net",
+      },
     ],
   },
 };
