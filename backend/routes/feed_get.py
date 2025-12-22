@@ -38,7 +38,7 @@ def get_feed(req: func.HttpRequest) -> func.HttpResponse:
         cursor = int(req.params.get("cursor", "0"))
         search_query = req.params.get("search", "")
 
-        # Simple query - just get all posts ordered by creation date
+        # Get all posts ordered by creation date
         query = "SELECT * FROM c ORDER BY c.createdAt DESC"
 
         logging.info(f"Fetching feed with limit={limit}, cursor={cursor}, search='{search_query}'")

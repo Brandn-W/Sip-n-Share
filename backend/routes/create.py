@@ -63,6 +63,7 @@ class CreatePostRequest(TypedDict, total=False):
     prepTime: int  # Optional
     ingredients: list[Ingredient]  # Optional
     instructions: list[str]  # Optional
+    autoBookmark: bool  # Optional, default False - auto-bookmark after creation
 
 
 class ValidationResult(TypedDict):
@@ -648,9 +649,33 @@ def create(req: func.HttpRequest) -> func.HttpResponse:
             body=post_document, enable_automatic_id_generation=True
         )
         logging.info(f"Post created successfully with id: {created_item.get('id')}")
+
+        # ====================================================================
+        # Step 12: Auto-bookmark if requested
+        # ====================================================================
+        bookmarked = False
+        if req_body.get("autoBookmark", False):
+            try:
+                from lib.cosmos import PostBookmarksContainerProxy
+
+                bookmark_body = {
+                    "username": username,
+                    "postId": created_item.get("id"),
+                    "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
+                }
+                PostBookmarksContainerProxy.create_item(
+                    body=bookmark_body,
+                    enable_automatic_id_generation=True
+                )
+                bookmarked = True
+                logging.info(f"Auto-bookmarked post {created_item.get('id')} for user {username}")
+            except Exception as e:
+                logging.warning(f"Failed to create bookmark: {e}")
+                bookmarked = False
+
         return create_success_response(
             message="Post created successfully",
-            data={"postId": created_item.get("id")},
+            data={"postId": created_item.get("id"), "bookmarked": bookmarked},
         )
     except Exception as e:
         logging.error(f"Failed to create post in Cosmos DB: {e}")

@@ -76,3 +76,28 @@ export function formatTimeAgo(dateString: string): string {
 
   return date.toLocaleDateString();
 }
+
+/**
+ * Convert a File object to base64 data URL
+ * Reusable across create post and AI generator
+ */
+export async function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Extract base64 data and content type from data URL
+ */
+export function parseBase64DataUrl(dataUrl: string): {
+  data: string;
+  contentType: string;
+} {
+  const [metadata, data] = dataUrl.split(',');
+  const contentType = metadata.split(';')[0].split(':')[1] || 'image/jpeg';
+  return { data, contentType };
+}
