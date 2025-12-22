@@ -1,8 +1,37 @@
 import { BACKEND_URL } from "@/config";
+import type { PostData } from "@/types/social-feed";
 
 /**
  * API service for post management
  */
+
+/**
+ * Get all posts for a specific user
+ * Backend endpoint: GET /api/posts?username={username}
+ */
+export async function getUserPosts(username: string): Promise<PostData[]> {
+  const response = await fetch(
+    `${BACKEND_URL}/api/posts?username=${encodeURIComponent(username)}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch user posts");
+  }
+
+  const data = await response.json();
+
+  if (!data.result) {
+    throw new Error(data.msg || "Failed to fetch user posts");
+  }
+
+  return data.body || [];
+}
 
 /**
  * Create a new post (recipe or regular post)

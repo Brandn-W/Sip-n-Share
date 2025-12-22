@@ -1,5 +1,7 @@
 import azure.functions as func
 
+from routes.ai_drink_generator import bp as ai_drink_generator_bp
+from routes.ai_image_generator import bp as ai_image_generator_bp
 from routes.comment_like import bp as comment_like_bp
 from routes.comment_reply import bp as comment_reply_bp
 from routes.create import bp as create_bp
@@ -7,6 +9,7 @@ from routes.health import bp as health_bp
 from routes.login import bp as login_bp
 from routes.post_comment import bp as post_comment_bp
 from routes.post_like import bp as post_like_bp
+from routes.posts_get import bp as posts_get_bp
 from routes.register import bp as register_bp
 from routes.taste_profile_create import bp as taste_profile_create_bp
 from routes.taste_profiles_get import bp as taste_profiles_get_bp
@@ -23,6 +26,7 @@ app.register_functions(register_bp)
 app.register_functions(login_bp)
 app.register_functions(user_update_bp)
 app.register_functions(create_bp)
+app.register_functions(posts_get_bp)
 app.register_functions(post_comment_bp)
 app.register_functions(comment_reply_bp)
 app.register_functions(post_like_bp)
@@ -30,4 +34,6 @@ app.register_functions(comment_like_bp)
 app.register_functions(taste_profile_create_bp)
 app.register_functions(taste_profiles_get_bp)
 app.register_functions(taste_recommendations_bp)
+app.register_functions(ai_drink_generator_bp)
+app.register_functions(ai_image_generator_bp)
 app.register_functions(welcome_bp)

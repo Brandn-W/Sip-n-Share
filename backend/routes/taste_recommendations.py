@@ -45,7 +45,19 @@ Provide your response in the following JSON format:
       "name": "Drink Name",
       "description": "Brief description of the drink",
       "why_recommended": "Specific explanation of why this matches their taste profile",
-      "category": "Category (e.g., Cocktail, Mocktail, etc.)"
+      "category": "Category (e.g., Cocktail, Mocktail, etc.)",
+      "ingredients": [
+        {{
+          "name": "Ingredient name",
+          "amount": "2",
+          "unit": "oz"
+        }}
+      ],
+      "instructions": [
+        "Step 1: First instruction",
+        "Step 2: Second instruction",
+        "Step 3: Third instruction"
+      ]
     }}
   ]
 }}
@@ -54,7 +66,9 @@ Focus on:
 1. Identifying patterns in their high-rated drinks
 2. Noting flavor preferences from their tags
 3. Recommending drinks that match those preferences but offer variety
-4. Explaining WHY each recommendation fits their taste profile"""
+4. Explaining WHY each recommendation fits their taste profile
+5. Providing complete, realistic recipes with commonly available ingredients
+6. Including clear, step-by-step instructions for making each drink"""
 
     return prompt
 
