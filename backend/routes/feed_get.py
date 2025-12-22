@@ -1,0 +1,92 @@
+"""
+Azure Function for retrieving the feed of all posts.
+
+This endpoint fetches all posts for the user's feed.
+"""
+
+import json
+import logging
+
+import azure.functions as func
+
+from lib.cosmos import PostContainerProxy
+
+bp = func.Blueprint()
+
+
+@bp.route(
+    route="api/feed",
+    methods=[func.HttpMethod.GET],
+    auth_level=func.AuthLevel.ANONYMOUS,
+)
+def get_feed(req: func.HttpRequest) -> func.HttpResponse:
+    """
+    Get all posts for the feed.
+
+    Query Parameters:
+        limit: int (optional) - Maximum number of posts to return (default: 50)
+        cursor: int (optional) - Offset for pagination (default: 0)
+        search: str (optional) - Search query to filter posts
+
+    Returns:
+        HTTP 200: {posts: [posts], nextCursor: int|null, hasMore: bool}
+        HTTP 500: {result: false, msg: exception_message}
+    """
+    try:
+        # Get query parameters
+        limit = int(req.params.get("limit", "50"))
+        cursor = int(req.params.get("cursor", "0"))
+        search_query = req.params.get("search", "")
+
+        # Simple query - just get all posts ordered by creation date
+        query = "SELECT * FROM c ORDER BY c.createdAt DESC"
+
+        logging.info(f"Fetching feed with limit={limit}, cursor={cursor}, search='{search_query}'")
+
+        all_posts = []
+        for queried_item in PostContainerProxy.query_items(
+            query=query,
+            enable_cross_partition_query=True,
+        ):
+            all_posts.append(json.loads(json.dumps(queried_item)))
+
+        # Apply search filter if provided
+        if search_query:
+            filtered_posts = []
+            for post in all_posts:
+                # Search in username
+                if search_query.lower() in post.get("username", "").lower():
+                    filtered_posts.append(post)
+                    continue
+                # Search in title (English text)
+                for title in post.get("title", []):
+                    if title.get("language") == "en" and search_query.lower() in title.get("text", "").lower():
+                        filtered_posts.append(post)
+                        break
+            all_posts = filtered_posts
+
+        # Apply pagination
+        total_posts = len(all_posts)
+        posts = all_posts[cursor:cursor + limit]
+        has_more = cursor + limit < total_posts
+        next_cursor = cursor + limit if has_more else None
+
+        logging.info(f"Found {len(posts)} posts for feed (total: {total_posts})")
+
+        return func.HttpResponse(
+            body=json.dumps({
+                "posts": posts,
+                "nextCursor": next_cursor,
+                "hasMore": has_more
+            }),
+            mimetype="application/json",
+            status_code=200,
+        )
+
+    except Exception as e:
+        logging.error(f"Error fetching feed: {e}")
+        return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": str(e)}),
+            mimetype="application/json",
+            status_code=500,
+        )

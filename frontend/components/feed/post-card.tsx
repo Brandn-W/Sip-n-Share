@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { HeartIcon, MessageCircleIcon, ImageIcon, ClockIcon, UtensilsCrossed } from "lucide-react";
+import { HeartIcon, MessageCircleIcon, ImageIcon, ClockIcon, UtensilsCrossed, BookmarkIcon } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -15,6 +15,9 @@ import { queryKeys } from "@/providers/react-query-provider";
 import { cn, getInitials, getTranslatedText } from "@/lib/utils";
 import { toast } from "sonner";
 import Image from "next/image";
+import { toggleBookmark } from "@/lib/api/bookmarks";
+import { useAtomValue } from "jotai";
+import { authAtom } from "@/atoms/auth";
 
 interface PostCardProps {
   post: PostData;
@@ -24,8 +27,10 @@ interface PostCardProps {
 export function PostCard({ post, className }: PostCardProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(post.likesCount);
+  const [isBookmarked, setIsBookmarked] = useState(post.isBookmarked || false);
   const [showComments, setShowComments] = useState(false);
   const queryClient = useQueryClient();
+  const auth = useAtomValue(authAtom);
 
   const title = getTranslatedText(post.title);
   const content = getTranslatedText(post.texts);
@@ -56,6 +61,30 @@ export function PostCard({ post, className }: PostCardProps) {
     likePost(post.id);
   };
 
+  const { mutate: bookmarkPost } = useMutation({
+    mutationFn: async (postId: string) => {
+      if (!auth?.username) {
+        throw new Error("You must be logged in to bookmark posts");
+      }
+      return toggleBookmark(postId, auth.username);
+    },
+    onMutate: async () => {
+      setIsBookmarked(!isBookmarked);
+    },
+    onError: () => {
+      setIsBookmarked(!isBookmarked);
+      toast.error("Failed to update bookmark");
+    },
+    onSuccess: (data) => {
+      setIsBookmarked(data.bookmarked);
+      queryClient.invalidateQueries({ queryKey: queryKeys.bookmarks.all });
+    },
+  });
+
+  const handleBookmark = () => {
+    bookmarkPost(post.id);
+  };
+
   const handleToggleComments = () => {
     setShowComments(!showComments);
   };
@@ -67,7 +96,7 @@ export function PostCard({ post, className }: PostCardProps) {
           <UserAvatar src={undefined} fallback={getInitials(displayName)} size="md" />
           <div className="flex flex-col">
             <span className="font-semibold">{displayName}</span>
-            <span className="text-xs text-muted-foreground">{post.createdAt}</span>
+            <span className="text-xs text-muted-foreground" suppressHydrationWarning>{post.createdAt}</span>
           </div>
         </div>
       </CardHeader>
@@ -175,6 +204,14 @@ export function PostCard({ post, className }: PostCardProps) {
           <Button variant="ghost" size="sm" className="gap-2" onClick={handleToggleComments}>
             <MessageCircleIcon className="h-4 w-4" />
             <span>{post.commentsCount}</span>
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className={cn("gap-2", isBookmarked && "text-blue-500 hover:text-blue-600")}
+            onClick={handleBookmark}
+          >
+            <BookmarkIcon className={cn("h-4 w-4", isBookmarked && "fill-current")} />
           </Button>
         </div>
 

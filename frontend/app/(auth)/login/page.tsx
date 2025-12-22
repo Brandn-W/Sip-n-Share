@@ -7,7 +7,7 @@ import { authAtom } from "@/atoms/auth";
 import { useSetAtom } from "jotai/react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { MOCK_API_URL } from "@/config";
+import { BACKEND_URL } from "@/config";
 
 export default function LoginPage() {
   const [mode, setMode] = React.useState<"signin" | "signup">("signin");
@@ -17,8 +17,9 @@ export default function LoginPage() {
   const handleSignIn = async (username: string, password: string) => {
     setIsLoading(true);
     try {
-      const response = await fetch(`${MOCK_API_URL}/user/login`, {
+      const response = await fetch(`${BACKEND_URL}/user/login`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
 
@@ -46,8 +47,9 @@ export default function LoginPage() {
     }
 
     try {
-      const response = await fetch(`${MOCK_API_URL}/user/register`, {
+      const response = await fetch(`${BACKEND_URL}/user/register`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
 

@@ -78,7 +78,7 @@ const mainNavItems = [
   },
   {
     title: "Bookmarks",
-    url: "#",
+    url: "/bookmarks",
     icon: BookmarkIcon,
   },
 ];
@@ -149,7 +149,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border">
-        <div className="flex items-center gap-3 p-2">
+        <div className="flex items-center gap-3 p-2" suppressHydrationWarning>
           <UserAvatar
             src={auth?.avatarURL}
             fallback={getInitials(auth?.displayName || "")}
