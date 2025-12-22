@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { getTasteProfiles, createTasteProfile, getRecommendations } from "@/lib/api";
 import { getUserPosts } from "@/lib/api/posts";
+import { fetchBookmarks } from "@/lib/api/bookmarks";
 import type { TasteProfile, TasteRecommendation } from "@/types/taste-tracker";
 import type { PostData } from "@/types/social-feed";
 import { getTranslatedText } from "@/lib/utils";
@@ -47,6 +48,7 @@ export default function TasteTracker() {
   const [user] = useAtom(authAtom);
   const [tasteProfiles, setTasteProfiles] = useState<TasteProfile[]>([]);
   const [userPosts, setUserPosts] = useState<DrinkOption[]>([]);
+  const [bookmarkedPosts, setBookmarkedPosts] = useState<DrinkOption[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(false);
   const [selectedRecipe, setSelectedRecipe] = useState<DrinkOption | null>(null);
   const [useManualEntry, setUseManualEntry] = useState(false);
@@ -79,25 +81,41 @@ export default function TasteTracker() {
     loadProfiles();
   }, [username]);
 
-  // Load user posts
+  // Load user posts and bookmarks
   useEffect(() => {
     const loadUserPosts = async () => {
       if (!username) return;
 
       setLoadingPosts(true);
       try {
-        const posts = await getUserPosts(username);
+        // Fetch both user posts and bookmarked posts in parallel
+        const [posts, bookmarks] = await Promise.all([
+          getUserPosts(username),
+          fetchBookmarks(username)
+        ]);
 
         // Convert posts to drink options
-        const drinkOptions: DrinkOption[] = posts.map((post) => ({
+        const userDrinkOptions: DrinkOption[] = posts.map((post) => ({
           id: post.id,
           name: getTranslatedText(post.title),
           category: post.ingredients && post.ingredients.length > 0 ? "Recipe" : "Drink",
         }));
 
-        setUserPosts(drinkOptions);
+        // Convert bookmarks to drink options
+        const bookmarkedDrinkOptions: DrinkOption[] = bookmarks.map((post) => ({
+          id: post.id,
+          name: getTranslatedText(post.title),
+          category: post.ingredients && post.ingredients.length > 0 ? "Recipe" : "Drink",
+        }));
+
+        // Deduplicate - remove bookmarks that are also user posts
+        const userPostIds = new Set(userDrinkOptions.map(p => p.id));
+        const uniqueBookmarks = bookmarkedDrinkOptions.filter(b => !userPostIds.has(b.id));
+
+        setUserPosts(userDrinkOptions);
+        setBookmarkedPosts(uniqueBookmarks);
       } catch (error) {
-        console.error("Failed to load user posts:", error);
+        console.error("Failed to load posts:", error);
         // Don't show error toast - user can still use manual entry
       } finally {
         setLoadingPosts(false);
@@ -399,34 +417,68 @@ export default function TasteTracker() {
 
                     {!useManualEntry ? (
                       <div>
-                        <Label>Select Drink from Your Posts</Label>
+                        <Label>Select Drink from Your Posts & Bookmarks</Label>
                         {loadingPosts ? (
                           <div className="text-center py-8 text-gray-500">
                             Loading your drinks...
                           </div>
-                        ) : userPosts.length > 0 ? (
-                          <div className="grid grid-cols-2 gap-2 mt-2 max-h-48 overflow-y-auto p-2 border rounded-lg">
-                            {userPosts.map((recipe) => (
-                              <button
-                                key={recipe.id}
-                                type="button"
-                                onClick={() => setSelectedRecipe(recipe)}
-                                className={`p-3 rounded-lg border-2 text-left transition-all ${
-                                  selectedRecipe?.id === recipe.id
-                                    ? "border-emerald-500 bg-emerald-50"
-                                    : "border-gray-200 hover:border-emerald-300"
-                                }`}
-                              >
-                                <p className="font-semibold text-sm">{recipe.name}</p>
-                                <Badge variant="secondary" className="mt-1 text-xs">
-                                  {recipe.category}
-                                </Badge>
-                              </button>
-                            ))}
+                        ) : (userPosts.length > 0 || bookmarkedPosts.length > 0) ? (
+                          <div className="grid grid-cols-2 gap-2 mt-2 max-h-64 overflow-y-auto p-2 border rounded-lg">
+                            {/* User Posts Section */}
+                            {userPosts.length > 0 && (
+                              <>
+                                <div className="col-span-2 text-xs font-semibold text-emerald-600 uppercase pt-1">
+                                  Your Posts
+                                </div>
+                                {userPosts.map((recipe) => (
+                                  <button
+                                    key={recipe.id}
+                                    type="button"
+                                    onClick={() => setSelectedRecipe(recipe)}
+                                    className={`p-3 rounded-lg border-2 text-left transition-all ${
+                                      selectedRecipe?.id === recipe.id
+                                        ? "border-emerald-500 bg-emerald-50"
+                                        : "border-gray-200 hover:border-emerald-300"
+                                    }`}
+                                  >
+                                    <p className="font-semibold text-sm">{recipe.name}</p>
+                                    <Badge variant="secondary" className="mt-1 text-xs">
+                                      {recipe.category}
+                                    </Badge>
+                                  </button>
+                                ))}
+                              </>
+                            )}
+
+                            {/* Bookmarked Posts Section */}
+                            {bookmarkedPosts.length > 0 && (
+                              <>
+                                <div className="col-span-2 text-xs font-semibold text-blue-600 uppercase pt-2">
+                                  Bookmarked Recipes
+                                </div>
+                                {bookmarkedPosts.map((recipe) => (
+                                  <button
+                                    key={recipe.id}
+                                    type="button"
+                                    onClick={() => setSelectedRecipe(recipe)}
+                                    className={`p-3 rounded-lg border-2 text-left transition-all ${
+                                      selectedRecipe?.id === recipe.id
+                                        ? "border-emerald-500 bg-emerald-50"
+                                        : "border-gray-200 hover:border-emerald-300"
+                                    }`}
+                                  >
+                                    <p className="font-semibold text-sm">{recipe.name}</p>
+                                    <Badge variant="secondary" className="mt-1 text-xs">
+                                      {recipe.category}
+                                    </Badge>
+                                  </button>
+                                ))}
+                              </>
+                            )}
                           </div>
                         ) : (
                           <div className="text-center py-8 text-gray-500 border rounded-lg mt-2">
-                            <p className="mb-2">You haven&apos;t posted any drinks yet.</p>
+                            <p className="mb-2">You haven&apos;t posted or bookmarked any drinks yet.</p>
                             <p className="text-sm">Try manual entry or create a drink post first!</p>
                           </div>
                         )}

@@ -78,51 +78,38 @@ export async function generateDrinkImage(drinkTitle: string, description: string
 /**
  * Save an AI-generated drink to user's recipes
  *
- * Backend endpoint to implement: POST /api/drinks/save
- * Expected request body: { drink: AIGeneratedDrink, username: string }
- * Expected response: { success: boolean, drinkId: string, error?: string }
+ * Backend endpoint: POST /post/create
+ * Expected request body: { username, title, content, ingredients, instructions, images, autoBookmark? }
+ * Expected response: { result: boolean, data: { postId: string, bookmarked?: boolean } }
  *
  * @param drink - The generated drink to save
- * @param token - Authentication token
- * @returns Promise<string> - The saved drink ID
+ * @param username - Username of the user
+ * @param autoBookmark - Whether to auto-bookmark the post
+ * @returns Promise<{ postId: string; bookmarked?: boolean }> - The saved post ID and bookmark status
  */
 export async function saveDrink(
   drink: AIGeneratedDrink,
-  username: string
-): Promise<string> {
-  let imageUrl: string | undefined;
+  username: string,
+  autoBookmark: boolean = false
+): Promise<{ postId: string; bookmarked?: boolean }> {
+  // Prepare images for /post/create endpoint (base64 format)
+  let images: Array<{ data: string; contentType: string }> | undefined;
 
-  // If there's a generated image (base64 data URL), upload it to blob storage
   if (drink.generatedImageUrl && drink.generatedImageUrl.startsWith("data:image")) {
-    try {
-      // Extract base64 data from data URL
-      const base64Data = drink.generatedImageUrl.split(",")[1];
+    // Extract base64 data and content type from data URL
+    const [metadata, base64Data] = drink.generatedImageUrl.split(",");
+    const contentType = metadata.split(";")[0].split(":")[1] || "image/png";
 
-      // Upload to blob storage
-      const uploadResponse = await fetch(`${BACKEND_URL}/api/ai/upload-image`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          imageData: base64Data,
-          drinkTitle: drink.title,
-        }),
-      });
-
-      if (uploadResponse.ok) {
-        const uploadData = await uploadResponse.json();
-        if (uploadData.result && uploadData.imageUrl) {
-          imageUrl = uploadData.imageUrl;
-        }
-      }
-    } catch (err) {
-      console.error("Failed to upload image:", err);
-      // Continue saving drink without image
-    }
+    images = [
+      {
+        data: base64Data,
+        contentType: contentType,
+      },
+    ];
   }
 
   // Use existing /post/create endpoint to save the generated drink
+  // The backend will upload the image to blob storage automatically
   const response = await fetch(`${BACKEND_URL}/post/create`, {
     method: "POST",
     headers: {
@@ -134,7 +121,8 @@ export async function saveDrink(
       content: drink.description,
       ingredients: drink.ingredients,
       instructions: drink.instructions,
-      images: imageUrl ? [{ url: imageUrl }] : undefined,
+      images,
+      autoBookmark,
     }),
   });
 
@@ -148,5 +136,8 @@ export async function saveDrink(
     throw new Error(data.msg || "Failed to save drink");
   }
 
-  return data.data.postId;
+  return {
+    postId: data.data.postId,
+    bookmarked: data.data.bookmarked,
+  };
 }

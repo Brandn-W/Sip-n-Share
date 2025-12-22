@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAtom } from "jotai";
 import { authAtom } from "@/atoms/auth";
 import Link from "next/link";
@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Plus, X, ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { createPost } from "@/lib/api";
+import { fileToBase64 } from "@/lib/utils";
 
 export default function CreatePostForm() {
   const router = useRouter();
@@ -28,6 +29,36 @@ export default function CreatePostForm() {
   const [_, setImageFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Check for prefill data from AI generator
+  useEffect(() => {
+    const prefillData = localStorage.getItem('prefillPostData');
+    if (prefillData) {
+      try {
+        const data = JSON.parse(prefillData);
+        setTitle(data.title || '');
+        setContent(data.description || '');
+
+        if (data.ingredients && Array.isArray(data.ingredients)) {
+          setIngredients(data.ingredients);
+        }
+
+        if (data.instructions && Array.isArray(data.instructions)) {
+          setInstructions(data.instructions.join('\n'));
+        }
+
+        // Load image if present
+        if (data.image) {
+          setImagePreview(data.image);
+        }
+
+        localStorage.removeItem('prefillPostData');
+        toast.info('Recipe loaded from AI generator');
+      } catch (err) {
+        console.error('Failed to parse prefill data:', err);
+      }
+    }
+  }, []);
+
   const addIngredient = () => setIngredients([...ingredients, { name: "", amount: "", unit: "" }]);
 
   const removeIngredient = (i: number) => setIngredients(ingredients.filter((_, idx) => idx !== i));
@@ -38,13 +69,22 @@ export default function CreatePostForm() {
     setIngredients(copy);
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setImageFile(file);
-    const reader = new FileReader();
-    reader.onloadend = () => setImagePreview(reader.result as string);
-    reader.readAsDataURL(file);
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image must be less than 5MB');
+      return;
+    }
+
+    try {
+      setImageFile(file);
+      const preview = await fileToBase64(file);
+      setImagePreview(preview);
+    } catch (err) {
+      toast.error('Failed to load image');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
