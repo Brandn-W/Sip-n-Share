@@ -97,7 +97,12 @@ export function parseBase64DataUrl(dataUrl: string): {
   data: string;
   contentType: string;
 } {
-  const [metadata, data] = dataUrl.split(',');
-  const contentType = metadata.split(';')[0].split(':')[1] || 'image/jpeg';
+  const [metadata, data] = dataUrl.split(",");
+  const contentType = metadata.split(";")[0].split(":")[1] || "image/jpeg";
   return { data, contentType };
+}
+
+export function formatDate(dateString: string) {
+  const date = new Date(dateString);
+  return date.toISOString();
 }
