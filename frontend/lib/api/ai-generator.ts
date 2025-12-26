@@ -4,7 +4,7 @@ import type { DrinkGenerationRequest, AIGeneratedDrink } from "@/types/ai-genera
 /**
  * API service for AI drink generation
  *
- * 
+ *
  */
 
 /**
@@ -17,9 +17,7 @@ import type { DrinkGenerationRequest, AIGeneratedDrink } from "@/types/ai-genera
  * @param request - The drink generation request with prompt and preferences
  * @returns Promise<AIGeneratedDrink>
  */
-export async function generateDrink(
-  request: DrinkGenerationRequest
-): Promise<AIGeneratedDrink> {
+export async function generateDrink(request: DrinkGenerationRequest): Promise<AIGeneratedDrink> {
   const response = await fetch(`${BACKEND_URL}/api/ai/generate-drink`, {
     method: "POST",
     headers: {

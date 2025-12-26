@@ -65,7 +65,7 @@ export function subscribeToCall(
           setLocalStreamRenderer(renderer);
         }
       }
-      for (const lvs of e.removed) {
+      for (const _ of e.removed) {
         if (setLocalStreamRenderer) {
           setLocalStreamRenderer(null);
         }
@@ -96,7 +96,7 @@ export function subscribeToCall(
         const participantId = acsUserId;
         remoteParticipantCleanups.set(participantId, cleanup);
       }
-      e.removed.forEach((remoteParticipant) => {
+      e.removed.forEach(() => {
         console.log("Remote participant removed from the call.");
         const participantId = acsUserId;
         const cleanup = remoteParticipantCleanups.get(participantId);

@@ -8,7 +8,7 @@ import lib.rooms as rooms
 bp = func.Blueprint()
 
 
-@bp.route(route="list-rooms", auth_level=func.AuthLevel.FUNCTION)
+@bp.route(route="list-rooms", auth_level=func.AuthLevel.ANONYMOUS)
 def list_rooms(req: func.HttpRequest) -> func.HttpResponse:
     logging.info(f"Request: {req.route_params}")
     rooms_list = rooms.list_rooms()
@@ -17,7 +17,7 @@ def list_rooms(req: func.HttpRequest) -> func.HttpResponse:
     )
 
 
-@bp.route(route="create-room", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+@bp.route(route="create-room", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
 def create_room(req: func.HttpRequest) -> func.HttpResponse:
     """Create a new room."""
     try:
@@ -36,7 +36,7 @@ def create_room(req: func.HttpRequest) -> func.HttpResponse:
         )
 
 
-@bp.route(route="join-room", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+@bp.route(route="join-room", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
 def join_room(req: func.HttpRequest) -> func.HttpResponse:
     """Add user as participant to room before joining the call."""
     try:
@@ -65,7 +65,7 @@ def join_room(req: func.HttpRequest) -> func.HttpResponse:
         )
 
 
-@bp.route(route="leave-room", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+@bp.route(route="leave-room", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
 def leave_room(req: func.HttpRequest) -> func.HttpResponse:
     """Remove user from room."""
     try:

@@ -14,7 +14,12 @@ export default function BookmarksPage() {
   const auth = useAtomValue(authAtom);
   const username = auth?.username || "";
 
-  const { data: posts, isLoading, isError, error } = useQuery({
+  const {
+    data: posts,
+    isLoading,
+    isError,
+    error,
+  } = useQuery({
     queryKey: queryKeys.bookmarks.list(username),
     queryFn: () => fetchBookmarks(username),
     enabled: !!username,
@@ -51,9 +56,7 @@ export default function BookmarksPage() {
               {(!posts || posts.length === 0) && (
                 <div className="py-12 text-center text-muted-foreground">
                   <p>You haven&apos;t bookmarked any posts yet.</p>
-                  <p className="mt-2 text-sm">
-                    Bookmark posts from your feed to see them here.
-                  </p>
+                  <p className="mt-2 text-sm">Bookmark posts from your feed to see them here.</p>
                 </div>
               )}
             </>

@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { HeartIcon, MessageCircleIcon, ImageIcon, ClockIcon, UtensilsCrossed, BookmarkIcon } from "lucide-react";
+import {
+  HeartIcon,
+  MessageCircleIcon,
+  ImageIcon,
+  ClockIcon,
+  UtensilsCrossed,
+  BookmarkIcon,
+} from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -98,7 +105,9 @@ export function PostCard({ post, className }: PostCardProps) {
           <UserAvatar src={undefined} fallback={getInitials(displayName)} size="md" />
           <div className="flex flex-col">
             <span className="font-semibold">{displayName}</span>
-            <span className="text-xs text-muted-foreground" suppressHydrationWarning>{post.createdAt}</span>
+            <span className="text-xs text-muted-foreground" suppressHydrationWarning>
+              {post.createdAt}
+            </span>
           </div>
         </div>
       </CardHeader>

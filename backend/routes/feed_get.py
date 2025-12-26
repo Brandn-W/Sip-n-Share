@@ -18,10 +18,12 @@ def get_post_like_count(post_id: str) -> int:
     """Count the number of likes for a specific post."""
     try:
         query = f"SELECT VALUE COUNT(1) FROM c WHERE c.postId = '{post_id}'"
-        result = list(PostLikesContainerProxy.query_items(
-            query=query,
-            enable_cross_partition_query=True,
-        ))
+        result = list(
+            PostLikesContainerProxy.query_items(
+                query=query,
+                enable_cross_partition_query=True,
+            )
+        )
         return result[0] if result else 0
     except Exception as e:
         logging.warning(f"Failed to count likes for post {post_id}: {e}")
@@ -32,10 +34,12 @@ def check_user_liked_post(post_id: str, username: str) -> bool:
     """Check if a specific user has liked a specific post."""
     try:
         query = f"SELECT VALUE COUNT(1) FROM c WHERE c.postId = '{post_id}' AND c.username = '{username}'"
-        result = list(PostLikesContainerProxy.query_items(
-            query=query,
-            enable_cross_partition_query=True,
-        ))
+        result = list(
+            PostLikesContainerProxy.query_items(
+                query=query,
+                enable_cross_partition_query=True,
+            )
+        )
         return result[0] > 0 if result else False
     except Exception as e:
         logging.warning(f"Failed to check if user {username} liked post {post_id}: {e}")
@@ -71,7 +75,9 @@ def get_feed(req: func.HttpRequest) -> func.HttpResponse:
         # Get all posts ordered by creation date
         query = "SELECT * FROM c ORDER BY c.createdAt DESC"
 
-        logging.info(f"Fetching feed with limit={limit}, cursor={cursor}, search='{search_query}'")
+        logging.info(
+            f"Fetching feed with limit={limit}, cursor={cursor}, search='{search_query}'"
+        )
 
         all_posts = []
         for queried_item in PostContainerProxy.query_items(
@@ -90,14 +96,17 @@ def get_feed(req: func.HttpRequest) -> func.HttpResponse:
                     continue
                 # Search in title (English text)
                 for title in post.get("title", []):
-                    if title.get("language") == "en" and search_query.lower() in title.get("text", "").lower():
+                    if (
+                        title.get("language") == "en"
+                        and search_query.lower() in title.get("text", "").lower()
+                    ):
                         filtered_posts.append(post)
                         break
             all_posts = filtered_posts
 
         # Apply pagination
         total_posts = len(all_posts)
-        posts = all_posts[cursor:cursor + limit]
+        posts = all_posts[cursor : cursor + limit]
         has_more = cursor + limit < total_posts
         next_cursor = cursor + limit if has_more else None
 
@@ -112,11 +121,9 @@ def get_feed(req: func.HttpRequest) -> func.HttpResponse:
         logging.info(f"Found {len(posts)} posts for feed (total: {total_posts})")
 
         return func.HttpResponse(
-            body=json.dumps({
-                "posts": posts,
-                "nextCursor": next_cursor,
-                "hasMore": has_more
-            }),
+            body=json.dumps(
+                {"posts": posts, "nextCursor": next_cursor, "hasMore": has_more}
+            ),
             mimetype="application/json",
             status_code=200,
         )

@@ -9,9 +9,9 @@ import base64
 import json
 import logging
 import uuid
-import requests
 
 import azure.functions as func
+import requests
 
 from lib.blob_client import get_blob_client
 from lib.creds import get_secret
@@ -60,8 +60,10 @@ def upload_generated_image_to_blob(image_data: bytes, drink_title: str) -> str:
         container_name = "images"
 
         # Generate unique filename
-        safe_title = "".join(c for c in drink_title if c.isalnum() or c in (' ', '-', '_')).strip()
-        safe_title = safe_title.replace(' ', '_')[:50]  # Limit length
+        safe_title = "".join(
+            c for c in drink_title if c.isalnum() or c in (" ", "-", "_")
+        ).strip()
+        safe_title = safe_title.replace(" ", "_")[:50]  # Limit length
         blob_name = f"ai-generated/{safe_title}_{uuid.uuid4()}.png"
 
         # Get or create container
@@ -123,9 +125,7 @@ def upload_image(req: func.HttpRequest) -> func.HttpResponse:
         logging.info(f"Image uploaded to blob: {image_url}")
 
         return func.HttpResponse(
-            body=json.dumps(
-                {"result": True, "msg": "OK", "imageUrl": image_url}
-            ),
+            body=json.dumps({"result": True, "msg": "OK", "imageUrl": image_url}),
             mimetype="application/json",
         )
 
@@ -178,7 +178,10 @@ def generate_image(req: func.HttpRequest) -> func.HttpResponse:
         if not drink_title.strip() or not description.strip():
             return func.HttpResponse(
                 body=json.dumps(
-                    {"result": False, "msg": "drinkTitle and description cannot be empty"}
+                    {
+                        "result": False,
+                        "msg": "drinkTitle and description cannot be empty",
+                    }
                 ),
                 mimetype="application/json",
                 status_code=400,
@@ -215,7 +218,7 @@ def generate_image(req: func.HttpRequest) -> func.HttpResponse:
             "prompt": image_prompt,
             "size": "1024x1024",
             "n": 1,
-            "model": "flux.2-pro"
+            "model": "flux.2-pro",
         }
 
         # Make request to FLUX.2-pro endpoint
@@ -235,7 +238,11 @@ def generate_image(req: func.HttpRequest) -> func.HttpResponse:
         result = response.json()
 
         # FLUX.2-pro returns base64 encoded image in data[0].b64_json
-        if "data" in result and isinstance(result["data"], list) and len(result["data"]) > 0:
+        if (
+            "data" in result
+            and isinstance(result["data"], list)
+            and len(result["data"]) > 0
+        ):
             image_b64 = result["data"][0].get("b64_json")
 
             if image_b64:
@@ -256,14 +263,24 @@ def generate_image(req: func.HttpRequest) -> func.HttpResponse:
     except requests.exceptions.Timeout:
         logging.error("FLUX API request timed out")
         return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": "Image generation timed out. Please try again."}),
+            body=json.dumps(
+                {
+                    "result": False,
+                    "msg": "Image generation timed out. Please try again.",
+                }
+            ),
             mimetype="application/json",
             status_code=500,
         )
     except requests.exceptions.RequestException as e:
         logging.error(f"FLUX API request error: {e}")
         return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": f"Failed to connect to image generation service: {str(e)}"}),
+            body=json.dumps(
+                {
+                    "result": False,
+                    "msg": f"Failed to connect to image generation service: {str(e)}",
+                }
+            ),
             mimetype="application/json",
             status_code=500,
         )

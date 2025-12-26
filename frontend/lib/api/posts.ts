@@ -15,15 +15,12 @@ export async function getUserPosts(username: string, viewerUsername?: string): P
     params.append("viewerUsername", viewerUsername);
   }
 
-  const response = await fetch(
-    `${BACKEND_URL}/api/posts?${params.toString()}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }
-  );
+  const response = await fetch(`${BACKEND_URL}/api/posts?${params.toString()}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
 
   if (!response.ok) {
     throw new Error("Failed to fetch user posts");

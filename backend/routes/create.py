@@ -661,14 +661,15 @@ def create(req: func.HttpRequest) -> func.HttpResponse:
                 bookmark_body = {
                     "username": username,
                     "postId": created_item.get("id"),
-                    "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S")
+                    "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"),
                 }
                 PostBookmarksContainerProxy.create_item(
-                    body=bookmark_body,
-                    enable_automatic_id_generation=True
+                    body=bookmark_body, enable_automatic_id_generation=True
                 )
                 bookmarked = True
-                logging.info(f"Auto-bookmarked post {created_item.get('id')} for user {username}")
+                logging.info(
+                    f"Auto-bookmarked post {created_item.get('id')} for user {username}"
+                )
             except Exception as e:
                 logging.warning(f"Failed to create bookmark: {e}")
                 bookmarked = False

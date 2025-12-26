@@ -34,7 +34,7 @@ azure_core_logger = logging.getLogger(
 )
 azure_core_logger.setLevel(logging.WARNING)
 
-app = func.FunctionApp(http_auth_level=func.AuthLevel.FUNCTION)
+app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
 app.register_functions(health_bp)
 app.register_functions(upload_bp)
