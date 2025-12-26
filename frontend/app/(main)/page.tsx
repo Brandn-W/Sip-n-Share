@@ -8,6 +8,8 @@ import { fetchFeedPosts } from "@/lib/api/feed";
 import { queryKeys } from "@/providers/react-query-provider";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRequireAuth } from "@/hooks/use-require-auth";
+import { useAtomValue } from "jotai";
+import { authAtom } from "@/atoms/auth";
 
 const ROOT_MARGIN = "200px";
 const THRESHOLD = 0;
@@ -16,6 +18,7 @@ const PAGINATION_LIMIT = 2;
 
 export default function Home() {
   useRequireAuth();
+  const auth = useAtomValue(authAtom);
   const [searchQuery, setSearchQuery] = useState("");
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } =
@@ -26,6 +29,7 @@ export default function Home() {
           cursor: pageParam,
           limit: PAGINATION_LIMIT,
           searchQuery,
+          username: auth?.username || "",
         }),
       initialPageParam: 0,
       getNextPageParam: (lastPage) => lastPage.nextCursor,

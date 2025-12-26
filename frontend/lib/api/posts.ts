@@ -9,9 +9,14 @@ import type { PostData } from "@/types/social-feed";
  * Get all posts for a specific user
  * Backend endpoint: GET /api/posts?username={username}
  */
-export async function getUserPosts(username: string): Promise<PostData[]> {
+export async function getUserPosts(username: string, viewerUsername?: string): Promise<PostData[]> {
+  const params = new URLSearchParams({ username });
+  if (viewerUsername) {
+    params.append("viewerUsername", viewerUsername);
+  }
+
   const response = await fetch(
-    `${BACKEND_URL}/api/posts?username=${encodeURIComponent(username)}`,
+    `${BACKEND_URL}/api/posts?${params.toString()}`,
     {
       method: "GET",
       headers: {
@@ -66,4 +71,36 @@ export async function createPost(data: {
   }
 
   return result.data;
+}
+
+/**
+ * Toggle like/unlike on a post
+ * Backend endpoint: POST /post/like
+ */
+export async function togglePostLike(
+  postId: string,
+  username: string
+): Promise<{ liked: boolean }> {
+  const response = await fetch(`${BACKEND_URL}/post/like`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      username,
+      postToLike: postId,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to toggle like");
+  }
+
+  const data = await response.json();
+
+  if (!data.result) {
+    throw new Error(data.msg || "Failed to toggle like");
+  }
+
+  return { liked: data.liked };
 }

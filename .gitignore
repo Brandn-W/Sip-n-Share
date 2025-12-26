@@ -47,3 +47,5 @@ terraform.*.backup
 
 # Athropic 
 .claude/ 
+
+.nvmrc
