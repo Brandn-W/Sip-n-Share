@@ -22,7 +22,6 @@ import { getTasteProfiles, createTasteProfile, getRecommendations } from "@/lib/
 import { getUserPosts } from "@/lib/api/posts";
 import { fetchBookmarks } from "@/lib/api/bookmarks";
 import type { TasteProfile, TasteRecommendation } from "@/types/taste-tracker";
-import type { PostData } from "@/types/social-feed";
 import { getTranslatedText } from "@/lib/utils";
 
 const flavorOptions = [
@@ -91,7 +90,7 @@ export default function TasteTracker() {
         // Fetch both user posts and bookmarked posts in parallel
         const [posts, bookmarks] = await Promise.all([
           getUserPosts(username),
-          fetchBookmarks(username)
+          fetchBookmarks(username),
         ]);
 
         // Convert posts to drink options
@@ -109,8 +108,8 @@ export default function TasteTracker() {
         }));
 
         // Deduplicate - remove bookmarks that are also user posts
-        const userPostIds = new Set(userDrinkOptions.map(p => p.id));
-        const uniqueBookmarks = bookmarkedDrinkOptions.filter(b => !userPostIds.has(b.id));
+        const userPostIds = new Set(userDrinkOptions.map((p) => p.id));
+        const uniqueBookmarks = bookmarkedDrinkOptions.filter((b) => !userPostIds.has(b.id));
 
         setUserPosts(userDrinkOptions);
         setBookmarkedPosts(uniqueBookmarks);
@@ -144,7 +143,9 @@ export default function TasteTracker() {
       // Use manual entry or selected recipe
       const drinkId = useManualEntry ? `manual-${Date.now()}` : selectedRecipe!.id;
       const drinkName = useManualEntry ? manualDrinkName.trim() : selectedRecipe!.name;
-      const drinkCategory = useManualEntry ? manualDrinkCategory.trim() || "Other" : selectedRecipe!.category;
+      const drinkCategory = useManualEntry
+        ? manualDrinkCategory.trim() || "Other"
+        : selectedRecipe!.category;
 
       const newProfile = await createTasteProfile({
         username,
@@ -323,14 +324,17 @@ export default function TasteTracker() {
                     >
                       <div className="flex items-start justify-between mb-3">
                         <h4 className="font-bold text-gray-800 text-2xl">{rec.name}</h4>
-                        <Badge variant="secondary" className="text-sm">{rec.category}</Badge>
+                        <Badge variant="secondary" className="text-sm">
+                          {rec.category}
+                        </Badge>
                       </div>
 
                       <p className="text-gray-600 mb-4">{rec.description}</p>
 
                       <div className="p-3 rounded-lg bg-blue-50 border border-blue-100 mb-4">
                         <p className="text-sm text-blue-800">
-                          <span className="font-semibold">Why recommended:</span> {rec.why_recommended}
+                          <span className="font-semibold">Why recommended:</span>{" "}
+                          {rec.why_recommended}
                         </p>
                       </div>
 
@@ -362,7 +366,9 @@ export default function TasteTracker() {
                           <ol className="space-y-2">
                             {rec.instructions.map((instruction, i) => (
                               <li key={i} className="text-sm text-gray-700 flex gap-2">
-                                <span className="font-semibold text-blue-600 min-w-[20px]">{i + 1}.</span>
+                                <span className="font-semibold text-blue-600 min-w-[20px]">
+                                  {i + 1}.
+                                </span>
                                 <span>{instruction}</span>
                               </li>
                             ))}
@@ -422,7 +428,7 @@ export default function TasteTracker() {
                           <div className="text-center py-8 text-gray-500">
                             Loading your drinks...
                           </div>
-                        ) : (userPosts.length > 0 || bookmarkedPosts.length > 0) ? (
+                        ) : userPosts.length > 0 || bookmarkedPosts.length > 0 ? (
                           <div className="grid grid-cols-2 gap-2 mt-2 max-h-64 overflow-y-auto p-2 border rounded-lg">
                             {/* User Posts Section */}
                             {userPosts.length > 0 && (
@@ -478,8 +484,12 @@ export default function TasteTracker() {
                           </div>
                         ) : (
                           <div className="text-center py-8 text-gray-500 border rounded-lg mt-2">
-                            <p className="mb-2">You haven&apos;t posted or bookmarked any drinks yet.</p>
-                            <p className="text-sm">Try manual entry or create a drink post first!</p>
+                            <p className="mb-2">
+                              You haven&apos;t posted or bookmarked any drinks yet.
+                            </p>
+                            <p className="text-sm">
+                              Try manual entry or create a drink post first!
+                            </p>
                           </div>
                         )}
                       </div>

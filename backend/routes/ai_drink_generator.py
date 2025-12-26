@@ -107,9 +107,7 @@ def generate_drink(req: func.HttpRequest) -> func.HttpResponse:
         # Validate prompt is not empty
         if not user_prompt or not user_prompt.strip():
             return func.HttpResponse(
-                body=json.dumps(
-                    {"result": False, "msg": "Prompt cannot be empty"}
-                ),
+                body=json.dumps({"result": False, "msg": "Prompt cannot be empty"}),
                 mimetype="application/json",
                 status_code=400,
             )

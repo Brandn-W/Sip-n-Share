@@ -55,7 +55,7 @@ export default function AIGenerator() {
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [customImage, setCustomImage] = useState<File | null>(null);
+  const [_, setCustomImage] = useState<File | null>(null);
   const [customImagePreview, setCustomImagePreview] = useState<string | undefined>(undefined);
 
   const handleGenerate = async () => {
@@ -117,7 +117,7 @@ export default function AIGenerator() {
 
       const drinkData = {
         ...result,
-        generatedImageUrl: imageToUse
+        generatedImageUrl: imageToUse,
       };
 
       // Create published post and auto-bookmark
@@ -150,21 +150,21 @@ export default function AIGenerator() {
       image: imageToUse, // Include the image data URL
     };
 
-    localStorage.setItem('prefillPostData', JSON.stringify(drinkData));
-    router.push('/create');
+    localStorage.setItem("prefillPostData", JSON.stringify(drinkData));
+    router.push("/create");
   };
 
   const handleUploadImage = () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
     input.onchange = async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
 
       // Validate file size (5MB max)
       if (file.size > 5 * 1024 * 1024) {
-        toast.error('Image must be less than 5MB');
+        toast.error("Image must be less than 5MB");
         return;
       }
 
@@ -172,9 +172,10 @@ export default function AIGenerator() {
         setCustomImage(file);
         const preview = await fileToBase64(file);
         setCustomImagePreview(preview);
-        toast.success('Image uploaded successfully!');
+        toast.success("Image uploaded successfully!");
       } catch (err) {
-        toast.error('Failed to upload image');
+        console.error("Failed to upload image:", err);
+        toast.error(err instanceof Error ? err.message : "Failed to upload image");
       }
     };
     input.click();
@@ -322,7 +323,7 @@ export default function AIGenerator() {
                   <CardContent className="space-y-6">
                     {/* Image Section */}
                     <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
-                      {(customImagePreview || result.generatedImageUrl) ? (
+                      {customImagePreview || result.generatedImageUrl ? (
                         <>
                           <Image
                             src={(customImagePreview || result.generatedImageUrl)!}

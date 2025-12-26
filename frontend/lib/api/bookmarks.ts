@@ -17,7 +17,11 @@ export async function toggleBookmark(
   postId: string,
   username: string
 ): Promise<BookmarkToggleResponse> {
-  console.log('[Bookmark] Toggling bookmark:', { postId, username, url: `${BACKEND_URL}/post/bookmark` });
+  console.log("[Bookmark] Toggling bookmark:", {
+    postId,
+    username,
+    url: `${BACKEND_URL}/post/bookmark`,
+  });
 
   const response = await fetch(`${BACKEND_URL}/post/bookmark`, {
     method: "POST",
@@ -25,16 +29,16 @@ export async function toggleBookmark(
     body: JSON.stringify({ postId, username }),
   });
 
-  console.log('[Bookmark] Response status:', response.status, response.statusText);
+  console.log("[Bookmark] Response status:", response.status, response.statusText);
 
   if (!response.ok) {
     const errorText = await response.text();
-    console.error('[Bookmark] Error response:', errorText);
+    console.error("[Bookmark] Error response:", errorText);
     throw new Error(`Failed to toggle bookmark: ${response.statusText}`);
   }
 
   const data = await response.json();
-  console.log('[Bookmark] Success response:', data);
+  console.log("[Bookmark] Success response:", data);
   return data;
 }
 

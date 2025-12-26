@@ -31,19 +31,19 @@ export default function CreatePostForm() {
 
   // Check for prefill data from AI generator
   useEffect(() => {
-    const prefillData = localStorage.getItem('prefillPostData');
+    const prefillData = localStorage.getItem("prefillPostData");
     if (prefillData) {
       try {
         const data = JSON.parse(prefillData);
-        setTitle(data.title || '');
-        setContent(data.description || '');
+        setTitle(data.title || "");
+        setContent(data.description || "");
 
         if (data.ingredients && Array.isArray(data.ingredients)) {
           setIngredients(data.ingredients);
         }
 
         if (data.instructions && Array.isArray(data.instructions)) {
-          setInstructions(data.instructions.join('\n'));
+          setInstructions(data.instructions.join("\n"));
         }
 
         // Load image if present
@@ -51,10 +51,10 @@ export default function CreatePostForm() {
           setImagePreview(data.image);
         }
 
-        localStorage.removeItem('prefillPostData');
-        toast.info('Recipe loaded from AI generator');
+        localStorage.removeItem("prefillPostData");
+        toast.info("Recipe loaded from AI generator");
       } catch (err) {
-        console.error('Failed to parse prefill data:', err);
+        console.error("Failed to parse prefill data:", err);
       }
     }
   }, []);
@@ -74,7 +74,7 @@ export default function CreatePostForm() {
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be less than 5MB');
+      toast.error("Image must be less than 5MB");
       return;
     }
 
@@ -83,7 +83,8 @@ export default function CreatePostForm() {
       const preview = await fileToBase64(file);
       setImagePreview(preview);
     } catch (err) {
-      toast.error('Failed to load image');
+      console.error("Failed to load image:", err);
+      toast.error(err instanceof Error ? err.message : "Failed to load image");
     }
   };
 

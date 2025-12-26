@@ -7,6 +7,7 @@ import time and reused across all function invocations.
 """
 
 import logging
+
 from lib.creds import get_secret
 
 OpenAIClient = None
@@ -38,6 +39,7 @@ try:
 except Exception as e:
     print(f"[OpenAI Init] FAILED: {e}")
     import traceback
+
     traceback.print_exc()
     logging.error(f"AzureOpenAI client init failed: {e}", exc_info=True)
     OpenAIClient = None

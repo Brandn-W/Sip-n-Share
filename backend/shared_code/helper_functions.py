@@ -430,24 +430,19 @@ def like(req: func.HttpRequest) -> func.HttpResponse:
         # Check if like already exists (for toggle behavior)
         query_dict = {
             "username": (Relation.EQ, req_body["username"]),
-            f"{liking}Id": (Relation.EQ, liked)
+            f"{liking}Id": (Relation.EQ, liked),
         }
         existing_likes = getFromTableByFilter(container_name, query_dict)
 
         if len(existing_likes) > 0:
             # Unlike - remove the like
             like_id = existing_likes[0]["id"]
-            proxy.delete_item(
-                item=like_id,
-                partition_key=req_body["username"]
-            )
+            proxy.delete_item(item=like_id, partition_key=req_body["username"])
             logging.info(f"{liking} unliking successful.")
             return func.HttpResponse(
-                body=json.dumps({
-                    "result": True,
-                    "msg": "Like removed",
-                    "liked": False
-                }),
+                body=json.dumps(
+                    {"result": True, "msg": "Like removed", "liked": False}
+                ),
                 mimetype="application/json",
             )
         else:
@@ -456,11 +451,7 @@ def like(req: func.HttpRequest) -> func.HttpResponse:
             proxy.create_item(body=like_json, enable_automatic_id_generation=True)
             logging.info(f"{liking} upvoting successful.")
             return func.HttpResponse(
-                body=json.dumps({
-                    "result": True,
-                    "msg": "Like added",
-                    "liked": True
-                }),
+                body=json.dumps({"result": True, "msg": "Like added", "liked": True}),
                 mimetype="application/json",
             )
     except Exception as e:
@@ -508,43 +499,36 @@ def toggleBookmark(req: func.HttpRequest) -> func.HttpResponse:
         # Check if bookmark already exists
         query_dict = {
             "username": (Relation.EQ, username),
-            "postId": (Relation.EQ, postId)
+            "postId": (Relation.EQ, postId),
         }
         existing_bookmarks = getFromTableByFilter(
-            get_secret("PostBookmarksContainerName", "postBookmarks"),
-            query_dict
+            get_secret("PostBookmarksContainerName", "postBookmarks"), query_dict
         )
 
         if len(existing_bookmarks) > 0:
             # Unbookmark - remove it
             bookmark_id = existing_bookmarks[0]["id"]
             PostBookmarksContainerProxy.delete_item(
-                item=bookmark_id,
-                partition_key=username
+                item=bookmark_id, partition_key=username
             )
             logging.info(f"Removed bookmark for post {postId} by user {username}")
             return func.HttpResponse(
-                body=json.dumps({
-                    "result": True,
-                    "msg": "Bookmark removed",
-                    "bookmarked": False
-                }),
+                body=json.dumps(
+                    {"result": True, "msg": "Bookmark removed", "bookmarked": False}
+                ),
                 mimetype="application/json",
             )
         else:
             # Bookmark - create it
             bookmark_json = createBookmarkBody(postId, username)
             PostBookmarksContainerProxy.create_item(
-                body=bookmark_json,
-                enable_automatic_id_generation=True
+                body=bookmark_json, enable_automatic_id_generation=True
             )
             logging.info(f"Created bookmark for post {postId} by user {username}")
             return func.HttpResponse(
-                body=json.dumps({
-                    "result": True,
-                    "msg": "Bookmark added",
-                    "bookmarked": True
-                }),
+                body=json.dumps(
+                    {"result": True, "msg": "Bookmark added", "bookmarked": True}
+                ),
                 mimetype="application/json",
             )
 

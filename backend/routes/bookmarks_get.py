@@ -26,13 +26,17 @@ def get_user_bookmarks(req: func.HttpRequest) -> func.HttpResponse:
 
         if not username:
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "Missing 'username' query parameter"}),
+                body=json.dumps(
+                    {"result": False, "msg": "Missing 'username' query parameter"}
+                ),
                 mimetype="application/json",
                 status_code=400,
             )
 
         # Query bookmarks
-        bookmark_query = f"SELECT * FROM c WHERE c.username = '{username}' ORDER BY c.createdAt DESC"
+        bookmark_query = (
+            f"SELECT * FROM c WHERE c.username = '{username}' ORDER BY c.createdAt DESC"
+        )
 
         bookmarks = []
         for item in PostBookmarksContainerProxy.query_items(
@@ -49,7 +53,7 @@ def get_user_bookmarks(req: func.HttpRequest) -> func.HttpResponse:
 
         # Fetch actual posts
         post_ids = [b["postId"] for b in bookmarks]
-        post_ids_str = ', '.join([f"'{pid}'" for pid in post_ids])
+        post_ids_str = ", ".join([f"'{pid}'" for pid in post_ids])
         posts_query = f"SELECT * FROM c WHERE c.id IN ({post_ids_str})"
 
         posts = []
@@ -61,7 +65,7 @@ def get_user_bookmarks(req: func.HttpRequest) -> func.HttpResponse:
 
         # Sort by bookmark creation time
         bookmark_order = {b["postId"]: i for i, b in enumerate(bookmarks)}
-        posts.sort(key=lambda p: bookmark_order.get(p["id"], float('inf')))
+        posts.sort(key=lambda p: bookmark_order.get(p["id"], float("inf")))
 
         return func.HttpResponse(
             body=json.dumps({"result": True, "msg": "OK", "body": posts}),
