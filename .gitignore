@@ -44,3 +44,6 @@ terraform.tfstate.backup
 terraform.*.backup
 *.tfvars
 **/*.tfstate.lock.info
+
+# Athropic 
+.claude/ 

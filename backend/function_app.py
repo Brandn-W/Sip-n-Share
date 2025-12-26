@@ -11,6 +11,7 @@ from routes.bookmarks_get import bp as bookmarks_get_bp
 from routes.feed_get import bp as feed_get_bp
 from routes.post_bookmark import bp as post_bookmark_bp
 from routes.post_comment import bp as post_comment_bp
+from routes.post_get import bp as post_get_bp
 from routes.post_like import bp as post_like_bp
 from routes.posts_get import bp as posts_get_bp
 from routes.register import bp as register_bp
@@ -29,6 +30,7 @@ app.register_functions(register_bp)
 app.register_functions(login_bp)
 app.register_functions(user_update_bp)
 app.register_functions(create_bp)
+app.register_functions(post_get_bp)
 app.register_functions(posts_get_bp)
 app.register_functions(feed_get_bp)
 app.register_functions(post_comment_bp)

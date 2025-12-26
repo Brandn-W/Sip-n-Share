@@ -412,23 +412,55 @@ def like(req: func.HttpRequest) -> func.HttpResponse:
             proxy = PostLikesContainerProxy
             liked = postToLike
             liking = "post"
+            container_name = get_secret("PostLikesContainerName", "postLikes")
         elif commentToLike is not None:
             proxy = CommentLikesContainerProxy
             liked = commentToLike
             liking = "comment"
-        # For the non-null of the two, select its container proxy
+            container_name = get_secret("CommentLikesContainerName", "commentLiks")
+
+        # Verify user exists
         usernameExists = not hasUniqueUsername(req_body["username"])
-        if usernameExists:
+        if not usernameExists:
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Player does not exist"}),
+                mimetype="application/json",
+            )
+
+        # Check if like already exists (for toggle behavior)
+        query_dict = {
+            "username": (Relation.EQ, req_body["username"]),
+            f"{liking}Id": (Relation.EQ, liked)
+        }
+        existing_likes = getFromTableByFilter(container_name, query_dict)
+
+        if len(existing_likes) > 0:
+            # Unlike - remove the like
+            like_id = existing_likes[0]["id"]
+            proxy.delete_item(
+                item=like_id,
+                partition_key=req_body["username"]
+            )
+            logging.info(f"{liking} unliking successful.")
+            return func.HttpResponse(
+                body=json.dumps({
+                    "result": True,
+                    "msg": "Like removed",
+                    "liked": False
+                }),
+                mimetype="application/json",
+            )
+        else:
+            # Like - create the like
             like_json = createLikeBody(liked, req_body["username"], liking)
             proxy.create_item(body=like_json, enable_automatic_id_generation=True)
             logging.info(f"{liking} upvoting successful.")
             return func.HttpResponse(
-                body=json.dumps({"result": True, "msg": "OK"}),
-                mimetype="application/json",
-            )
-        else:
-            return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "Player does not exist"}),
+                body=json.dumps({
+                    "result": True,
+                    "msg": "Like added",
+                    "liked": True
+                }),
                 mimetype="application/json",
             )
     except Exception as e:
