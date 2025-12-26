@@ -16,6 +16,7 @@ import { cn, getInitials, getTranslatedText } from "@/lib/utils";
 import { toast } from "sonner";
 import Image from "next/image";
 import { toggleBookmark } from "@/lib/api/bookmarks";
+import { togglePostLike } from "@/lib/api/posts";
 import { useAtomValue } from "jotai";
 import { authAtom } from "@/atoms/auth";
 
@@ -25,7 +26,7 @@ interface PostCardProps {
 }
 
 export function PostCard({ post, className }: PostCardProps) {
-  const [isLiked, setIsLiked] = useState(false);
+  const [isLiked, setIsLiked] = useState(post.isLiked || false);
   const [likeCount, setLikeCount] = useState(post.likesCount);
   const [isBookmarked, setIsBookmarked] = useState(post.isBookmarked || false);
   const [showComments, setShowComments] = useState(false);
@@ -38,10 +39,10 @@ export function PostCard({ post, className }: PostCardProps) {
 
   const { mutate: likePost } = useMutation({
     mutationFn: async (postId: string) => {
-      // TODO: Replace with actual API call
-      console.log("Liking post:", postId);
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      return { success: true };
+      if (!auth?.username) {
+        throw new Error("You must be logged in to like posts");
+      }
+      return togglePostLike(postId, auth.username);
     },
     onMutate: async () => {
       setIsLiked(!isLiked);
@@ -52,7 +53,8 @@ export function PostCard({ post, className }: PostCardProps) {
       setLikeCount(isLiked ? likeCount + 1 : likeCount - 1);
       toast.error("Failed to like post");
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      setIsLiked(data.liked);
       queryClient.invalidateQueries({ queryKey: queryKeys.feed.all });
     },
   });
