@@ -3,7 +3,6 @@
 import {
   HomeIcon,
   UsersIcon,
-  BellIcon,
   MessageSquareIcon,
   BookmarkIcon,
   SettingsIcon,
@@ -12,6 +11,7 @@ import {
   Sparkles,
   PlusCircle,
   Star,
+  VideoIcon,
 } from "lucide-react";
 
 import {
@@ -32,6 +32,7 @@ import { getInitials } from "@/lib/utils";
 import { APP_NAME } from "@/config";
 import { useAtomValue } from "jotai/react";
 import { authAtom } from "@/atoms/auth";
+import Link from "next/link";
 
 const mainNavItems = [
   {
@@ -61,9 +62,9 @@ const mainNavItems = [
     icon: TrendingUpIcon,
   },
   {
-    title: "Notifications",
-    url: "#",
-    icon: BellIcon,
+    title: "Live Sips",
+    url: "/live",
+    icon: VideoIcon,
     badge: 3,
   },
   {
@@ -115,10 +116,10 @@ export function AppSidebar() {
               {mainNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={item.isActive}>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
@@ -136,10 +137,10 @@ export function AppSidebar() {
               {secondaryNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
