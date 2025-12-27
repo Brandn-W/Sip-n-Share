@@ -27,3 +27,6 @@ TasteProfilesContainerProxy = SipNShareProxy.get_container_client(
 PostBookmarksContainerProxy = SipNShareProxy.get_container_client(
     get_secret("PostBookmarksContainerName", "postBookmarks")
 )
+FollowsContainerProxy = SipNShareProxy.get_container_client(
+    get_secret("FollowsContainerName", "follows")
+)

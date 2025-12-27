@@ -18,6 +18,7 @@ from lib.cosmos import (
     PostLikesContainerProxy,
     TasteProfilesContainerProxy,
     UserContainerProxy,
+    FollowsContainerProxy,
 )
 from lib.creds import get_secret
 from lib.errors import InvalidPasswordError, InvalidUsernameError
@@ -391,7 +392,39 @@ def createComment(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
             status_code=500,
         )
+    
+def getCommentsByPost(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        post_id = req.params.get("postId")
+        
+        if not post_id:
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Missing post ID parameter"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+        
+        query_dict = {"postId": (Relation.EQ, post_id)}
 
+        comments = getFromTableByFilter(
+            get_secret("CommentsContainerName", "comments"),
+            query_dict
+        )
+
+        logging.info(f"Comments for post {post_id}: {json.dumps(comments, indent=2)}")
+        
+        return func.HttpResponse(
+            body=json.dumps({"result": True, "msg": "OK", "body": comments}),
+            mimetype="application/json",
+            status_code=200,
+        )
+    except Exception as e:
+        logging.error(f"Error fetching comments: {e}")
+        return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": str(e)}),
+            mimetype="application/json",
+            status_code=500,
+            )
 
 def like(req: func.HttpRequest) -> func.HttpResponse:
     try:
@@ -534,6 +567,133 @@ def toggleBookmark(req: func.HttpRequest) -> func.HttpResponse:
 
     except Exception as e:
         logging.error(f"Error toggling bookmark: {e}")
+        return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": str(e)}),
+            mimetype="application/json",
+            status_code=500,
+        )
+
+def checkUserExist(username:str) -> bool:
+    query = f"SELECT * FROM c WHERE c.username = '{username}'"
+    results = list(UserContainerProxy.query_items(query=query, enable_cross_partition_query = True))
+    return len(results) > 0
+
+def checkFollowExist(follower:str, following:str) -> bool:
+    query = f"SELECT * FROM c WHERE c.follower = '{follower}' AND c.following = '{following}'"
+    results = list(FollowsContainerProxy.query_items(query=query, enable_cross_partition_query = True))
+    return len(results) > 0
+
+def createFollowBody(follower: str, following: str) -> dict:
+    body = {
+        "follower": follower,
+        "following": following,
+        "createdAt": datetime.datetime.now().isoformat(),
+    }
+    return body
+
+
+def followUser(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        req_body = req.get_json()
+        loggedInUser = req_body.get("loggedInUser")
+        userToFollow = req_body.get("userToFollow")
+
+        if loggedInUser is None or userToFollow is None:
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Missing fields in input"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+
+        if not (checkUserExist(loggedInUser) and checkUserExist(userToFollow)):
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "One or both users do not exist"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+
+        if (loggedInUser == userToFollow):
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "User tried to follow themselves"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+
+        if checkFollowExist(loggedInUser, userToFollow):
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "User already follows the other user"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+
+        follow_json = createFollowBody(loggedInUser, userToFollow)
+        FollowsContainerProxy.create_item(
+            body = follow_json,
+            enable_automatic_id_generation=True
+        )
+        return func.HttpResponse(
+            body=json.dumps({"result": True, "msg": "Follow relationship created"}),
+            mimetype="application/json",
+            status_code=200,
+        )
+    except Exception as e:
+        logging.error(f"Error following user: {e}")
+        return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": str(e)}),
+            mimetype="application/json",
+            status_code=500,
+        )
+
+
+def unfollowUser(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        req_body = req.get_json()
+        loggedInUser = req_body.get("loggedInUser")
+        userToUnfollow = req_body.get("userToUnfollow")
+
+        if loggedInUser is None or userToUnfollow is None:
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Missing fields in input"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+        
+        if not (checkUserExist(loggedInUser) and checkUserExist(userToUnfollow)):
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "One or both users do not exist"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+        if (not checkFollowExist(loggedInUser, userToUnfollow)):
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "User does not follow the other user"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+        query = f"SELECT * FROM c WHERE c.follower = '{loggedInUser}' AND c.following = '{userToUnfollow}'"
+        results = list(FollowsContainerProxy.query_items(query=query, enable_cross_partition_query=True))
+        if len(results) > 0:
+            follow_id = results[0]["id"]
+            FollowsContainerProxy.delete_item(
+                item=follow_id,
+                partition_key=loggedInUser
+            )
+            
+            logging.info(f"User {loggedInUser} successfully unfollowed {userToUnfollow}")
+            
+            return func.HttpResponse(
+                body=json.dumps({"result": True, "msg": "Relationship removed from container"}),
+                mimetype="application/json",
+                status_code=200,
+            )
+        else:
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Follow relationship not found"}),
+                mimetype="application/json",
+                status_code=400,
+            )
+    except Exception as e:
+        logging.error(f"Error unfollowing user: {e}")
         return func.HttpResponse(
             body=json.dumps({"result": False, "msg": str(e)}),
             mimetype="application/json",
