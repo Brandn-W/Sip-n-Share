@@ -28,6 +28,9 @@ from routes.welcome import bp as welcome_bp
 from routes.comments_get import bp as comments_get_bp
 from routes.follow_user import bp as follow_user_bp
 from routes.unfollow_user import bp as unfollow_user_bp
+from routes.user_profile_get import bp as user_profile_get_bp
+from routes.user_stats_get import bp as user_stats_get_bp
+from routes.follow_status_get import bp as follow_status_get_bp
 
 azure_logger = logging.getLogger("azure")
 azure_logger.setLevel(logging.WARNING)
@@ -63,5 +66,8 @@ app.register_functions(welcome_bp)
 app.register_functions(comments_get_bp)
 app.register_functions(follow_user_bp)
 app.register_functions(unfollow_user_bp)
+app.register_functions(user_profile_get_bp)
+app.register_functions(user_stats_get_bp)
+app.register_functions(follow_status_get_bp)
 app.register_functions(rooms_bp)
 app.register_functions(acs_bp)

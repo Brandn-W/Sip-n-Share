@@ -22,8 +22,19 @@ export const queryKeys = {
     list: (limit: number, searchQuery: string) =>
       [...queryKeys.feed.all, limit, searchQuery] as const,
   },
+  posts: {
+    all: ["posts"] as const,
+    byUsername: (username: string) => [...queryKeys.posts.all, username] as const,
+  },
   bookmarks: {
     all: ["bookmarks"] as const,
     list: (username: string) => [...queryKeys.bookmarks.all, username] as const,
+  },
+  profile: {
+    all: ["profile"] as const,
+    detail: (username: string) => [...queryKeys.profile.all, username] as const,
+    stats: (username: string) => [...queryKeys.profile.all, "stats", username] as const,
+    followStatus: (viewerUsername: string, profileUsername: string) =>
+      [...queryKeys.profile.all, "followStatus", viewerUsername, profileUsername] as const,
   },
 };
