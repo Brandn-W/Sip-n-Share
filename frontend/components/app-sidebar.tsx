@@ -84,10 +84,10 @@ const mainNavItems = [
   },
 ];
 
-const secondaryNavItems = [
+const getSecondaryNavItems = (username?: string) => [
   {
     title: "Profile",
-    url: "#",
+    url: `/profile/${username || ""}`,
     icon: UserIcon,
   },
   {
@@ -134,7 +134,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Account</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {secondaryNavItems.map((item) => (
+              {getSecondaryNavItems(auth?.username).map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <Link href={item.url}>

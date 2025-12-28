@@ -26,6 +26,7 @@ import { toggleBookmark } from "@/lib/api/bookmarks";
 import { togglePostLike } from "@/lib/api/posts";
 import { useAtomValue } from "jotai";
 import { authAtom } from "@/atoms/auth";
+import { useRouter } from "next/navigation";
 
 interface PostCardProps {
   post: PostData;
@@ -39,10 +40,15 @@ export function PostCard({ post, className }: PostCardProps) {
   const [showComments, setShowComments] = useState(false);
   const queryClient = useQueryClient();
   const auth = useAtomValue(authAtom);
+  const router = useRouter();
 
   const title = getTranslatedText(post.title);
   const content = getTranslatedText(post.texts);
   const displayName = post.username;
+
+  const handleProfileClick = () => {
+    router.push(`/profile/${post.username}`);
+  };
 
   const { mutate: likePost } = useMutation({
     mutationFn: async (postId: string) => {
@@ -101,7 +107,10 @@ export function PostCard({ post, className }: PostCardProps) {
   return (
     <Card className={cn("w-full", className)}>
       <CardHeader className="pb-3">
-        <div className="flex items-center gap-3">
+        <button
+          onClick={handleProfileClick}
+          className="flex items-center gap-3 hover:opacity-80 transition-opacity w-fit"
+        >
           <UserAvatar src={undefined} fallback={getInitials(displayName)} size="md" />
           <div className="flex flex-col">
             <span className="font-semibold">{displayName}</span>
@@ -109,7 +118,7 @@ export function PostCard({ post, className }: PostCardProps) {
               {post.createdAt}
             </span>
           </div>
-        </div>
+        </button>
       </CardHeader>
       <CardContent className="space-y-4">
         <When condition={!!title}>
