@@ -19,8 +19,8 @@ export function ReactQueryProvider({ children }: { children: React.ReactNode }) 
 export const queryKeys = {
   feed: {
     all: ["feed"] as const,
-    list: (limit: number, searchQuery: string) =>
-      [...queryKeys.feed.all, limit, searchQuery] as const,
+    list: (limit: number, searchQuery: string, feedType: string) =>
+      [...queryKeys.feed.all, limit, searchQuery, feedType] as const,
   },
   posts: {
     all: ["posts"] as const,
