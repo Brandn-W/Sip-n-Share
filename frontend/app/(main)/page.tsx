@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
+import Link from "next/link";
 import { SearchBar, Feed } from "@/components/feed";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import { Loader2 } from "lucide-react";
@@ -23,13 +24,14 @@ export default function Home() {
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } =
     useInfiniteQuery({
-      queryKey: queryKeys.feed.list(PAGINATION_LIMIT, searchQuery),
+      queryKey: queryKeys.feed.list(PAGINATION_LIMIT, searchQuery, "following"),
       queryFn: ({ pageParam }) =>
         fetchFeedPosts({
           cursor: pageParam,
           limit: PAGINATION_LIMIT,
           searchQuery,
           username: auth?.username || "",
+          feedType: "following",
         }),
       initialPageParam: 0,
       getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -85,7 +87,19 @@ export default function Home() {
             <>
               <Feed posts={posts} />
 
-              {posts.length === 0 && (
+              {posts.length === 0 && !searchQuery && (
+                <div className="py-12 text-center text-muted-foreground">
+                  <p>Follow users to see their posts</p>
+                  <p className="mt-2 text-sm">
+                    Discover users in{" "}
+                    <Link href="/explore" className="text-primary hover:underline">
+                      Explore
+                    </Link>
+                  </p>
+                </div>
+              )}
+
+              {posts.length === 0 && searchQuery && (
                 <div className="py-12 text-center text-muted-foreground">
                   <p>No posts found matching your search.</p>
                 </div>

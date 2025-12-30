@@ -12,6 +12,7 @@ export interface FeedParams {
   limit?: number;
   searchQuery?: string;
   username?: string;
+  feedType?: "following" | "explore";
 }
 
 export async function fetchFeedPosts({
@@ -19,6 +20,7 @@ export async function fetchFeedPosts({
   limit = 10,
   searchQuery = "",
   username = "",
+  feedType = "explore",
 }: FeedParams = {}): Promise<FeedResponse> {
   const params = new URLSearchParams();
   params.append("cursor", cursor.toString());
@@ -28,6 +30,9 @@ export async function fetchFeedPosts({
   }
   if (username) {
     params.append("username", username);
+  }
+  if (feedType) {
+    params.append("feedType", feedType);
   }
 
   const response = await fetch(`${BACKEND_URL}/api/feed?${params.toString()}`, {

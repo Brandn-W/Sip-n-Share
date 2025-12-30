@@ -58,7 +58,7 @@ const mainNavItems = [
   },
   {
     title: "Explore",
-    url: "#",
+    url: "/explore",
     icon: TrendingUpIcon,
   },
   {

@@ -9,7 +9,7 @@ import logging
 
 import azure.functions as func
 
-from lib.cosmos import PostContainerProxy, PostLikesContainerProxy
+from lib.cosmos import PostContainerProxy, PostLikesContainerProxy, FollowsContainerProxy
 
 bp = func.Blueprint()
 
@@ -60,6 +60,7 @@ def get_feed(req: func.HttpRequest) -> func.HttpResponse:
         cursor: int (optional) - Offset for pagination (default: 0)
         search: str (optional) - Search query to filter posts
         username: str (optional) - Username to check if they liked each post
+        feedType: str (optional) - Type of feed: "following" or "explore" (default: "explore")
 
     Returns:
         HTTP 200: {posts: [posts], nextCursor: int|null, hasMore: bool}
@@ -71,9 +72,31 @@ def get_feed(req: func.HttpRequest) -> func.HttpResponse:
         cursor = int(req.params.get("cursor", "0"))
         search_query = req.params.get("search", "")
         username = req.params.get("username", "")
+        feed_type = req.params.get("feedType", "explore")
 
-        # Get all posts ordered by creation date
-        query = "SELECT * FROM c ORDER BY c.createdAt DESC"
+        # Build query based on feed type
+        if feed_type == "following" and username:
+            # Get list of users the current user follows
+            follows_query = f"SELECT c.following FROM c WHERE c.follower = '{username}'"
+            followed_users = []
+            try:
+                for item in FollowsContainerProxy.query_items(
+                    query=follows_query,
+                    enable_cross_partition_query=True,
+                ):
+                    followed_users.append(item["following"])
+            except Exception as e:
+                logging.warning(f"Failed to fetch followed users: {e}")
+
+            # Include user's own posts
+            followed_users.append(username)
+
+            # Build IN clause for filtering
+            usernames_str = ", ".join([f"'{u}'" for u in followed_users])
+            query = f"SELECT * FROM c WHERE c.username IN ({usernames_str}) ORDER BY c.createdAt DESC"
+        else:
+            # Explore feed: get all posts
+            query = "SELECT * FROM c ORDER BY c.createdAt DESC"
 
         logging.info(
             f"Fetching feed with limit={limit}, cursor={cursor}, search='{search_query}'"
