@@ -9,7 +9,7 @@ import logging
 
 import azure.functions as func
 
-from lib.cosmos import PostContainerProxy, PostLikesContainerProxy, FollowsContainerProxy
+from lib.cosmos import PostContainerProxy, PostLikesContainerProxy, FollowsContainerProxy, PostBookmarksContainerProxy
 
 bp = func.Blueprint()
 
@@ -43,6 +43,22 @@ def check_user_liked_post(post_id: str, username: str) -> bool:
         return result[0] > 0 if result else False
     except Exception as e:
         logging.warning(f"Failed to check if user {username} liked post {post_id}: {e}")
+        return False
+
+
+def check_user_bookmarked_post(post_id: str, username: str) -> bool:
+    """Check if a specific user has bookmarked a specific post."""
+    try:
+        query = f"SELECT VALUE COUNT(1) FROM c WHERE c.postId = '{post_id}' AND c.username = '{username}'"
+        result = list(
+            PostBookmarksContainerProxy.query_items(
+                query=query,
+                enable_cross_partition_query=True,
+            )
+        )
+        return result[0] > 0 if result else False
+    except Exception as e:
+        logging.warning(f"Failed to check if user {username} bookmarked post {post_id}: {e}")
         return False
 
 
@@ -138,8 +154,10 @@ def get_feed(req: func.HttpRequest) -> func.HttpResponse:
             post["likesCount"] = get_post_like_count(post.get("id"))
             if username:
                 post["isLiked"] = check_user_liked_post(post.get("id"), username)
+                post["isBookmarked"] = check_user_bookmarked_post(post.get("id"), username)
             else:
                 post["isLiked"] = False
+                post["isBookmarked"] = False
 
         logging.info(f"Found {len(posts)} posts for feed (total: {total_posts})")
 

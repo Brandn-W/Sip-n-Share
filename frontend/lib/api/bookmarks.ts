@@ -56,5 +56,6 @@ export async function fetchBookmarks(username: string): Promise<PostData[]> {
   }
 
   const data: BookmarksResponse = await response.json();
-  return data.body || [];
+  // Set isBookmarked to true for all posts since they're from the bookmarks page
+  return (data.body || []).map(post => ({ ...post, isBookmarked: true }));
 }
