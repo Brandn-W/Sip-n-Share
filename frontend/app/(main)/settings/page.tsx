@@ -8,8 +8,9 @@ import { toast } from "sonner";
 import { MOCK_API_URL } from "@/config";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LogOut } from "lucide-react";
+import { LogOut, Palette } from "lucide-react";
 import { useState } from "react";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export default function SettingsPage() {
   const [isLoading, setIsLoading] = useState(false);
@@ -48,7 +49,32 @@ export default function SettingsPage() {
 
       {/* Main content */}
       <main className="flex-1 overflow-auto p-4">
-        <div className="mx-auto max-w-2xl">
+        <div className="mx-auto max-w-2xl space-y-4">
+          {/* Appearance Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Appearance</CardTitle>
+              <CardDescription>Customize how the app looks and feels</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                      <Palette className="h-4 w-4 text-muted-foreground" />
+                      <p className="text-sm font-medium">Theme</p>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Choose your preferred color theme
+                    </p>
+                  </div>
+                  <ThemeToggle />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Account Card */}
           <Card>
             <CardHeader>
               <CardTitle>Account</CardTitle>
