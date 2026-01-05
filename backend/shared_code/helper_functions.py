@@ -699,3 +699,43 @@ def unfollowUser(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
             status_code=500,
         )
+    
+def getUsers(req: func.HttpRequest) -> func.HttpResponse:
+    try:
+        search_query = req.params.get("search")
+        current_username = req.params.get("username")
+        following_set = set()
+        if current_username:
+            follow_query = f"SELECT c.following FROM c WHERE c.follower = '{current_username}'"
+            follow_result = list(FollowsContainerProxy.query_items(query=follow_query, enable_cross_partition_query=True))
+            following_set = {item['following'] for item in follow_result}
+        results = []
+        # if search query present, finding a specific person
+        if search_query:
+            query = f"SELECT TOP 20 * FROM c WHERE CONTAINS(LOWER(c.username), '{search_query.lower()}') OR CONTAINS(LOWER(c.displayName), '{search_query.lower()}')"
+            results = list(UserContainerProxy.query_items(query=query, enable_cross_partition_query=True))
+        # if no search query, find people user is already following
+        elif current_username and len(following_set) > 0:
+            usernames = "', '".join(following_set)
+            query = f"SELECT * FROM c WHERE c.username IN ('{usernames}')"
+            results = list(UserContainerProxy.query_items(query=query, enable_cross_partition_query=True))
+        users_list = []
+        # adding a isFollowing tag for results to update the UI button element
+        for user in results:
+            if user['username'] in following_set:
+                user["isFollowing"] = True
+            else:
+                user["isFollowing"] = False
+            users_list.append(user)
+        return func.HttpResponse(
+            body=json.dumps({"result": True, "users": users_list}),
+            mimetype="application/json",
+            status_code=200,
+        )
+    except Exception as e:
+        logging.error(f"Error fetching users: {e}")
+        return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": str(e)}),
+            mimetype="application/json",
+            status_code=500,
+        )
