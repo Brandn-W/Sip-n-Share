@@ -74,7 +74,7 @@ const mainNavItems = [
   },
   {
     title: "Friends",
-    url: "#",
+    url: "/friends",
     icon: UsersIcon,
   },
   {
