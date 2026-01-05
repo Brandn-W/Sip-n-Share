@@ -33,10 +33,7 @@ def get_follow_status(req: func.HttpRequest) -> func.HttpResponse:
 
         if not viewer_username or not profile_username:
             return func.HttpResponse(
-                body=json.dumps({
-                    "result": False,
-                    "msg": "Both viewerUsername and profileUsername parameters are required"
-                }),
+                body=json.dumps({ "result": False, "msg": "Both viewerUsername and profileUsername parameters are required" }),
                 mimetype="application/json",
                 status_code=400,
             )
@@ -46,9 +43,7 @@ def get_follow_status(req: func.HttpRequest) -> func.HttpResponse:
 
         result = {"isFollowing": is_following}
 
-        logging.info(
-            f"Follow status check: {viewer_username} following {profile_username} = {is_following}"
-        )
+        logging.info( f"Follow status check: {viewer_username} following {profile_username} = {is_following}" )
         return func.HttpResponse(
             body=json.dumps({"result": True, "msg": "OK", "body": result}),
             mimetype="application/json",

@@ -12,9 +12,7 @@ bp = func.Blueprint()
 def list_rooms(req: func.HttpRequest) -> func.HttpResponse:
     logging.info(f"Request: {req.route_params}")
     rooms_list = rooms.list_rooms()
-    return func.HttpResponse(
-        json.dumps(rooms_list), status_code=200, mimetype="application/json"
-    )
+    return func.HttpResponse( json.dumps(rooms_list), status_code=200, mimetype="application/json" )
 
 
 @bp.route(route="create-room", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
@@ -26,14 +24,10 @@ def create_room(req: func.HttpRequest) -> func.HttpResponse:
         valid_until = body.get("valid_until")
 
         room = rooms.create_room(valid_from, valid_until)
-        return func.HttpResponse(
-            json.dumps(room), status_code=201, mimetype="application/json"
-        )
+        return func.HttpResponse( json.dumps(room), status_code=201, mimetype="application/json" )
     except Exception as e:
         logging.error(f"Error creating room: {e}")
-        return func.HttpResponse(
-            json.dumps({"error": str(e)}), status_code=500, mimetype="application/json"
-        )
+        return func.HttpResponse( json.dumps({"error": str(e)}), status_code=500, mimetype="application/json" )
 
 
 @bp.route(route="join-room", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)

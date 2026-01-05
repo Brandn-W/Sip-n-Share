@@ -9,23 +9,14 @@ from shared_code.helper_functions import Relation, getFromTableByFilter
 bp = func.Blueprint()
 
 
-@bp.route(
-    route="user/login",
-    methods=[func.HttpMethod.POST],
-    auth_level=func.AuthLevel.ANONYMOUS,
-)
+@bp.route( route="user/login", methods=[func.HttpMethod.POST], auth_level=func.AuthLevel.ANONYMOUS, )
 def login(req: func.HttpRequest) -> func.HttpResponse:
     try:
         req_dict = req.get_json()
         username = req_dict.get("username")
         password = req_dict.get("password")
-        query_dict = {
-            "username": (Relation.EQ, username),
-            "password": (Relation.EQ, password),
-        }
-        query_results_all = getFromTableByFilter(
-            get_secret("UserContainerName", "users"), query_dict
-        )
+        query_dict = { "username": (Relation.EQ, username), "password": (Relation.EQ, password), }
+        query_results_all = getFromTableByFilter( get_secret("UserContainerName", "users"), query_dict )
         if len(query_results_all) == 1:
             logging.info("Successfully logged in.")
             user = query_results_all[0]
@@ -36,9 +27,7 @@ def login(req: func.HttpRequest) -> func.HttpResponse:
         else:
             logging.info("Login error.")
             return func.HttpResponse(
-                body=json.dumps(
-                    {"result": False, "msg": "Username or password incorrect"}
-                ),
+                body=json.dumps( {"result": False, "msg": "Username or password incorrect"} ),
                 mimetype="application/json",
             )
     except Exception as e:

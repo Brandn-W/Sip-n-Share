@@ -16,11 +16,7 @@ from shared_code.helper_functions import createTasteProfileBody, hasUniqueUserna
 bp = func.Blueprint()
 
 
-@bp.route(
-    route="api/taste/profile",
-    methods=[func.HttpMethod.POST],
-    auth_level=func.AuthLevel.ANONYMOUS,
-)
+@bp.route( route="api/taste/profile", methods=[func.HttpMethod.POST], auth_level=func.AuthLevel.ANONYMOUS, )
 def create_taste_profile(req: func.HttpRequest) -> func.HttpResponse:
     """
     Create a new taste profile entry for a user.
@@ -60,9 +56,7 @@ def create_taste_profile(req: func.HttpRequest) -> func.HttpResponse:
         for field in required_fields:
             if field not in req_body:
                 return func.HttpResponse(
-                    body=json.dumps(
-                        {"result": False, "msg": f"Missing required field: {field}"}
-                    ),
+                    body=json.dumps( {"result": False, "msg": f"Missing required field: {field}"} ),
                     mimetype="application/json",
                 )
 
@@ -70,18 +64,14 @@ def create_taste_profile(req: func.HttpRequest) -> func.HttpResponse:
         rating = req_body["rating"]
         if not isinstance(rating, int) or rating < 1 or rating > 5:
             return func.HttpResponse(
-                body=json.dumps(
-                    {"result": False, "msg": "Rating must be between 1 and 5"}
-                ),
+                body=json.dumps( {"result": False, "msg": "Rating must be between 1 and 5"} ),
                 mimetype="application/json",
             )
 
         # Validate flavor tags is a list
         if not isinstance(req_body["flavorTags"], list):
             return func.HttpResponse(
-                body=json.dumps(
-                    {"result": False, "msg": "flavorTags must be an array"}
-                ),
+                body=json.dumps( {"result": False, "msg": "flavorTags must be an array"} ),
                 mimetype="application/json",
             )
 

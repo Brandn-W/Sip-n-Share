@@ -27,9 +27,7 @@ def upload(req: func.HttpRequest) -> func.HttpResponse:
         blob_service_client = get_blob_client()
         container_client = blob_service_client.get_container_client(container_name)
 
-        container_client.upload_blob(
-            name=file.filename, data=file.stream.read(), overwrite=True
-        )
+        container_client.upload_blob( name=file.filename, data=file.stream.read(), overwrite=True )
 
         return func.HttpResponse(
             json.dumps({"message": f"File {file.filename} uploaded successfully"}),

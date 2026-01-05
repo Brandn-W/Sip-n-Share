@@ -8,12 +8,7 @@ import azure.functions as func
 
 from lib.blob_client import get_blob_client
 from lib.cosmos import PostContainerProxy
-from shared_code.helper_functions import (
-    format_translations,
-    hasUniqueUsername,
-    translate_text,
-    unsupported_language,
-)
+from shared_code.helper_functions import ( format_translations, hasUniqueUsername, translate_text, unsupported_language, )
 
 bp = func.Blueprint()
 
@@ -33,12 +28,7 @@ MAX_INSTRUCTIONS = 50
 MAX_IMAGES = 5
 MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024  # 5MB
 
-ALLOWED_IMAGE_CONTENT_TYPES = [
-    "image/jpeg",
-    "image/png",
-    "image/gif",
-    "image/webp",
-]
+ALLOWED_IMAGE_CONTENT_TYPES = [ "image/jpeg", "image/png", "image/gif", "image/webp", ]
 
 
 # ============================================================================
@@ -89,15 +79,9 @@ def validate_title(title: str) -> ValidationResult:
     """Validate title length constraints."""
     title_length = len(title.strip())
     if title_length < TITLE_MIN_LENGTH:
-        return {
-            "valid": False,
-            "error": f"Title must be at least {TITLE_MIN_LENGTH} characters",
-        }
+        return { "valid": False, "error": f"Title must be at least {TITLE_MIN_LENGTH} characters", }
     if title_length >= TITLE_MAX_LENGTH:
-        return {
-            "valid": False,
-            "error": f"Title must be less than {TITLE_MAX_LENGTH} characters",
-        }
+        return { "valid": False, "error": f"Title must be less than {TITLE_MAX_LENGTH} characters", }
     return {"valid": True, "error": None}
 
 
@@ -105,15 +89,9 @@ def validate_content(content: str) -> ValidationResult:
     """Validate content length constraints."""
     content_length = len(content.strip())
     if content_length < CONTENT_MIN_LENGTH:
-        return {
-            "valid": False,
-            "error": f"Content must be at least {CONTENT_MIN_LENGTH} characters",
-        }
+        return { "valid": False, "error": f"Content must be at least {CONTENT_MIN_LENGTH} characters", }
     if content_length >= CONTENT_MAX_LENGTH:
-        return {
-            "valid": False,
-            "error": f"Content must be less than {CONTENT_MAX_LENGTH} characters",
-        }
+        return { "valid": False, "error": f"Content must be less than {CONTENT_MAX_LENGTH} characters", }
     return {"valid": True, "error": None}
 
 
@@ -133,41 +111,21 @@ def validate_ingredient(ingredient: dict[str, Any], index: int) -> ValidationRes
     required_keys = ["name", "amount", "unit"]
     for key in required_keys:
         if key not in ingredient:
-            return {
-                "valid": False,
-                "error": f"Ingredient at index {index} is missing required field: {key}",
-            }
-
+            return { "valid": False, "error": f"Ingredient at index {index} is missing required field: {key}", }
     name = ingredient.get("name", "")
     if not isinstance(name, str):
-        return {
-            "valid": False,
-            "error": f"Ingredient name at index {index} must be a string",
-        }
+        return { "valid": False, "error": f"Ingredient name at index {index} must be a string", }
     name_length = len(name.strip())
     if name_length < INGREDIENT_NAME_MIN_LENGTH:
-        return {
-            "valid": False,
-            "error": f"Ingredient name at index {index} must be at least {INGREDIENT_NAME_MIN_LENGTH} character",
-        }
+        return { "valid": False, "error": f"Ingredient name at index {index} must be at least {INGREDIENT_NAME_MIN_LENGTH} character", }
     if name_length >= INGREDIENT_NAME_MAX_LENGTH:
-        return {
-            "valid": False,
-            "error": f"Ingredient name at index {index} must be less than {INGREDIENT_NAME_MAX_LENGTH} characters",
-        }
+        return { "valid": False, "error": f"Ingredient name at index {index} must be less than {INGREDIENT_NAME_MAX_LENGTH} characters", }
 
     # Validate amount and unit are strings
     if not isinstance(ingredient.get("amount", ""), str):
-        return {
-            "valid": False,
-            "error": f"Ingredient amount at index {index} must be a string",
-        }
+        return { "valid": False, "error": f"Ingredient amount at index {index} must be a string", }
     if not isinstance(ingredient.get("unit", ""), str):
-        return {
-            "valid": False,
-            "error": f"Ingredient unit at index {index} must be a string",
-        }
-
+        return { "valid": False, "error": f"Ingredient unit at index {index} must be a string", }
     return {"valid": True, "error": None}
 
 
@@ -178,17 +136,11 @@ def validate_ingredients(ingredients: Any) -> ValidationResult:
     if not isinstance(ingredients, list):
         return {"valid": False, "error": "ingredients must be an array"}
     if len(ingredients) > MAX_INGREDIENTS:
-        return {
-            "valid": False,
-            "error": f"ingredients cannot exceed {MAX_INGREDIENTS} items",
-        }
+        return { "valid": False, "error": f"ingredients cannot exceed {MAX_INGREDIENTS} items", }
 
     for index, ingredient in enumerate(ingredients):
         if not isinstance(ingredient, dict):
-            return {
-                "valid": False,
-                "error": f"Ingredient at index {index} must be an object",
-            }
+            return { "valid": False, "error": f"Ingredient at index {index} must be an object", }
         result = validate_ingredient(ingredient, index)
         if not result["valid"]:
             return result
@@ -199,21 +151,12 @@ def validate_ingredients(ingredients: Any) -> ValidationResult:
 def validate_instruction(instruction: Any, index: int) -> ValidationResult:
     """Validate a single instruction string."""
     if not isinstance(instruction, str):
-        return {
-            "valid": False,
-            "error": f"Instruction at index {index} must be a string",
-        }
+        return { "valid": False, "error": f"Instruction at index {index} must be a string", }
     instruction_length = len(instruction.strip())
     if instruction_length < INSTRUCTION_MIN_LENGTH:
-        return {
-            "valid": False,
-            "error": f"Instruction at index {index} must be at least {INSTRUCTION_MIN_LENGTH} character",
-        }
+        return { "valid": False, "error": f"Instruction at index {index} must be at least {INSTRUCTION_MIN_LENGTH} character", }
     if instruction_length >= INSTRUCTION_MAX_LENGTH:
-        return {
-            "valid": False,
-            "error": f"Instruction at index {index} must be less than {INSTRUCTION_MAX_LENGTH} characters",
-        }
+        return { "valid": False, "error": f"Instruction at index {index} must be less than {INSTRUCTION_MAX_LENGTH} characters", }
     return {"valid": True, "error": None}
 
 
@@ -224,10 +167,7 @@ def validate_instructions(instructions: Any) -> ValidationResult:
     if not isinstance(instructions, list):
         return {"valid": False, "error": "instructions must be an array"}
     if len(instructions) > MAX_INSTRUCTIONS:
-        return {
-            "valid": False,
-            "error": f"instructions cannot exceed {MAX_INSTRUCTIONS} items",
-        }
+        return { "valid": False, "error": f"instructions cannot exceed {MAX_INSTRUCTIONS} items", }
 
     for index, instruction in enumerate(instructions):
         result = validate_instruction(instruction, index)
@@ -242,16 +182,10 @@ def validate_single_image(
 ) -> ValidationResult:
     """Validate a single image's data and content type."""
     if len(image_data) > MAX_IMAGE_SIZE_BYTES:
-        return {
-            "valid": False,
-            "error": f"Image at index {index} exceeds maximum size of {MAX_IMAGE_SIZE_BYTES // (1024 * 1024)}MB",
-        }
+        return { "valid": False, "error": f"Image at index {index} exceeds maximum size of {MAX_IMAGE_SIZE_BYTES // (1024 * 1024)}MB", }
 
     if content_type and content_type not in ALLOWED_IMAGE_CONTENT_TYPES:
-        return {
-            "valid": False,
-            "error": f"Image type '{content_type}' at index {index} is not supported. Allowed types: {', '.join(ALLOWED_IMAGE_CONTENT_TYPES)}",
-        }
+        return { "valid": False, "error": f"Image type '{content_type}' at index {index} is not supported. Allowed types: {', '.join(ALLOWED_IMAGE_CONTENT_TYPES)}", }
 
     return {"valid": True, "error": None}
 
@@ -262,10 +196,7 @@ def validate_images(images: list[tuple[bytes, str | None]] | None) -> Validation
         return {"valid": True, "error": None}
 
     if len(images) > MAX_IMAGES:
-        return {
-            "valid": False,
-            "error": f"Cannot upload more than {MAX_IMAGES} images",
-        }
+        return { "valid": False, "error": f"Cannot upload more than {MAX_IMAGES} images", }
 
     for index, (image_data, content_type) in enumerate(images):
         result = validate_single_image(image_data, content_type, index)
@@ -275,9 +206,7 @@ def validate_images(images: list[tuple[bytes, str | None]] | None) -> Validation
     return {"valid": True, "error": None}
 
 
-def validate_request(
-    req_body: dict[str, Any], images: list[tuple[bytes, str | None]] | None
-) -> ValidationResult:
+def validate_request( req_body: dict[str, Any], images: list[tuple[bytes, str | None]] | None ) -> ValidationResult:
     """Run all validation checks on the request."""
     # Validate required fields
     result = validate_required_fields(req_body)
@@ -320,9 +249,7 @@ def validate_request(
 # ============================================================================
 # Helper Functions
 # ============================================================================
-def upload_image_to_blob(
-    image_data: bytes, content_type: str, username: str
-) -> str | None:
+def upload_image_to_blob( image_data: bytes, content_type: str, username: str ) -> str | None:
     """Upload a single image to Azure Blob Storage and return the URL."""
     try:
         blob_client = get_blob_client()
@@ -351,9 +278,7 @@ def upload_image_to_blob(
         return None
 
 
-def upload_images_to_blob(
-    images: list[tuple[bytes, str | None]], username: str
-) -> list[str]:
+def upload_images_to_blob( images: list[tuple[bytes, str | None]], username: str ) -> list[str]:
     """Upload multiple images to Azure Blob Storage and return the URLs."""
     image_urls: list[str] = []
     for image_data, content_type in images:
@@ -365,15 +290,7 @@ def upload_images_to_blob(
     return image_urls
 
 
-def create_post_document(
-    username: str,
-    title_translations: list[dict],
-    content_translations: list[dict],
-    prep_time: int | None,
-    ingredients_translations: list[TranslatedIngredient],
-    instructions_translations: list[list[dict]],
-    image_urls: list[str],
-) -> dict[str, Any]:
+def create_post_document( username: str, title_translations: list[dict], content_translations: list[dict], prep_time: int | None, ingredients_translations: list[TranslatedIngredient], instructions_translations: list[list[dict]], image_urls: list[str], ) -> dict[str, Any]:
     """Create the post document structure for Cosmos DB."""
     post_body = {
         "username": username,
@@ -404,20 +321,13 @@ def translate_and_format(text: str) -> tuple[list[dict] | None, str | None]:
         if unsupported_language(translation_result["detectedLanguage"]):
             return None, "Unsupported language detected"
 
-        translations = format_translations(
-            text,
-            translation_result["detectedLanguage"],
-            translation_result["translations"],
-        )
+        translations = format_translations( text, translation_result["detectedLanguage"], translation_result["translations"], )
         return translations, None
     except Exception as e:
         logging.error(f"Translation error: {e}")
         return None, "Translation failed"
 
-
-def translate_ingredients(
-    ingredients: list[Ingredient] | None,
-) -> tuple[list[TranslatedIngredient], str | None]:
+def translate_ingredients( ingredients: list[Ingredient] | None, ) -> tuple[list[TranslatedIngredient], str | None]:
     """Translate ingredient names and return list of translated ingredients."""
     if not ingredients:
         return [], None
@@ -433,20 +343,12 @@ def translate_ingredients(
             logging.error(f"Failed to translate ingredient at index {index}: {error}")
             return [], f"Failed to translate ingredient '{name}': {error}"
 
-        translated_ingredients.append(
-            {
-                "name": name_translations,
-                "amount": ingredient.get("amount", ""),
-                "unit": ingredient.get("unit", ""),
-            }
-        )
+        translated_ingredients.append( { "name": name_translations, "amount": ingredient.get("amount", ""), "unit": ingredient.get("unit", ""), } )
 
     return translated_ingredients, None
 
 
-def translate_instructions(
-    instructions: list[str] | None,
-) -> tuple[list[list[dict]], str | None]:
+def translate_instructions( instructions: list[str] | None, ) -> tuple[list[list[dict]], str | None]:
     """Translate instructions and return list of translated instructions."""
     if not instructions:
         return [], None
@@ -476,9 +378,7 @@ def create_error_response(message: str, status_code: int = 400) -> func.HttpResp
     )
 
 
-def create_success_response(
-    message: str = "OK", data: dict | None = None, status_code: int = 201
-) -> func.HttpResponse:
+def create_success_response( message: str = "OK", data: dict | None = None, status_code: int = 201 ) -> func.HttpResponse:
     """Create a standardized success response."""
     response_body = {"result": True, "msg": message}
     if data:
@@ -493,11 +393,7 @@ def create_success_response(
 # ============================================================================
 # Main Route Handler
 # ============================================================================
-@bp.route(
-    route="post/create",
-    methods=[func.HttpMethod.POST],
-    auth_level=func.AuthLevel.ANONYMOUS,
-)
+@bp.route( route="post/create", methods=[func.HttpMethod.POST], auth_level=func.AuthLevel.ANONYMOUS, )
 def create(req: func.HttpRequest) -> func.HttpResponse:
     """
     Create a new post with optional recipe details and image.
@@ -624,9 +520,7 @@ def create(req: func.HttpRequest) -> func.HttpResponse:
     if images:
         image_urls = upload_images_to_blob(images, username)
         if len(image_urls) < len(images):
-            logging.warning(
-                f"Some images failed to upload: {len(image_urls)}/{len(images)} succeeded"
-            )
+            logging.warning( f"Some images failed to upload: {len(image_urls)}/{len(images)} succeeded" )
 
     # ========================================================================
     # Step 10: Create Post Document
@@ -645,9 +539,7 @@ def create(req: func.HttpRequest) -> func.HttpResponse:
     # Step 11: Save to Cosmos DB
     # ========================================================================
     try:
-        created_item = PostContainerProxy.create_item(
-            body=post_document, enable_automatic_id_generation=True
-        )
+        created_item = PostContainerProxy.create_item( body=post_document, enable_automatic_id_generation=True )
         logging.info(f"Post created successfully with id: {created_item.get('id')}")
 
         # ====================================================================
@@ -658,26 +550,15 @@ def create(req: func.HttpRequest) -> func.HttpResponse:
             try:
                 from lib.cosmos import PostBookmarksContainerProxy
 
-                bookmark_body = {
-                    "username": username,
-                    "postId": created_item.get("id"),
-                    "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"),
-                }
-                PostBookmarksContainerProxy.create_item(
-                    body=bookmark_body, enable_automatic_id_generation=True
-                )
+                bookmark_body = { "username": username, "postId": created_item.get("id"), "createdAt": datetime.datetime.now().strftime("%m/%d/%Y, %H:%M:%S"), }
+                PostBookmarksContainerProxy.create_item( body=bookmark_body, enable_automatic_id_generation=True )
                 bookmarked = True
-                logging.info(
-                    f"Auto-bookmarked post {created_item.get('id')} for user {username}"
-                )
+                logging.info( f"Auto-bookmarked post {created_item.get('id')} for user {username}" )
             except Exception as e:
                 logging.warning(f"Failed to create bookmark: {e}")
                 bookmarked = False
 
-        return create_success_response(
-            message="Post created successfully",
-            data={"postId": created_item.get("id"), "bookmarked": bookmarked},
-        )
+        return create_success_response( message="Post created successfully", data={"postId": created_item.get("id"), "bookmarked": bookmarked}, )
     except Exception as e:
         logging.error(f"Failed to create post in Cosmos DB: {e}")
         return create_error_response("Failed to create post", status_code=500)

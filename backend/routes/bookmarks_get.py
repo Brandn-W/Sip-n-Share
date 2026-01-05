@@ -34,15 +34,10 @@ def get_user_bookmarks(req: func.HttpRequest) -> func.HttpResponse:
             )
 
         # Query bookmarks
-        bookmark_query = (
-            f"SELECT * FROM c WHERE c.username = '{username}' ORDER BY c.createdAt DESC"
-        )
+        bookmark_query = ( f"SELECT * FROM c WHERE c.username = '{username}' ORDER BY c.createdAt DESC" )
 
         bookmarks = []
-        for item in PostBookmarksContainerProxy.query_items(
-            query=bookmark_query,
-            enable_cross_partition_query=True,
-        ):
+        for item in PostBookmarksContainerProxy.query_items( query=bookmark_query, enable_cross_partition_query=True, ):
             bookmarks.append(json.loads(json.dumps(item)))
 
         if len(bookmarks) == 0:
@@ -57,10 +52,7 @@ def get_user_bookmarks(req: func.HttpRequest) -> func.HttpResponse:
         posts_query = f"SELECT * FROM c WHERE c.id IN ({post_ids_str})"
 
         posts = []
-        for item in PostContainerProxy.query_items(
-            query=posts_query,
-            enable_cross_partition_query=True,
-        ):
+        for item in PostContainerProxy.query_items( query=posts_query, enable_cross_partition_query=True, ):
             posts.append(json.loads(json.dumps(item)))
 
         # Sort by bookmark creation time

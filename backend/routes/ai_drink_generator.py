@@ -1,5 +1,4 @@
-"""
-Azure Function for AI-powered drink recipe generation.
+""" Azure Function for AI-powered drink recipe generation.
 
 This endpoint uses Azure OpenAI (Phi-4) to generate creative cocktail recipes
 based on user prompts and preferences (spirit, flavor, strength).
@@ -66,11 +65,7 @@ Requirements:
     return prompt
 
 
-@bp.route(
-    route="api/ai/generate-drink",
-    methods=[func.HttpMethod.POST],
-    auth_level=func.AuthLevel.ANONYMOUS,
-)
+@bp.route( route="api/ai/generate-drink", methods=[func.HttpMethod.POST], auth_level=func.AuthLevel.ANONYMOUS, )
 def generate_drink(req: func.HttpRequest) -> func.HttpResponse:
     """
     Generate an AI-powered drink recipe using Azure OpenAI.
@@ -120,10 +115,7 @@ def generate_drink(req: func.HttpRequest) -> func.HttpResponse:
             logging.error("Azure OpenAI client is not initialized")
             return func.HttpResponse(
                 body=json.dumps(
-                    {
-                        "result": False,
-                        "msg": "Azure OpenAI service is not available. Check configuration.",
-                    }
+                    { "result": False, "msg": "Azure OpenAI service is not available. Check configuration.", }
                 ),
                 mimetype="application/json",
                 status_code=500,
@@ -134,10 +126,7 @@ def generate_drink(req: func.HttpRequest) -> func.HttpResponse:
         response = OpenAIClient.chat.completions.create(
             model=OPENAI_DEPLOYMENT,  # "Phi-4"
             messages=[
-                {
-                    "role": "system",
-                    "content": "You are an expert mixologist and cocktail creator with years of experience. You create creative, delicious, and realistic drink recipes. Always respond with valid JSON in the exact format requested.",
-                },
+                { "role": "system", "content": "You are an expert mixologist and cocktail creator with years of experience. You create creative, delicious, and realistic drink recipes. Always respond with valid JSON in the exact format requested.", },
                 {"role": "user", "content": ai_prompt},
             ],
             temperature=0.8,  # Higher temperature for more creativity
@@ -159,10 +148,7 @@ def generate_drink(req: func.HttpRequest) -> func.HttpResponse:
         logging.error(f"Failed to parse AI response as JSON: {e}")
         return func.HttpResponse(
             body=json.dumps(
-                {
-                    "result": False,
-                    "msg": "AI response parsing error - invalid JSON format",
-                }
+                { "result": False, "msg": "AI response parsing error - invalid JSON format", }
             ),
             mimetype="application/json",
             status_code=500,

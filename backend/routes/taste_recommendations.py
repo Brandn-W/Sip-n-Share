@@ -73,11 +73,7 @@ Focus on:
     return prompt
 
 
-@bp.route(
-    route="api/taste/recommendations",
-    methods=[func.HttpMethod.POST],
-    auth_level=func.AuthLevel.ANONYMOUS,
-)
+@bp.route( route="api/taste/recommendations", methods=[func.HttpMethod.POST], auth_level=func.AuthLevel.ANONYMOUS, )
 def get_recommendations(req: func.HttpRequest) -> func.HttpResponse:
     """
     Generate AI-powered drink recommendations based on taste history.
@@ -106,10 +102,7 @@ def get_recommendations(req: func.HttpRequest) -> func.HttpResponse:
 
         # Validate required fields
         if "username" not in req_body or "tasteHistory" not in req_body:
-            return func.HttpResponse(
-                body=json.dumps(
-                    {"result": False, "msg": "Missing username or tasteHistory"}
-                ),
+            return func.HttpResponse( body=json.dumps( {"result": False, "msg": "Missing username or tasteHistory"} ),
                 mimetype="application/json",
             )
 
@@ -117,10 +110,7 @@ def get_recommendations(req: func.HttpRequest) -> func.HttpResponse:
 
         # Validate taste history is not empty
         if not taste_history or len(taste_history) == 0:
-            return func.HttpResponse(
-                body=json.dumps(
-                    {"result": False, "msg": "Taste history cannot be empty"}
-                ),
+            return func.HttpResponse( body=json.dumps( {"result": False, "msg": "Taste history cannot be empty"} ),
                 mimetype="application/json",
             )
 
@@ -131,27 +121,17 @@ def get_recommendations(req: func.HttpRequest) -> func.HttpResponse:
         if OpenAIClient is None:
             logging.error("Azure OpenAI client is not initialized")
             return func.HttpResponse(
-                body=json.dumps(
-                    {
-                        "result": False,
-                        "msg": "Azure OpenAI service is not available. Check configuration.",
-                    }
-                ),
+                body=json.dumps( { "result": False, "msg": "Azure OpenAI service is not available. Check configuration.", } ),
                 mimetype="application/json",
                 status_code=500,
             )
 
         # Call Azure OpenAI
-        logging.info(
-            f"Calling Azure OpenAI for recommendations (user: {req_body['username']})..."
-        )
+        logging.info( f"Calling Azure OpenAI for recommendations (user: {req_body['username']})..." )
         response = OpenAIClient.chat.completions.create(
             model=OPENAI_DEPLOYMENT,
             messages=[
-                {
-                    "role": "system",
-                    "content": "You are an expert sommelier and mixologist who specializes in analyzing taste preferences and recommending drinks. Always respond with valid JSON in the exact format requested.",
-                },
+                { "role": "system", "content": "You are an expert sommelier and mixologist who specializes in analyzing taste preferences and recommending drinks. Always respond with valid JSON in the exact format requested.", },
                 {"role": "user", "content": user_prompt},
             ],
             temperature=0.7,
@@ -172,12 +152,7 @@ def get_recommendations(req: func.HttpRequest) -> func.HttpResponse:
     except json.JSONDecodeError as e:
         logging.error(f"Failed to parse AI response as JSON: {e}")
         return func.HttpResponse(
-            body=json.dumps(
-                {
-                    "result": False,
-                    "msg": "AI response parsing error - invalid JSON format",
-                }
-            ),
+            body=json.dumps( { "result": False, "msg": "AI response parsing error - invalid JSON format", } ),
             mimetype="application/json",
             status_code=500,
         )
