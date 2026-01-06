@@ -20,6 +20,7 @@ import { togglePostLike } from "@/lib/api/posts";
 import { getPostComments } from "@/lib/api/comments";
 import { useAtomValue } from "jotai";
 import { authAtom } from "@/atoms/auth";
+import { preferredLanguageAtom } from "@/atoms/language";
 import { useRouter } from "next/navigation";
 
 interface PostCardProps {
@@ -34,10 +35,11 @@ export function PostCard({ post, className }: PostCardProps) {
   const [showComments, setShowComments] = useState(false);
   const queryClient = useQueryClient();
   const auth = useAtomValue(authAtom);
+  const preferredLanguage = useAtomValue(preferredLanguageAtom);
   const router = useRouter();
 
-  const title = getTranslatedText(post.title);
-  const content = getTranslatedText(post.texts);
+  const title = getTranslatedText(post.title, preferredLanguage);
+  const content = getTranslatedText(post.texts, preferredLanguage);
   const displayName = post.username;
 
   const handleProfileClick = () => {
@@ -151,7 +153,7 @@ export function PostCard({ post, className }: PostCardProps) {
                 </div>
                 <ul className="space-y-1.5 pl-6">
                   {post.ingredients!.map((ingredient, idx) => {
-                    const ingredientName = getTranslatedText(ingredient.name);
+                    const ingredientName = getTranslatedText(ingredient.name, preferredLanguage);
                     return (
                       <li key={idx} className="text-sm text-muted-foreground list-disc">
                         <span className="font-medium">{ingredientName}</span>
@@ -173,7 +175,7 @@ export function PostCard({ post, className }: PostCardProps) {
                 <h4 className="text-sm font-semibold">Instructions</h4>
                 <ol className="space-y-2 pl-6">
                   {post.instructions!.map((instruction, idx) => {
-                    const instructionText = getTranslatedText(instruction);
+                    const instructionText = getTranslatedText(instruction, preferredLanguage);
                     return (
                       <li key={idx} className="text-sm text-muted-foreground list-decimal">
                         {instructionText}

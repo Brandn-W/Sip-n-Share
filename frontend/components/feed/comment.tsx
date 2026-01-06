@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { toggleCommentLike } from "@/lib/api/comments";
 import { useAtomValue } from "jotai";
 import { authAtom } from "@/atoms/auth";
+import { preferredLanguageAtom } from "@/atoms/language";
 
 export interface CommentNode extends CommentData {
   children: CommentNode[];
@@ -34,8 +35,9 @@ export function Comment({ comment, replies = [], className, depth = 0 }: Comment
   const [isReplying, setIsReplying] = useState(false);
   const queryClient = useQueryClient();
   const auth = useAtomValue(authAtom);
+  const preferredLanguage = useAtomValue(preferredLanguageAtom);
 
-  const commentText = getTranslatedText(comment.text);
+  const commentText = getTranslatedText(comment.text, preferredLanguage);
   const isNested = depth > 0;
 
   const { mutate: likeComment } = useMutation({

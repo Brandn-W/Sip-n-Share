@@ -5,6 +5,8 @@ import { getTranslatedText } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Image from "next/image";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useAtomValue } from "jotai";
+import { preferredLanguageAtom } from "@/atoms/language";
 
 interface PostDetailDialogProps {
   post: PostData;
@@ -13,8 +15,9 @@ interface PostDetailDialogProps {
 }
 
 export function PostDetailDialog({ post, open, onOpenChange }: PostDetailDialogProps) {
-  const title = getTranslatedText(post.title);
-  const content = post.content ? getTranslatedText(post.content) : "";
+  const preferredLanguage = useAtomValue(preferredLanguageAtom);
+  const title = getTranslatedText(post.title, preferredLanguage);
+  const content = post.content ? getTranslatedText(post.content, preferredLanguage) : "";
   const imageUrl = post.images && post.images.length > 0 ? post.images[0] : null;
 
   return (
@@ -51,7 +54,7 @@ export function PostDetailDialog({ post, open, onOpenChange }: PostDetailDialogP
                     <ul className="space-y-1">
                       {post.ingredients.map((ingredient, index) => (
                         <li key={index} className="text-sm text-muted-foreground">
-                          • {getTranslatedText(ingredient.name)}
+                          • {getTranslatedText(ingredient.name, preferredLanguage)}
                           {ingredient.quantity && ` - ${ingredient.quantity}`}
                         </li>
                       ))}
@@ -66,7 +69,7 @@ export function PostDetailDialog({ post, open, onOpenChange }: PostDetailDialogP
                     <ol className="space-y-2">
                       {post.instructions.map((instruction, index) => (
                         <li key={index} className="text-sm text-muted-foreground">
-                          <span className="font-medium">{index + 1}.</span> {getTranslatedText(instruction)}
+                          <span className="font-medium">{index + 1}.</span> {getTranslatedText(instruction, preferredLanguage)}
                         </li>
                       ))}
                     </ol>
