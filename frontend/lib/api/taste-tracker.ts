@@ -1,10 +1,5 @@
 import { BACKEND_URL } from "@/config";
-import type {
-  TasteProfile,
-  CreateTasteProfileRequest,
-  GetRecommendationsRequest,
-  TasteRecommendation,
-} from "@/types/taste-tracker";
+import type { TasteProfile, CreateTasteProfileRequest, GetRecommendationsRequest, TasteRecommendation } from "@/types/taste-tracker";
 
 /**
  * API service for taste tracking and recommendations
@@ -15,15 +10,12 @@ import type {
  * Backend endpoint: GET /api/taste/profiles?username={username}
  */
 export async function getTasteProfiles(username: string): Promise<TasteProfile[]> {
-  const response = await fetch(
-    `${BACKEND_URL}/api/taste/profiles?username=${encodeURIComponent(username)}`,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
+  const response = await fetch(`${BACKEND_URL}/api/taste/profiles?username=${encodeURIComponent(username)}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json"
     }
-  );
+  });
 
   if (!response.ok) {
     throw new Error("Failed to fetch taste profiles");
@@ -46,9 +38,9 @@ export async function createTasteProfile(data: CreateTasteProfileRequest): Promi
   const response = await fetch(`${BACKEND_URL}/api/taste/profile`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json"
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(data)
   });
 
   if (!response.ok) {
@@ -68,15 +60,13 @@ export async function createTasteProfile(data: CreateTasteProfileRequest): Promi
  * Get AI-powered drink recommendations based on taste history
  * Backend endpoint: POST /api/taste/recommendations
  */
-export async function getRecommendations(
-  data: GetRecommendationsRequest
-): Promise<TasteRecommendation> {
+export async function getRecommendations(data: GetRecommendationsRequest): Promise<TasteRecommendation> {
   const response = await fetch(`${BACKEND_URL}/api/taste/recommendations`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json"
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(data)
   });
 
   if (!response.ok) {

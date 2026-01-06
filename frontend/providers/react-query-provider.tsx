@@ -19,22 +19,24 @@ export function ReactQueryProvider({ children }: { children: React.ReactNode }) 
 export const queryKeys = {
   feed: {
     all: ["feed"] as const,
-    list: (limit: number, searchQuery: string, feedType: string) =>
-      [...queryKeys.feed.all, limit, searchQuery, feedType] as const,
+    list: (limit: number, searchQuery: string, feedType: string) => [...queryKeys.feed.all, limit, searchQuery, feedType] as const
   },
   posts: {
     all: ["posts"] as const,
-    byUsername: (username: string) => [...queryKeys.posts.all, username] as const,
+    byUsername: (username: string) => [...queryKeys.posts.all, username] as const
+  },
+  comments: {
+    all: ["comments"] as const,
+    byPost: (postId: string) => [...queryKeys.comments.all, "post", postId] as const
   },
   bookmarks: {
     all: ["bookmarks"] as const,
-    list: (username: string) => [...queryKeys.bookmarks.all, username] as const,
+    list: (username: string) => [...queryKeys.bookmarks.all, username] as const
   },
   profile: {
     all: ["profile"] as const,
     detail: (username: string) => [...queryKeys.profile.all, username] as const,
     stats: (username: string) => [...queryKeys.profile.all, "stats", username] as const,
-    followStatus: (viewerUsername: string, profileUsername: string) =>
-      [...queryKeys.profile.all, "followStatus", viewerUsername, profileUsername] as const,
-  },
+    followStatus: (viewerUsername: string, profileUsername: string) => [...queryKeys.profile.all, "followStatus", viewerUsername, profileUsername] as const
+  }
 };

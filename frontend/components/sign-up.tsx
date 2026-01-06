@@ -3,14 +3,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface SignUpProps {
   onSubmit: (username: string, password: string, confirmPassword: string) => Promise<void>;
@@ -63,55 +56,24 @@ export function SignUp({ onSubmit, onSwitchToSignIn, isLoading = false }: SignUp
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
-          {localError && (
-            <div className="rounded-md bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">
-              {localError}
-            </div>
-          )}
+          {localError && <div className="rounded-md bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive">{localError}</div>}
           <div className="space-y-2">
             <label htmlFor="signup-username" className="text-sm font-medium">
               Username
             </label>
-            <Input
-              id="signup-username"
-              type="text"
-              placeholder="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              disabled={isLoading}
-              required
-              aria-invalid={!!localError}
-            />
+            <Input id="signup-username" type="text" placeholder="username" value={username} onChange={(e) => setUsername(e.target.value)} disabled={isLoading} required aria-invalid={!!localError} />
           </div>
           <div className="space-y-2">
             <label htmlFor="signup-password" className="text-sm font-medium">
               Password
             </label>
-            <Input
-              id="signup-password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isLoading}
-              required
-              aria-invalid={!!localError}
-            />
+            <Input id="signup-password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} disabled={isLoading} required aria-invalid={!!localError} />
           </div>
           <div className="space-y-2">
             <label htmlFor="confirm-password" className="text-sm font-medium">
               Confirm Password
             </label>
-            <Input
-              id="confirm-password"
-              type="password"
-              placeholder="••••••••"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={isLoading}
-              required
-              aria-invalid={!!localError}
-            />
+            <Input id="confirm-password" type="password" placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} disabled={isLoading} required aria-invalid={!!localError} />
           </div>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
@@ -121,12 +83,7 @@ export function SignUp({ onSubmit, onSwitchToSignIn, isLoading = false }: SignUp
           {onSwitchToSignIn && (
             <p className="text-sm text-muted-foreground text-center">
               Already have an account?{" "}
-              <button
-                type="button"
-                onClick={onSwitchToSignIn}
-                className="text-primary hover:underline font-medium"
-                disabled={isLoading}
-              >
+              <button type="button" onClick={onSwitchToSignIn} className="text-primary hover:underline font-medium" disabled={isLoading}>
                 Sign in
               </button>
             </p>

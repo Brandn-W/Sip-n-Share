@@ -4,14 +4,7 @@ import { useState, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSetAtom } from "jotai";
 import { authAtom } from "@/atoms/auth";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,11 +22,7 @@ interface EditProfileDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function EditProfileDialog({
-  profile,
-  open,
-  onOpenChange,
-}: EditProfileDialogProps) {
+export function EditProfileDialog({ profile, open, onOpenChange }: EditProfileDialogProps) {
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [bio, setBio] = useState(profile.bio);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -52,7 +41,7 @@ export function EditProfileDialog({
       } = {
         username: profile.username,
         displayName: displayName.trim() || undefined,
-        bio: bio.trim() || undefined,
+        bio: bio.trim() || undefined
       };
 
       if (avatarFile) {
@@ -68,7 +57,7 @@ export function EditProfileDialog({
 
       // Invalidate queries to refetch profile data
       queryClient.invalidateQueries({
-        queryKey: queryKeys.profile.detail(profile.username),
+        queryKey: queryKeys.profile.detail(profile.username)
       });
 
       // Update auth atom with new data
@@ -77,7 +66,7 @@ export function EditProfileDialog({
         return {
           ...prev,
           displayName: displayName.trim() || prev.displayName,
-          bio: bio.trim() || prev.bio,
+          bio: bio.trim() || prev.bio
           // Note: avatarURL will be updated when profile refetches
         };
       });
@@ -87,7 +76,7 @@ export function EditProfileDialog({
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : "Failed to update profile");
-    },
+    }
   });
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -126,81 +115,41 @@ export function EditProfileDialog({
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Edit Profile</DialogTitle>
-          <DialogDescription>
-            Update your profile information
-          </DialogDescription>
+          <DialogDescription>Update your profile information</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           {/* Avatar upload */}
           <div className="flex items-center gap-4">
-            <UserAvatar
-              src={avatarPreview || profile.avatarURL}
-              fallback={getInitials(displayName)}
-              size="lg"
-              className="size-20"
-            />
+            <UserAvatar src={avatarPreview || profile.avatarURL} fallback={getInitials(displayName)} size="lg" className="size-20" />
             <div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarChange}
-                className="hidden"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => fileInputRef.current?.click()}
-              >
+              <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
+              <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
                 <Upload className="mr-2 h-4 w-4" />
                 Change Avatar
               </Button>
-              <p className="text-xs text-muted-foreground mt-1">
-                JPG, PNG, GIF, or WEBP (max 5MB)
-              </p>
+              <p className="text-xs text-muted-foreground mt-1">JPG, PNG, GIF, or WEBP (max 5MB)</p>
             </div>
           </div>
 
           {/* Display name */}
           <div className="space-y-2">
             <Label htmlFor="displayName">Display Name</Label>
-            <Input
-              id="displayName"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Your display name"
-            />
+            <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Your display name" />
           </div>
 
           {/* Bio */}
           <div className="space-y-2">
             <Label htmlFor="bio">Bio</Label>
-            <Textarea
-              id="bio"
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="Tell us about yourself"
-              rows={3}
-            />
+            <Textarea id="bio" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Tell us about yourself" rows={3} />
           </div>
         </div>
 
         <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => handleOpenChange(false)}
-            disabled={isPending}
-          >
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)} disabled={isPending}>
             Cancel
           </Button>
-          <Button
-            type="button"
-            onClick={() => updateProfile()}
-            disabled={isPending}
-          >
+          <Button type="button" onClick={() => updateProfile()} disabled={isPending}>
             {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Save Changes
           </Button>

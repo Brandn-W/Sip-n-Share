@@ -35,29 +35,26 @@ export function useVideoCall({ videoContainerId }: UseVideoCallOptions) {
 
         // Initialize call client
         const { CallClient } = await import("@azure/communication-calling");
-        const { displayLocalVideoStream, removeLocalVideoStream, subscribeToRemoteParticipant } =
-          await import("../utils/videoStreamRenderer");
+        const { displayLocalVideoStream, removeLocalVideoStream, subscribeToRemoteParticipant } = await import("../utils/videoStreamRenderer");
 
         const callClient = new CallClient();
         const tokenCredential = new AzureCommunicationTokenCredential(token.token);
 
         // Create call agent with display name
         const callAgent = await callClient.createCallAgent(tokenCredential, {
-          displayName: userDisplayName,
+          displayName: userDisplayName
         });
         const deviceManager = await callClient.getDeviceManager();
 
         // Request device permissions
         await deviceManager.askDevicePermission({
           audio: true,
-          video: true,
+          video: true
         });
 
         // Setup local video stream
         const localVideoStream = await createLocalVideoStream(deviceManager);
-        const videoOptions = localVideoStream
-          ? { localVideoStreams: [localVideoStream] }
-          : undefined;
+        const videoOptions = localVideoStream ? { localVideoStreams: [localVideoStream] } : undefined;
 
         // Join the room call
         const roomCallLocator = { roomId: room.id.trim() };
@@ -157,6 +154,6 @@ export function useVideoCall({ videoContainerId }: UseVideoCallOptions) {
     joinError,
     handleJoin,
     handleHangUp,
-    clearError,
+    clearError
   };
 }

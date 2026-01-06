@@ -17,22 +17,10 @@ interface ProfileTabsProps {
 
 type TabType = "posts" | "bookmarks";
 
-export function ProfileTabs({
-  username,
-  posts,
-  bookmarks,
-  isOwnProfile,
-  postsLoading,
-  bookmarksLoading,
-}: ProfileTabsProps) {
+export function ProfileTabs({ username: _username, posts, bookmarks, isOwnProfile, postsLoading, bookmarksLoading }: ProfileTabsProps) {
   const [activeTab, setActiveTab] = useState<TabType>("posts");
 
-  const tabs = [
-    { id: "posts" as TabType, label: "Posts", count: posts.length },
-    ...(isOwnProfile
-      ? [{ id: "bookmarks" as TabType, label: "Bookmarks", count: bookmarks.length }]
-      : []),
-  ];
+  const tabs = [{ id: "posts" as TabType, label: "Posts", count: posts.length }, ...(isOwnProfile ? [{ id: "bookmarks" as TabType, label: "Bookmarks", count: bookmarks.length }] : [])];
 
   return (
     <div>
@@ -40,16 +28,7 @@ export function ProfileTabs({
       <div className="border-b">
         <div className="flex gap-6">
           {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "pb-3 px-1 text-sm font-medium border-b-2 transition-colors",
-                activeTab === tab.id
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
+            <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={cn("pb-3 px-1 text-sm font-medium border-b-2 transition-colors", activeTab === tab.id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
               {tab.label}
               <span className="ml-2 text-xs">({tab.count})</span>
             </button>

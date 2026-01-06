@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Room } from "@/types/room";
@@ -25,13 +18,7 @@ interface JoinRoomDialogProps {
 /**
  * Dialog component for joining a room with display name
  */
-export function JoinRoomDialog({
-  room,
-  open,
-  onOpenChange,
-  onJoin,
-  disabled = false,
-}: JoinRoomDialogProps) {
+export function JoinRoomDialog({ room, open, onOpenChange, onJoin, disabled = false }: JoinRoomDialogProps) {
   const [displayName, setDisplayName] = useState("");
   const [isJoining, setIsJoining] = useState(false);
 
@@ -63,23 +50,12 @@ export function JoinRoomDialog({
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Join Room</DialogTitle>
-          <DialogDescription>
-            Enter your display name to join the room. This name will be visible to other
-            participants.
-          </DialogDescription>
+          <DialogDescription>Enter your display name to join the room. This name will be visible to other participants.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
             <Label htmlFor="display-name">Display Name</Label>
-            <Input
-              id="display-name"
-              placeholder="Enter your name"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              onKeyDown={handleKeyDown}
-              disabled={isJoining || disabled}
-              autoFocus
-            />
+            <Input id="display-name" placeholder="Enter your name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} onKeyDown={handleKeyDown} disabled={isJoining || disabled} autoFocus />
           </div>
         </div>
         <DialogFooter>

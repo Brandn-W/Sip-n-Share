@@ -21,9 +21,9 @@ export async function generateDrink(request: DrinkGenerationRequest): Promise<AI
   const response = await fetch(`${BACKEND_URL}/api/ai/generate-drink`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json"
     },
-    body: JSON.stringify(request),
+    body: JSON.stringify(request)
   });
 
   if (!response.ok) {
@@ -54,9 +54,9 @@ export async function generateDrinkImage(drinkTitle: string, description: string
   const response = await fetch(`${BACKEND_URL}/api/ai/generate-image`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json"
     },
-    body: JSON.stringify({ drinkTitle, description }),
+    body: JSON.stringify({ drinkTitle, description })
   });
 
   if (!response.ok) {
@@ -85,11 +85,7 @@ export async function generateDrinkImage(drinkTitle: string, description: string
  * @param autoBookmark - Whether to auto-bookmark the post
  * @returns Promise<{ postId: string; bookmarked?: boolean }> - The saved post ID and bookmark status
  */
-export async function saveDrink(
-  drink: AIGeneratedDrink,
-  username: string,
-  autoBookmark: boolean = false
-): Promise<{ postId: string; bookmarked?: boolean }> {
+export async function saveDrink(drink: AIGeneratedDrink, username: string, autoBookmark: boolean = false): Promise<{ postId: string; bookmarked?: boolean }> {
   // Prepare images for /post/create endpoint (base64 format)
   let images: Array<{ data: string; contentType: string }> | undefined;
 
@@ -101,8 +97,8 @@ export async function saveDrink(
     images = [
       {
         data: base64Data,
-        contentType: contentType,
-      },
+        contentType: contentType
+      }
     ];
   }
 
@@ -111,7 +107,7 @@ export async function saveDrink(
   const response = await fetch(`${BACKEND_URL}/post/create`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json"
     },
     body: JSON.stringify({
       username,
@@ -120,8 +116,8 @@ export async function saveDrink(
       ingredients: drink.ingredients,
       instructions: drink.instructions,
       images,
-      autoBookmark,
-    }),
+      autoBookmark
+    })
   });
 
   if (!response.ok) {
@@ -136,6 +132,6 @@ export async function saveDrink(
 
   return {
     postId: data.data.postId,
-    bookmarked: data.data.bookmarked,
+    bookmarked: data.data.bookmarked
   };
 }

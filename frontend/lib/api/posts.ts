@@ -18,8 +18,8 @@ export async function getUserPosts(username: string, viewerUsername?: string): P
   const response = await fetch(`${BACKEND_URL}/api/posts?${params.toString()}`, {
     method: "GET",
     headers: {
-      "Content-Type": "application/json",
-    },
+      "Content-Type": "application/json"
+    }
   });
 
   if (!response.ok) {
@@ -39,21 +39,13 @@ export async function getUserPosts(username: string, viewerUsername?: string): P
  * Create a new post (recipe or regular post)
  * Backend endpoint: POST /post/create
  */
-export async function createPost(data: {
-  username: string;
-  title: string;
-  content: string;
-  prepTime?: number;
-  ingredients?: Array<{ name: string; amount: string; unit: string }>;
-  instructions?: string[];
-  images?: Array<{ data: string; contentType: string }>;
-}): Promise<{ postId: string }> {
+export async function createPost(data: { username: string; title: string; content: string; prepTime?: number; ingredients?: Array<{ name: string; amount: string; unit: string }>; instructions?: string[]; images?: Array<{ data: string; contentType: string }> }): Promise<{ postId: string }> {
   const response = await fetch(`${BACKEND_URL}/post/create`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json"
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(data)
   });
 
   if (!response.ok) {
@@ -74,19 +66,16 @@ export async function createPost(data: {
  * Toggle like/unlike on a post
  * Backend endpoint: POST /post/like
  */
-export async function togglePostLike(
-  postId: string,
-  username: string
-): Promise<{ liked: boolean }> {
+export async function togglePostLike(postId: string, username: string): Promise<{ liked: boolean }> {
   const response = await fetch(`${BACKEND_URL}/post/like`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
+      "Content-Type": "application/json"
     },
     body: JSON.stringify({
       username,
-      postToLike: postId,
-    }),
+      postToLike: postId
+    })
   });
 
   if (!response.ok) {

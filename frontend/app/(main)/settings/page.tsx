@@ -5,7 +5,6 @@ import { useSetAtom } from "jotai/react";
 import { authAtom } from "@/atoms/auth";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { MOCK_API_URL } from "@/config";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LogOut, Palette } from "lucide-react";
@@ -21,18 +20,9 @@ export default function SettingsPage() {
   const handleSignOut = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch(`${MOCK_API_URL}/user/logout`, {
-        method: "POST",
-      });
-
-      const data = await response.json();
-      if (data.result === true) {
-        setAuth(null);
-        toast.success("Signed out successfully");
-        router.push("/login");
-      } else {
-        toast.error(data.msg || "Failed to sign out");
-      }
+      setAuth(null);
+      toast.success("Signed out successfully");
+      router.push("/login");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unknown error");
     } finally {
@@ -64,9 +54,7 @@ export default function SettingsPage() {
                       <Palette className="h-4 w-4 text-muted-foreground" />
                       <p className="text-sm font-medium">Theme</p>
                     </div>
-                    <p className="text-sm text-muted-foreground">
-                      Choose your preferred color theme
-                    </p>
+                    <p className="text-sm text-muted-foreground">Choose your preferred color theme</p>
                   </div>
                   <ThemeToggle />
                 </div>

@@ -21,20 +21,19 @@ export default function Explore() {
   const auth = useAtomValue(authAtom);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } =
-    useInfiniteQuery({
-      queryKey: queryKeys.feed.list(PAGINATION_LIMIT, searchQuery, "explore"),
-      queryFn: ({ pageParam }) =>
-        fetchFeedPosts({
-          cursor: pageParam,
-          limit: PAGINATION_LIMIT,
-          searchQuery,
-          username: auth?.username || "",
-          feedType: "explore",
-        }),
-      initialPageParam: 0,
-      getNextPageParam: (lastPage) => lastPage.nextCursor,
-    });
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } = useInfiniteQuery({
+    queryKey: queryKeys.feed.list(PAGINATION_LIMIT, searchQuery, "explore"),
+    queryFn: ({ pageParam }) =>
+      fetchFeedPosts({
+        cursor: pageParam,
+        limit: PAGINATION_LIMIT,
+        searchQuery,
+        username: auth?.username || "",
+        feedType: "explore"
+      }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextCursor
+  });
 
   const posts = useMemo(() => {
     return data?.pages.flatMap((page) => page.posts) ?? [];
@@ -50,18 +49,13 @@ export default function Explore() {
     threshold: THRESHOLD,
     rootMargin: ROOT_MARGIN,
     root: ROOT,
-    enabled: hasNextPage && !isFetchingNextPage,
+    enabled: hasNextPage && !isFetchingNextPage
   });
 
   return (
     <>
       <div className="flex h-14 items-center gap-4 px-4">
-        <SearchBar
-          placeholder="Search posts..."
-          value={searchQuery}
-          onChange={setSearchQuery}
-          className="flex-1"
-        />
+        <SearchBar placeholder="Search posts..." value={searchQuery} onChange={setSearchQuery} className="flex-1" />
       </div>
 
       <main className="flex-1 overflow-auto p-4">
@@ -76,9 +70,7 @@ export default function Explore() {
 
           {isError && (
             <div className="rounded-lg border border-destructive bg-destructive/10 p-4">
-              <p className="text-sm text-destructive">
-                Error loading feed: {error?.message || "Unknown error"}
-              </p>
+              <p className="text-sm text-destructive">Error loading feed: {error?.message || "Unknown error"}</p>
             </div>
           )}
 
@@ -103,11 +95,7 @@ export default function Explore() {
                 </div>
               )}
 
-              {!hasNextPage && posts.length > 0 && (
-                <div className="mt-6 py-4 text-center text-sm text-muted-foreground">
-                  You have reached the end
-                </div>
-              )}
+              {!hasNextPage && posts.length > 0 && <div className="mt-6 py-4 text-center text-sm text-muted-foreground">You have reached the end</div>}
             </>
           )}
         </div>

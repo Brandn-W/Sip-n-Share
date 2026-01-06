@@ -11,31 +11,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TrendingUp, Star, Calendar, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { getTasteProfiles, createTasteProfile, getRecommendations } from "@/lib/api";
 import { getUserPosts } from "@/lib/api/posts";
 import { fetchBookmarks } from "@/lib/api/bookmarks";
 import type { TasteProfile, TasteRecommendation } from "@/types/taste-tracker";
 import { getTranslatedText } from "@/lib/utils";
 
-const flavorOptions = [
-  "sweet",
-  "sour",
-  "bitter",
-  "spicy",
-  "fruity",
-  "creamy",
-  "refreshing",
-  "strong",
-  "mild",
-  "aromatic",
-];
+const flavorOptions = ["sweet", "sour", "bitter", "spicy", "fruity", "creamy", "refreshing", "strong", "mild", "aromatic"];
 
 type DrinkOption = {
   id: string;
@@ -71,8 +54,7 @@ export default function TasteTracker() {
         const profiles = await getTasteProfiles(username);
         setTasteProfiles(profiles);
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Failed to load taste profiles";
+        const errorMessage = error instanceof Error ? error.message : "Failed to load taste profiles";
         toast.error(errorMessage);
       }
     };
@@ -88,23 +70,20 @@ export default function TasteTracker() {
       setLoadingPosts(true);
       try {
         // Fetch both user posts and bookmarked posts in parallel
-        const [posts, bookmarks] = await Promise.all([
-          getUserPosts(username),
-          fetchBookmarks(username),
-        ]);
+        const [posts, bookmarks] = await Promise.all([getUserPosts(username), fetchBookmarks(username)]);
 
         // Convert posts to drink options
         const userDrinkOptions: DrinkOption[] = posts.map((post) => ({
           id: post.id,
           name: getTranslatedText(post.title),
-          category: post.ingredients && post.ingredients.length > 0 ? "Recipe" : "Drink",
+          category: post.ingredients && post.ingredients.length > 0 ? "Recipe" : "Drink"
         }));
 
         // Convert bookmarks to drink options
         const bookmarkedDrinkOptions: DrinkOption[] = bookmarks.map((post) => ({
           id: post.id,
           name: getTranslatedText(post.title),
-          category: post.ingredients && post.ingredients.length > 0 ? "Recipe" : "Drink",
+          category: post.ingredients && post.ingredients.length > 0 ? "Recipe" : "Drink"
         }));
 
         // Deduplicate - remove bookmarks that are also user posts
@@ -143,9 +122,7 @@ export default function TasteTracker() {
       // Use manual entry or selected recipe
       const drinkId = useManualEntry ? `manual-${Date.now()}` : selectedRecipe!.id;
       const drinkName = useManualEntry ? manualDrinkName.trim() : selectedRecipe!.name;
-      const drinkCategory = useManualEntry
-        ? manualDrinkCategory.trim() || "Other"
-        : selectedRecipe!.category;
+      const drinkCategory = useManualEntry ? manualDrinkCategory.trim() || "Other" : selectedRecipe!.category;
 
       const newProfile = await createTasteProfile({
         username,
@@ -155,7 +132,7 @@ export default function TasteTracker() {
         rating,
         notes,
         dateTried,
-        flavorTags,
+        flavorTags
       });
 
       setTasteProfiles([newProfile, ...tasteProfiles]);
@@ -190,12 +167,12 @@ export default function TasteTracker() {
         category: tp.recipeCategory || "",
         rating: tp.rating,
         flavor_tags: tp.flavorTags,
-        notes: tp.notes,
+        notes: tp.notes
       }));
 
       const result = await getRecommendations({
         username,
-        tasteHistory,
+        tasteHistory
       });
 
       setRecommendations(result);
@@ -216,10 +193,7 @@ export default function TasteTracker() {
     }
   };
 
-  const averageRating =
-    tasteProfiles.length > 0
-      ? (tasteProfiles.reduce((sum, tp) => sum + tp.rating, 0) / tasteProfiles.length).toFixed(1)
-      : "0";
+  const averageRating = tasteProfiles.length > 0 ? (tasteProfiles.reduce((sum, tp) => sum + tp.rating, 0) / tasteProfiles.length).toFixed(1) : "0";
 
   const favoriteCategories = tasteProfiles.reduce((acc: Record<string, number>, tp) => {
     if (tp.recipeCategory) {
@@ -235,7 +209,7 @@ export default function TasteTracker() {
     return date.toLocaleDateString("en-US", {
       month: "short",
       day: "numeric",
-      year: "numeric",
+      year: "numeric"
     });
   };
 
@@ -254,18 +228,14 @@ export default function TasteTracker() {
               <span className="text-sm font-medium text-gray-700">Track your journey</span>
             </div>
             <h2 className="text-4xl md:text-5xl font-bold">Taste Tracker</h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Record your drink experiences and discover how your taste evolves over time
-            </p>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">Record your drink experiences and discover how your taste evolves over time</p>
           </div>
 
           {/* Stats Overview */}
           <div className="grid md:grid-cols-4 gap-6">
             <Card className="border-emerald-200 bg-linear-to-br from-emerald-50 to-teal-50">
               <CardContent className="pt-6">
-                <div className="text-4xl font-bold text-emerald-600 mb-2">
-                  {tasteProfiles.length}
-                </div>
+                <div className="text-4xl font-bold text-emerald-600 mb-2">{tasteProfiles.length}</div>
                 <p className="text-gray-600">Drinks Tried</p>
               </CardContent>
             </Card>
@@ -289,11 +259,7 @@ export default function TasteTracker() {
 
             <Card className="border-blue-200 bg-linear-to-br from-blue-50 to-cyan-50">
               <CardContent className="pt-6">
-                <Button
-                  onClick={getRecommendationsHandler}
-                  disabled={gettingRecommendations || tasteProfiles.length === 0}
-                  className="w-full"
-                >
+                <Button onClick={getRecommendationsHandler} disabled={gettingRecommendations || tasteProfiles.length === 0} className="w-full">
                   <Sparkles className="w-4 h-4 mr-2" />
                   {gettingRecommendations ? "Analyzing..." : "Get Recommendations"}
                 </Button>
@@ -318,10 +284,7 @@ export default function TasteTracker() {
 
                 <div className="space-y-4">
                   {recommendations.recommendations?.map((rec, idx) => (
-                    <div
-                      key={idx}
-                      className="p-6 rounded-xl bg-white border-2 border-blue-200 hover:border-blue-400 transition-all"
-                    >
+                    <div key={idx} className="p-6 rounded-xl bg-white border-2 border-blue-200 hover:border-blue-400 transition-all">
                       <div className="flex items-start justify-between mb-3">
                         <h4 className="font-bold text-gray-800 text-2xl">{rec.name}</h4>
                         <Badge variant="secondary" className="text-sm">
@@ -333,8 +296,7 @@ export default function TasteTracker() {
 
                       <div className="p-3 rounded-lg bg-blue-50 border border-blue-100 mb-4">
                         <p className="text-sm text-blue-800">
-                          <span className="font-semibold">Why recommended:</span>{" "}
-                          {rec.why_recommended}
+                          <span className="font-semibold">Why recommended:</span> {rec.why_recommended}
                         </p>
                       </div>
 
@@ -366,9 +328,7 @@ export default function TasteTracker() {
                           <ol className="space-y-2">
                             {rec.instructions.map((instruction, i) => (
                               <li key={i} className="text-sm text-gray-700 flex gap-2">
-                                <span className="font-semibold text-blue-600 min-w-[20px]">
-                                  {i + 1}.
-                                </span>
+                                <span className="font-semibold text-blue-600 min-w-[20px]">{i + 1}.</span>
                                 <span>{instruction}</span>
                               </li>
                             ))}
@@ -403,20 +363,10 @@ export default function TasteTracker() {
                   <div className="space-y-4 pt-4">
                     {/* Toggle between selection and manual entry */}
                     <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        variant={!useManualEntry ? "default" : "outline"}
-                        onClick={() => setUseManualEntry(false)}
-                        className="flex-1"
-                      >
+                      <Button type="button" variant={!useManualEntry ? "default" : "outline"} onClick={() => setUseManualEntry(false)} className="flex-1">
                         Select from My Drinks
                       </Button>
-                      <Button
-                        type="button"
-                        variant={useManualEntry ? "default" : "outline"}
-                        onClick={() => setUseManualEntry(true)}
-                        className="flex-1"
-                      >
+                      <Button type="button" variant={useManualEntry ? "default" : "outline"} onClick={() => setUseManualEntry(true)} className="flex-1">
                         Enter Manually
                       </Button>
                     </div>
@@ -425,28 +375,15 @@ export default function TasteTracker() {
                       <div>
                         <Label>Select Drink from Your Posts & Bookmarks</Label>
                         {loadingPosts ? (
-                          <div className="text-center py-8 text-gray-500">
-                            Loading your drinks...
-                          </div>
+                          <div className="text-center py-8 text-gray-500">Loading your drinks...</div>
                         ) : userPosts.length > 0 || bookmarkedPosts.length > 0 ? (
                           <div className="grid grid-cols-2 gap-2 mt-2 max-h-64 overflow-y-auto p-2 border rounded-lg">
                             {/* User Posts Section */}
                             {userPosts.length > 0 && (
                               <>
-                                <div className="col-span-2 text-xs font-semibold text-emerald-600 uppercase pt-1">
-                                  Your Posts
-                                </div>
+                                <div className="col-span-2 text-xs font-semibold text-emerald-600 uppercase pt-1">Your Posts</div>
                                 {userPosts.map((recipe) => (
-                                  <button
-                                    key={recipe.id}
-                                    type="button"
-                                    onClick={() => setSelectedRecipe(recipe)}
-                                    className={`p-3 rounded-lg border-2 text-left transition-all ${
-                                      selectedRecipe?.id === recipe.id
-                                        ? "border-emerald-500 bg-emerald-50"
-                                        : "border-gray-200 hover:border-emerald-300"
-                                    }`}
-                                  >
+                                  <button key={recipe.id} type="button" onClick={() => setSelectedRecipe(recipe)} className={`p-3 rounded-lg border-2 text-left transition-all ${selectedRecipe?.id === recipe.id ? "border-emerald-500 bg-emerald-50" : "border-gray-200 hover:border-emerald-300"}`}>
                                     <p className="font-semibold text-sm">{recipe.name}</p>
                                     <Badge variant="secondary" className="mt-1 text-xs">
                                       {recipe.category}
@@ -459,20 +396,9 @@ export default function TasteTracker() {
                             {/* Bookmarked Posts Section */}
                             {bookmarkedPosts.length > 0 && (
                               <>
-                                <div className="col-span-2 text-xs font-semibold text-blue-600 uppercase pt-2">
-                                  Bookmarked Recipes
-                                </div>
+                                <div className="col-span-2 text-xs font-semibold text-blue-600 uppercase pt-2">Bookmarked Recipes</div>
                                 {bookmarkedPosts.map((recipe) => (
-                                  <button
-                                    key={recipe.id}
-                                    type="button"
-                                    onClick={() => setSelectedRecipe(recipe)}
-                                    className={`p-3 rounded-lg border-2 text-left transition-all ${
-                                      selectedRecipe?.id === recipe.id
-                                        ? "border-emerald-500 bg-emerald-50"
-                                        : "border-gray-200 hover:border-emerald-300"
-                                    }`}
-                                  >
+                                  <button key={recipe.id} type="button" onClick={() => setSelectedRecipe(recipe)} className={`p-3 rounded-lg border-2 text-left transition-all ${selectedRecipe?.id === recipe.id ? "border-emerald-500 bg-emerald-50" : "border-gray-200 hover:border-emerald-300"}`}>
                                     <p className="font-semibold text-sm">{recipe.name}</p>
                                     <Badge variant="secondary" className="mt-1 text-xs">
                                       {recipe.category}
@@ -484,12 +410,8 @@ export default function TasteTracker() {
                           </div>
                         ) : (
                           <div className="text-center py-8 text-gray-500 border rounded-lg mt-2">
-                            <p className="mb-2">
-                              You haven&apos;t posted or bookmarked any drinks yet.
-                            </p>
-                            <p className="text-sm">
-                              Try manual entry or create a drink post first!
-                            </p>
+                            <p className="mb-2">You haven&apos;t posted or bookmarked any drinks yet.</p>
+                            <p className="text-sm">Try manual entry or create a drink post first!</p>
                           </div>
                         )}
                       </div>
@@ -497,23 +419,11 @@ export default function TasteTracker() {
                       <div className="space-y-3">
                         <div>
                           <Label htmlFor="manualDrinkName">Drink Name</Label>
-                          <Input
-                            id="manualDrinkName"
-                            value={manualDrinkName}
-                            onChange={(e) => setManualDrinkName(e.target.value)}
-                            placeholder="e.g., Mojito, Old Fashioned..."
-                            className="mt-2"
-                          />
+                          <Input id="manualDrinkName" value={manualDrinkName} onChange={(e) => setManualDrinkName(e.target.value)} placeholder="e.g., Mojito, Old Fashioned..." className="mt-2" />
                         </div>
                         <div>
                           <Label htmlFor="manualDrinkCategory">Category (Optional)</Label>
-                          <Input
-                            id="manualDrinkCategory"
-                            value={manualDrinkCategory}
-                            onChange={(e) => setManualDrinkCategory(e.target.value)}
-                            placeholder="e.g., Cocktail, Whiskey, Rum..."
-                            className="mt-2"
-                          />
+                          <Input id="manualDrinkCategory" value={manualDrinkCategory} onChange={(e) => setManualDrinkCategory(e.target.value)} placeholder="e.g., Cocktail, Whiskey, Rum..." className="mt-2" />
                         </div>
                       </div>
                     )}
@@ -524,17 +434,8 @@ export default function TasteTracker() {
                           <Label>Rating</Label>
                           <div className="flex gap-2 mt-2">
                             {[1, 2, 3, 4, 5].map((star) => (
-                              <button
-                                key={star}
-                                type="button"
-                                onClick={() => setRating(star)}
-                                className="transition-transform hover:scale-110"
-                              >
-                                <Star
-                                  className={`w-8 h-8 ${
-                                    star <= rating ? "text-amber-500 fill-current" : "text-gray-300"
-                                  }`}
-                                />
+                              <button key={star} type="button" onClick={() => setRating(star)} className="transition-transform hover:scale-110">
+                                <Star className={`w-8 h-8 ${star <= rating ? "text-amber-500 fill-current" : "text-gray-300"}`} />
                               </button>
                             ))}
                           </div>
@@ -542,29 +443,14 @@ export default function TasteTracker() {
 
                         <div>
                           <Label htmlFor="dateTried">Date Tried</Label>
-                          <Input
-                            id="dateTried"
-                            type="date"
-                            value={dateTried}
-                            onChange={(e) => setDateTried(e.target.value)}
-                            className="mt-2"
-                          />
+                          <Input id="dateTried" type="date" value={dateTried} onChange={(e) => setDateTried(e.target.value)} className="mt-2" />
                         </div>
 
                         <div>
                           <Label>Flavor Profile</Label>
                           <div className="flex flex-wrap gap-2 mt-2">
                             {flavorOptions.map((flavor) => (
-                              <button
-                                key={flavor}
-                                type="button"
-                                onClick={() => toggleFlavor(flavor)}
-                                className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${
-                                  flavorTags.includes(flavor)
-                                    ? "bg-emerald-500 text-white"
-                                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                                }`}
-                              >
+                              <button key={flavor} type="button" onClick={() => toggleFlavor(flavor)} className={`px-3 py-1 rounded-full text-sm font-medium transition-all ${flavorTags.includes(flavor) ? "bg-emerald-500 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}>
                                 {flavor}
                               </button>
                             ))}
@@ -573,14 +459,7 @@ export default function TasteTracker() {
 
                         <div>
                           <Label htmlFor="notes">Notes</Label>
-                          <Textarea
-                            id="notes"
-                            value={notes}
-                            onChange={(e) => setNotes(e.target.value)}
-                            placeholder="What did you think? Any special memories?"
-                            rows={4}
-                            className="mt-2"
-                          />
+                          <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="What did you think? Any special memories?" rows={4} className="mt-2" />
                         </div>
 
                         <Button onClick={handleSaveTaste} disabled={isSaving} className="w-full">
@@ -606,32 +485,20 @@ export default function TasteTracker() {
               {tasteProfiles.length > 0 ? (
                 <div className="space-y-4">
                   {tasteProfiles.map((profile) => (
-                    <div
-                      key={profile.id}
-                      className="p-4 rounded-xl border-2 border-emerald-200 hover:border-emerald-400 transition-all"
-                    >
+                    <div key={profile.id} className="p-4 rounded-xl border-2 border-emerald-200 hover:border-emerald-400 transition-all">
                       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-3">
                         <div>
                           <h4 className="font-bold text-gray-800 text-lg">{profile.recipeName}</h4>
                           <div className="flex items-center gap-2 mt-1">
                             <Badge variant="secondary">{profile.recipeCategory}</Badge>
-                            <span className="text-sm text-gray-500">
-                              {formatDate(profile.dateTried)}
-                            </span>
+                            <span className="text-sm text-gray-500">{formatDate(profile.dateTried)}</span>
                           </div>
                         </div>
                         <div className="flex gap-1">
                           {Array(5)
                             .fill(0)
                             .map((_, i) => (
-                              <Star
-                                key={i}
-                                className={`w-5 h-5 ${
-                                  i < profile.rating
-                                    ? "text-amber-500 fill-current"
-                                    : "text-gray-300"
-                                }`}
-                              />
+                              <Star key={i} className={`w-5 h-5 ${i < profile.rating ? "text-amber-500 fill-current" : "text-gray-300"}`} />
                             ))}
                         </div>
                       </div>
@@ -639,28 +506,19 @@ export default function TasteTracker() {
                       {profile.flavorTags && profile.flavorTags.length > 0 && (
                         <div className="flex flex-wrap gap-1 mb-2">
                           {profile.flavorTags.map((tag, idx) => (
-                            <span
-                              key={idx}
-                              className="px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-medium"
-                            >
+                            <span key={idx} className="px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-medium">
                               {tag}
                             </span>
                           ))}
                         </div>
                       )}
 
-                      {profile.notes && (
-                        <p className="text-gray-700 text-sm italic border-l-4 border-emerald-300 pl-3">
-                          &quot;{profile.notes}&quot;
-                        </p>
-                      )}
+                      {profile.notes && <p className="text-gray-700 text-sm italic border-l-4 border-emerald-300 pl-3">&quot;{profile.notes}&quot;</p>}
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-gray-500">
-                  No tasting notes yet. Start tracking your drink experiences!
-                </div>
+                <div className="text-center py-8 text-gray-500">No tasting notes yet. Start tracking your drink experiences!</div>
               )}
             </CardContent>
           </Card>

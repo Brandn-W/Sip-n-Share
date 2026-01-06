@@ -12,16 +12,13 @@ interface FollowButtonProps {
   profileUsername: string;
 }
 
-export function FollowButton({
-  viewerUsername,
-  profileUsername,
-}: FollowButtonProps) {
+export function FollowButton({ viewerUsername, profileUsername }: FollowButtonProps) {
   const queryClient = useQueryClient();
 
   const { data: isFollowing, isLoading } = useQuery({
     queryKey: queryKeys.profile.followStatus(viewerUsername, profileUsername),
     queryFn: () => getFollowStatus(viewerUsername, profileUsername),
-    enabled: !!viewerUsername && !!profileUsername,
+    enabled: !!viewerUsername && !!profileUsername
   });
 
   const { mutate: toggleFollow, isPending } = useMutation({
@@ -35,35 +32,27 @@ export function FollowButton({
     onMutate: async () => {
       // Optimistic update
       await queryClient.cancelQueries({
-        queryKey: queryKeys.profile.followStatus(viewerUsername, profileUsername),
+        queryKey: queryKeys.profile.followStatus(viewerUsername, profileUsername)
       });
 
-      const previousValue = queryClient.getQueryData(
-        queryKeys.profile.followStatus(viewerUsername, profileUsername)
-      );
+      const previousValue = queryClient.getQueryData(queryKeys.profile.followStatus(viewerUsername, profileUsername));
 
-      queryClient.setQueryData(
-        queryKeys.profile.followStatus(viewerUsername, profileUsername),
-        !isFollowing
-      );
+      queryClient.setQueryData(queryKeys.profile.followStatus(viewerUsername, profileUsername), !isFollowing);
 
       return { previousValue };
     },
     onError: (error, _, context) => {
       // Rollback on error
-      queryClient.setQueryData(
-        queryKeys.profile.followStatus(viewerUsername, profileUsername),
-        context?.previousValue
-      );
+      queryClient.setQueryData(queryKeys.profile.followStatus(viewerUsername, profileUsername), context?.previousValue);
       toast.error(error instanceof Error ? error.message : "Failed to update follow status");
     },
     onSuccess: () => {
       // Invalidate stats to update follower count
       queryClient.invalidateQueries({
-        queryKey: queryKeys.profile.stats(profileUsername),
+        queryKey: queryKeys.profile.stats(profileUsername)
       });
       toast.success(isFollowing ? "Unfollowed successfully" : "Followed successfully");
-    },
+    }
   });
 
   if (isLoading) {
@@ -76,18 +65,8 @@ export function FollowButton({
   }
 
   return (
-    <Button
-      variant={isFollowing ? "outline" : "default"}
-      onClick={() => toggleFollow()}
-      disabled={isPending}
-    >
-      {isPending ? (
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-      ) : isFollowing ? (
-        <UserCheck className="mr-2 h-4 w-4" />
-      ) : (
-        <UserPlus className="mr-2 h-4 w-4" />
-      )}
+    <Button variant={isFollowing ? "outline" : "default"} onClick={() => toggleFollow()} disabled={isPending}>
+      {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : isFollowing ? <UserCheck className="mr-2 h-4 w-4" /> : <UserPlus className="mr-2 h-4 w-4" />}
       {isFollowing ? "Following" : "Follow"}
     </Button>
   );

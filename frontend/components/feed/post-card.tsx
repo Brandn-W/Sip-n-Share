@@ -1,15 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  HeartIcon,
-  MessageCircleIcon,
-  ImageIcon,
-  ClockIcon,
-  UtensilsCrossed,
-  BookmarkIcon,
-} from "lucide-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { HeartIcon, MessageCircleIcon, ImageIcon, ClockIcon, UtensilsCrossed, BookmarkIcon, Loader2 } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -24,6 +17,7 @@ import { toast } from "sonner";
 import Image from "next/image";
 import { toggleBookmark } from "@/lib/api/bookmarks";
 import { togglePostLike } from "@/lib/api/posts";
+import { getPostComments } from "@/lib/api/comments";
 import { useAtomValue } from "jotai";
 import { authAtom } from "@/atoms/auth";
 import { useRouter } from "next/navigation";
@@ -69,7 +63,7 @@ export function PostCard({ post, className }: PostCardProps) {
     onSuccess: (data) => {
       setIsLiked(data.liked);
       queryClient.invalidateQueries({ queryKey: queryKeys.feed.all });
-    },
+    }
   });
 
   const handleLike = () => {
@@ -93,7 +87,7 @@ export function PostCard({ post, className }: PostCardProps) {
     onSuccess: (data) => {
       setIsBookmarked(data.bookmarked);
       queryClient.invalidateQueries({ queryKey: queryKeys.bookmarks.all });
-    },
+    }
   });
 
   const handleBookmark = () => {
@@ -104,13 +98,22 @@ export function PostCard({ post, className }: PostCardProps) {
     setShowComments(!showComments);
   };
 
+  // Fetch comments when the comments section is expanded
+  const {
+    data: comments,
+    isLoading: isLoadingComments,
+    isError: isCommentsError
+  } = useQuery({
+    queryKey: queryKeys.comments.byPost(post.id),
+    queryFn: () => getPostComments(post.id, auth?.username),
+    enabled: showComments, // Only fetch when comments section is visible
+    staleTime: 30 * 1000 // Consider data fresh for 30 seconds
+  });
+
   return (
     <Card className={cn("w-full", className)}>
       <CardHeader className="pb-3">
-        <button
-          onClick={handleProfileClick}
-          className="flex items-center gap-3 hover:opacity-80 transition-opacity w-fit"
-        >
+        <button onClick={handleProfileClick} className="flex items-center gap-3 hover:opacity-80 transition-opacity w-fit">
           <UserAvatar src={undefined} fallback={getInitials(displayName)} size="md" />
           <div className="flex flex-col">
             <span className="font-semibold">{displayName}</span>
@@ -127,13 +130,7 @@ export function PostCard({ post, className }: PostCardProps) {
         <p className="text-sm leading-relaxed">{content}</p>
 
         {/* Recipe Information */}
-        <When
-          condition={Boolean(
-            (post.prepTime !== null && post.prepTime !== undefined) ||
-            (post.ingredients && post.ingredients.length > 0) ||
-            (post.instructions && post.instructions.length > 0)
-          )}
-        >
+        <When condition={Boolean((post.prepTime !== null && post.prepTime !== undefined) || (post.ingredients && post.ingredients.length > 0) || (post.instructions && post.instructions.length > 0))}>
           <div className="rounded-lg border bg-muted/30 p-4 space-y-4">
             {/* Prep Time */}
             <When condition={Boolean(post.prepTime !== null && post.prepTime !== undefined)}>
@@ -192,12 +189,7 @@ export function PostCard({ post, className }: PostCardProps) {
         {/* Images */}
         <When condition={Boolean(post.imageUrls && post.imageUrls.length > 0)}>
           <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-muted">
-            <Image
-              src={post.imageUrls![0]}
-              alt={title || "Post image"}
-              fill={true}
-              className="object-cover"
-            />
+            <Image src={post.imageUrls![0]} alt={title || "Post image"} fill={true} className="object-cover" />
           </div>
         </When>
         <When condition={Boolean(!post.imageUrls || post.imageUrls?.length === 0)}>
@@ -212,25 +204,14 @@ export function PostCard({ post, className }: PostCardProps) {
 
       <CardFooter className="flex flex-col gap-3 pt-0">
         <div className="flex w-full items-center gap-4">
-          <Button
-            variant="ghost"
-            size="sm"
-            className={cn("gap-2", isLiked && "text-red-500 hover:text-red-600")}
-            onClick={handleLike}
-          >
+          <Button variant="ghost" size="sm" className={cn("gap-2", isLiked && "text-red-500 hover:text-red-600")} onClick={handleLike}>
             <HeartIcon className={cn("h-4 w-4", isLiked && "fill-current")} />
             <span>{likeCount}</span>
           </Button>
           <Button variant="ghost" size="sm" className="gap-2" onClick={handleToggleComments}>
             <MessageCircleIcon className="h-4 w-4" />
-            <span>{post.commentsCount}</span>
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className={cn("gap-2", isBookmarked && "text-blue-500 hover:text-blue-600")}
-            onClick={handleBookmark}
-          >
+          <Button variant="ghost" size="sm" className={cn("gap-2", isBookmarked && "text-blue-500 hover:text-blue-600")} onClick={handleBookmark}>
             <BookmarkIcon className={cn("h-4 w-4", isBookmarked && "fill-current")} />
           </Button>
         </div>
@@ -241,17 +222,20 @@ export function PostCard({ post, className }: PostCardProps) {
             <div className="w-full space-y-4">
               <CommentInput postId={post.id} placeholder="Write a comment..." />
 
-              {post.comments && post.comments.length > 0 ? (
+              {isLoadingComments ? (
+                <div className="flex items-center justify-center py-6 gap-2 text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span className="text-sm">Loading comments...</span>
+                </div>
+              ) : isCommentsError ? (
+                <div className="py-4 text-center text-sm text-destructive">Failed to load comments. Please try again.</div>
+              ) : comments && comments.length > 0 ? (
                 <>
                   <Separator />
-                  <CommentThread comments={post.comments} />
+                  <CommentThread comments={comments} />
                 </>
               ) : (
-                <div className="py-4 text-center text-sm text-muted-foreground">
-                  {post.commentsCount > 0
-                    ? "Loading comments..."
-                    : "No comments yet. Be the first to comment!"}
-                </div>
+                <div className="py-4 text-center text-sm text-muted-foreground">No comments yet. Be the first to comment!</div>
               )}
             </div>
           </>

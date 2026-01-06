@@ -14,7 +14,7 @@ interface UserAvatarProps {
 const sizeClasses = {
   sm: "size-8",
   md: "size-10",
-  lg: "size-12",
+  lg: "size-12"
 };
 
 export function UserAvatar({ src, alt, fallback, className, size = "md" }: UserAvatarProps) {

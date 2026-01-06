@@ -32,7 +32,9 @@ def get_user_profile(req: func.HttpRequest) -> func.HttpResponse:
 
         if not username:
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "username parameter is required"}),
+                body=json.dumps(
+                    {"result": False, "msg": "username parameter is required"}
+                ),
                 mimetype="application/json",
                 status_code=400,
             )
@@ -49,7 +51,9 @@ def get_user_profile(req: func.HttpRequest) -> func.HttpResponse:
 
         if not users:
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": f"User '{username}' not found"}),
+                body=json.dumps(
+                    {"result": False, "msg": f"User '{username}' not found"}
+                ),
                 mimetype="application/json",
                 status_code=404,
             )
@@ -66,7 +70,9 @@ def get_user_profile(req: func.HttpRequest) -> func.HttpResponse:
     except Exception as e:
         logging.error(f"Error fetching user profile: {str(e)}", exc_info=True)
         return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": f"Failed to fetch user profile: {str(e)}"}),
+            body=json.dumps(
+                {"result": False, "msg": f"Failed to fetch user profile: {str(e)}"}
+            ),
             mimetype="application/json",
             status_code=500,
         )

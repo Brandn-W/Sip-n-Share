@@ -20,7 +20,7 @@ export default function LoginPage() {
       const response = await fetch(`${BACKEND_URL}/user/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password })
       });
 
       const data = await response.json();
@@ -50,7 +50,7 @@ export default function LoginPage() {
       const response = await fetch(`${BACKEND_URL}/user/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username, password })
       });
 
       const data = await response.json();
@@ -71,21 +71,7 @@ export default function LoginPage() {
 
   return (
     <main className="flex flex-col items-center justify-center gap-8 p-8 min-h-screen">
-      <div className="w-full max-w-md">
-        {mode === "signin" ? (
-          <SignIn
-            onSubmit={handleSignIn}
-            onSwitchToSignUp={() => setMode("signup")}
-            isLoading={isLoading}
-          />
-        ) : (
-          <SignUp
-            onSubmit={handleSignUp}
-            onSwitchToSignIn={() => setMode("signin")}
-            isLoading={isLoading}
-          />
-        )}
-      </div>
+      <div className="w-full max-w-md">{mode === "signin" ? <SignIn onSubmit={handleSignIn} onSwitchToSignUp={() => setMode("signup")} isLoading={isLoading} /> : <SignUp onSubmit={handleSignUp} onSwitchToSignIn={() => setMode("signin")} isLoading={isLoading} />}</div>
     </main>
   );
 }

@@ -1,23 +1,9 @@
-import {
-  Call,
-  DeviceManager,
-  LocalVideoStream,
-  RemoteParticipant,
-  RemoteVideoStream,
-  VideoStreamRenderer,
-  VideoStreamRendererView,
-} from "@azure/communication-calling";
+import { Call, DeviceManager, LocalVideoStream, RemoteParticipant, RemoteVideoStream, VideoStreamRenderer, VideoStreamRendererView } from "@azure/communication-calling";
 import { createLocalVideoStream } from "./stream";
 
 type CleanupFunction = () => void;
 
-export function subscribeToCall(
-  call: Call,
-  localVideoStream: LocalVideoStream,
-  acsUserId: string,
-  onRemoteParticipantAdded: (remoteParticipant: RemoteParticipant) => void,
-  setLocalStreamRenderer?: (renderer: VideoStreamRenderer | null) => void
-): CleanupFunction {
+export function subscribeToCall(call: Call, localVideoStream: LocalVideoStream, acsUserId: string, onRemoteParticipantAdded: (remoteParticipant: RemoteParticipant) => void, setLocalStreamRenderer?: (renderer: VideoStreamRenderer | null) => void): CleanupFunction {
   const cleanupFunctions: CleanupFunction[] = [];
 
   try {
@@ -54,10 +40,7 @@ export function subscribeToCall(
     });
 
     // Subscribe to local video stream updates
-    const localVideoStreamsUpdatedHandler = async (e: {
-      added: LocalVideoStream[];
-      removed: LocalVideoStream[];
-    }) => {
+    const localVideoStreamsUpdatedHandler = async (e: { added: LocalVideoStream[]; removed: LocalVideoStream[] }) => {
       for (const lvs of e.added) {
         currentLocalStream = lvs;
         const renderer = await displayLocalVideoStream(currentLocalStream);
@@ -72,9 +55,7 @@ export function subscribeToCall(
       }
     };
     call.on("localVideoStreamsUpdated", localVideoStreamsUpdatedHandler);
-    cleanupFunctions.push(() =>
-      call.off("localVideoStreamsUpdated", localVideoStreamsUpdatedHandler)
-    );
+    cleanupFunctions.push(() => call.off("localVideoStreamsUpdated", localVideoStreamsUpdatedHandler));
 
     // Handle existing remote participants
     const remoteParticipantCleanups = new Map<string, CleanupFunction>();
@@ -86,10 +67,7 @@ export function subscribeToCall(
     }
 
     // Subscribe to remote participant updates
-    const remoteParticipantsUpdatedHandler = (e: {
-      added: RemoteParticipant[];
-      removed: RemoteParticipant[];
-    }) => {
+    const remoteParticipantsUpdatedHandler = (e: { added: RemoteParticipant[]; removed: RemoteParticipant[] }) => {
       for (const remoteParticipant of e.added) {
         onRemoteParticipantAdded(remoteParticipant);
         const cleanup = subscribeToRemoteParticipant(remoteParticipant);
@@ -123,9 +101,7 @@ export function subscribeToCall(
   };
 }
 
-export function subscribeToRemoteParticipant(
-  remoteParticipant: RemoteParticipant
-): CleanupFunction {
+export function subscribeToRemoteParticipant(remoteParticipant: RemoteParticipant): CleanupFunction {
   const cleanupFunctions: CleanupFunction[] = [];
 
   try {
@@ -147,10 +123,7 @@ export function subscribeToRemoteParticipant(
     });
 
     // Subscribe to video stream updates
-    const videoStreamsUpdatedHandler = (e: {
-      added: RemoteVideoStream[];
-      removed: RemoteVideoStream[];
-    }) => {
+    const videoStreamsUpdatedHandler = (e: { added: RemoteVideoStream[]; removed: RemoteVideoStream[] }) => {
       e.added.forEach((remoteVideoStream) => {
         const cleanup = subscribeToRemoteVideoStream(remoteVideoStream);
         remoteVideoStreamCleanups.set(remoteVideoStream.id, cleanup);
@@ -180,9 +153,7 @@ export function subscribeToRemoteParticipant(
   };
 }
 
-export function subscribeToRemoteVideoStream(
-  remoteVideoStream: RemoteVideoStream
-): CleanupFunction {
+export function subscribeToRemoteVideoStream(remoteVideoStream: RemoteVideoStream): CleanupFunction {
   const renderer = new VideoStreamRenderer(remoteVideoStream);
   let view: VideoStreamRendererView | undefined;
   const remoteVideoContainer = document.createElement("div");
@@ -281,9 +252,7 @@ export async function stopVideo(call: Call, localVideoStream: LocalVideoStream) 
     console.error(error);
   }
 }
-export async function displayLocalVideoStream(
-  localVideoStream: LocalVideoStream
-): Promise<VideoStreamRenderer | null> {
+export async function displayLocalVideoStream(localVideoStream: LocalVideoStream): Promise<VideoStreamRenderer | null> {
   try {
     const localVideoStreamRenderer = new VideoStreamRenderer(localVideoStream);
     const view = await localVideoStreamRenderer.createView();

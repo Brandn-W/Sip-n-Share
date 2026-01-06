@@ -8,8 +8,11 @@ from routes.ai_image_generator import bp as ai_image_generator_bp
 from routes.bookmarks_get import bp as bookmarks_get_bp
 from routes.comment_like import bp as comment_like_bp
 from routes.comment_reply import bp as comment_reply_bp
+from routes.comments_get import bp as comments_get_bp
 from routes.create import bp as create_bp
 from routes.feed_get import bp as feed_get_bp
+from routes.follow_status_get import bp as follow_status_get_bp
+from routes.follow_user import bp as follow_user_bp
 from routes.health import bp as health_bp
 from routes.login import bp as login_bp
 from routes.post_bookmark import bp as post_bookmark_bp
@@ -22,16 +25,13 @@ from routes.rooms import bp as rooms_bp
 from routes.taste_profile_create import bp as taste_profile_create_bp
 from routes.taste_profiles_get import bp as taste_profiles_get_bp
 from routes.taste_recommendations import bp as taste_recommendations_bp
-from routes.upload import bp as upload_bp
-from routes.userUpdate import bp as user_update_bp
-from routes.welcome import bp as welcome_bp
-from routes.comments_get import bp as comments_get_bp
-from routes.follow_user import bp as follow_user_bp
 from routes.unfollow_user import bp as unfollow_user_bp
+from routes.upload import bp as upload_bp
 from routes.user_profile_get import bp as user_profile_get_bp
 from routes.user_stats_get import bp as user_stats_get_bp
-from routes.follow_status_get import bp as follow_status_get_bp
 from routes.users_get import bp as users_get
+from routes.userUpdate import bp as user_update_bp
+from routes.welcome import bp as welcome_bp
 
 azure_logger = logging.getLogger("azure")
 azure_logger.setLevel(logging.WARNING)

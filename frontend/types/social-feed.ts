@@ -24,6 +24,7 @@ export interface CommentData {
   repliesCount: number;
   parentCommentId?: string;
   createdAt: string;
+  isLiked?: boolean;
 }
 
 export interface PostData {

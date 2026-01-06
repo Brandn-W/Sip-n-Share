@@ -8,7 +8,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     plugins: {
-      "unused-imports": unusedImports,
+      "unused-imports": unusedImports
     },
     rules: {
       "@typescript-eslint/no-unused-vars": "off",
@@ -21,12 +21,12 @@ const eslintConfig = defineConfig([
           vars: "all",
           varsIgnorePattern: "^_",
           args: "after-used",
-          argsIgnorePattern: "^_",
-        },
-      ],
-    },
+          argsIgnorePattern: "^_"
+        }
+      ]
+    }
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"])
 ]);
 
 export default eslintConfig;

@@ -26,7 +26,7 @@ export default function UploadImage() {
 
         const response = await fetch(`${BACKEND_URL}/upload`, {
           method: "POST",
-          body: formData,
+          body: formData
         });
 
         if (!response.ok) {
@@ -36,9 +36,7 @@ export default function UploadImage() {
 
         toast.success(`File ${selectedFile.name} uploaded successfully`);
       } catch (error) {
-        toast.error(
-          `Failed to upload file: ${error instanceof Error ? error.message : String(error)}`
-        );
+        toast.error(`Failed to upload file: ${error instanceof Error ? error.message : String(error)}`);
       }
     }
   };
@@ -51,16 +49,8 @@ export default function UploadImage() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="cursor-pointer"
-          />
-          {selectedFile && (
-            <p className="text-sm text-muted-foreground">Selected: {selectedFile.name}</p>
-          )}
+          <Input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="cursor-pointer" />
+          {selectedFile && <p className="text-sm text-muted-foreground">Selected: {selectedFile.name}</p>}
         </div>
         <Button onClick={handleUpload} disabled={!selectedFile} className="w-full">
           Upload

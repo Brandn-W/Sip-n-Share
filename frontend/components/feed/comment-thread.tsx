@@ -44,11 +44,7 @@ export function CommentThread({ comments, className }: CommentThreadProps) {
   const commentTree = useMemo(() => buildCommentTree(comments), [comments]);
 
   if (comments.length === 0) {
-    return (
-      <div className={cn("py-4 text-center text-sm text-muted-foreground", className)}>
-        No comments yet. Be the first to comment!
-      </div>
-    );
+    return <div className={cn("py-4 text-center text-sm text-muted-foreground", className)}>No comments yet. Be the first to comment!</div>;
   }
 
   return (

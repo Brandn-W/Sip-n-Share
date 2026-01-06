@@ -16,12 +16,7 @@ interface ProfileHeaderProps {
   viewerUsername: string;
 }
 
-export function ProfileHeader({
-  profile,
-  stats,
-  isOwnProfile,
-  viewerUsername,
-}: ProfileHeaderProps) {
+export function ProfileHeader({ profile, stats, isOwnProfile, viewerUsername }: ProfileHeaderProps) {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const router = useRouter();
 
@@ -29,12 +24,7 @@ export function ProfileHeader({
     <div className="flex flex-col gap-4">
       {/* Avatar and name row */}
       <div className="flex items-start gap-4">
-        <UserAvatar
-          src={profile.avatarURL}
-          fallback={getInitials(profile.displayName)}
-          size="lg"
-          className="size-20"
-        />
+        <UserAvatar src={profile.avatarURL} fallback={getInitials(profile.displayName)} size="lg" className="size-20" />
         <div className="flex-1">
           <h1 className="text-2xl font-bold">{profile.displayName}</h1>
           <p className="text-muted-foreground">@{profile.username}</p>
@@ -42,26 +32,17 @@ export function ProfileHeader({
         <div className="flex gap-2">
           {isOwnProfile ? (
             <>
-              <Button onClick={() => setShowEditDialog(true)}>
-                Edit Profile
-              </Button>
-              <Button onClick={() => router.push("/create")}>
-                Create Post
-              </Button>
+              <Button onClick={() => setShowEditDialog(true)}>Edit Profile</Button>
+              <Button onClick={() => router.push("/create")}>Create Post</Button>
             </>
           ) : (
-            <FollowButton
-              viewerUsername={viewerUsername}
-              profileUsername={profile.username}
-            />
+            <FollowButton viewerUsername={viewerUsername} profileUsername={profile.username} />
           )}
         </div>
       </div>
 
       {/* Bio */}
-      {profile.bio && (
-        <p className="text-sm">{profile.bio}</p>
-      )}
+      {profile.bio && <p className="text-sm">{profile.bio}</p>}
 
       {/* Stats */}
       {stats && (
@@ -77,13 +58,7 @@ export function ProfileHeader({
         </div>
       )}
 
-      {isOwnProfile && (
-        <EditProfileDialog
-          profile={profile}
-          open={showEditDialog}
-          onOpenChange={setShowEditDialog}
-        />
-      )}
+      {isOwnProfile && <EditProfileDialog profile={profile} open={showEditDialog} onOpenChange={setShowEditDialog} />}
     </div>
   );
 }
