@@ -2,13 +2,7 @@
 
 import type { VideoContainerId } from "./types";
 import { useRooms, useVideoCall } from "./hooks";
-import {
-  LoadingSpinner,
-  ErrorMessage,
-  RoomList,
-  VideoContainer,
-  CreateRoomDialog,
-} from "./components";
+import { LoadingSpinner, ErrorMessage, RoomList, VideoContainer, CreateRoomDialog } from "./components";
 import { createRoom as createRoomAPI } from "@/lib/calls/rooms";
 import { When } from "../conditional/when";
 import { Button } from "@/components/ui/button";
@@ -22,7 +16,7 @@ export function LiveChat() {
   const { rooms, error: roomsError, isLoading, refetch } = useRooms();
 
   const { call, isJoining, joinError, handleJoin, handleHangUp, clearError } = useVideoCall({
-    videoContainerId: VIDEO_CONTAINER_ID,
+    videoContainerId: VIDEO_CONTAINER_ID
   });
 
   const pathname = usePathname();
@@ -67,11 +61,7 @@ export function LiveChat() {
           <h2 className="text-xl font-semibold">Available Rooms</h2>
           <CreateRoomDialog onCreateRoom={handleCreateRoom} disabled={isLoading} />
         </div>
-        <RoomList
-          rooms={rooms}
-          onJoinRoom={(room, displayName) => handleJoin(room, displayName)}
-          disabled={isJoining}
-        />
+        <RoomList rooms={rooms} onJoinRoom={(room, displayName) => handleJoin(room, displayName)} disabled={isJoining} />
       </When>
 
       <When condition={!!call}>

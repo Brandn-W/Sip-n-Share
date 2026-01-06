@@ -13,20 +13,17 @@ export interface BookmarksResponse {
   body: PostData[];
 }
 
-export async function toggleBookmark(
-  postId: string,
-  username: string
-): Promise<BookmarkToggleResponse> {
+export async function toggleBookmark(postId: string, username: string): Promise<BookmarkToggleResponse> {
   console.log("[Bookmark] Toggling bookmark:", {
     postId,
     username,
-    url: `${BACKEND_URL}/post/bookmark`,
+    url: `${BACKEND_URL}/post/bookmark`
   });
 
   const response = await fetch(`${BACKEND_URL}/post/bookmark`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ postId, username }),
+    body: JSON.stringify({ postId, username })
   });
 
   console.log("[Bookmark] Response status:", response.status, response.statusText);
@@ -43,13 +40,10 @@ export async function toggleBookmark(
 }
 
 export async function fetchBookmarks(username: string): Promise<PostData[]> {
-  const response = await fetch(
-    `${BACKEND_URL}/api/bookmarks?username=${encodeURIComponent(username)}`,
-    {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    }
-  );
+  const response = await fetch(`${BACKEND_URL}/api/bookmarks?username=${encodeURIComponent(username)}`, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" }
+  });
 
   if (!response.ok) {
     throw new Error(`Failed to fetch bookmarks: ${response.statusText}`);
@@ -57,5 +51,5 @@ export async function fetchBookmarks(username: string): Promise<PostData[]> {
 
   const data: BookmarksResponse = await response.json();
   // Set isBookmarked to true for all posts since they're from the bookmarks page
-  return (data.body || []).map(post => ({ ...post, isBookmarked: true }));
+  return (data.body || []).map((post) => ({ ...post, isBookmarked: true }));
 }

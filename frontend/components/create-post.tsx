@@ -98,8 +98,8 @@ export default function CreatePostForm() {
         ? [
             {
               data: imagePreview.split(",")[1], // Remove "data:image/jpeg;base64," prefix
-              contentType: imagePreview.split(";")[0].split(":")[1] || "image/jpeg",
-            },
+              contentType: imagePreview.split(";")[0].split(":")[1] || "image/jpeg"
+            }
           ]
         : undefined;
 
@@ -113,7 +113,7 @@ export default function CreatePostForm() {
           .split("\n")
           .map((s) => s.trim())
           .filter(Boolean),
-        images,
+        images
       });
 
       toast.success("Recipe shared successfully! 🎉");
@@ -149,8 +149,7 @@ export default function CreatePostForm() {
                       onClick={() => {
                         setImagePreview(undefined);
                         setImageFile(null);
-                      }}
-                    >
+                      }}>
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
@@ -158,13 +157,7 @@ export default function CreatePostForm() {
                   <label className="flex flex-col items-center justify-center w-full aspect-video border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors">
                     <ImageIcon className="h-12 w-12 text-muted-foreground mb-2" />
                     <span className="text-sm text-muted-foreground">Click to upload image</span>
-                    <Input
-                      id="image"
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleImageChange}
-                    />
+                    <Input id="image" type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
                   </label>
                 )}
               </div>
@@ -173,37 +166,19 @@ export default function CreatePostForm() {
             {/* Title */}
             <div>
               <Label htmlFor="title">Recipe Title</Label>
-              <Input
-                id="title"
-                placeholder="Tropical Mojito Paradise"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-              />
+              <Input id="title" placeholder="Tropical Mojito Paradise" value={title} onChange={(e) => setTitle(e.target.value)} required />
             </div>
 
             {/* Description */}
             <div>
               <Label htmlFor="content">Description</Label>
-              <Textarea
-                id="content"
-                placeholder="A refreshing blend of..."
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                rows={3}
-                required
-              />
+              <Textarea id="content" placeholder="A refreshing blend of..." value={content} onChange={(e) => setContent(e.target.value)} rows={3} required />
             </div>
 
             {/* Prep Time */}
             <div>
               <Label htmlFor="prepTime">Prep Time</Label>
-              <Input
-                id="prepTime"
-                placeholder="e.g., 10 min"
-                value={prepTime}
-                onChange={(e) => setPrepTime(e.target.value)}
-              />
+              <Input id="prepTime" placeholder="e.g., 10 min" value={prepTime} onChange={(e) => setPrepTime(e.target.value)} />
             </div>
 
             {/* Ingredients */}
@@ -212,45 +187,18 @@ export default function CreatePostForm() {
               <div className="space-y-2 mt-2">
                 {ingredients.map((ing, idx) => (
                   <div key={idx} className="flex gap-2">
-                    <Input
-                      placeholder="Ingredient name"
-                      value={ing.name}
-                      onChange={(e) => updateIngredient(idx, "name", e.target.value)}
-                      required
-                    />
-                    <Input
-                      placeholder="Amount"
-                      value={ing.amount}
-                      onChange={(e) => updateIngredient(idx, "amount", e.target.value)}
-                      className="w-28"
-                      required
-                    />
-                    <Input
-                      placeholder="Unit"
-                      value={ing.unit}
-                      onChange={(e) => updateIngredient(idx, "unit", e.target.value)}
-                      className="w-24"
-                      required
-                    />
+                    <Input placeholder="Ingredient name" value={ing.name} onChange={(e) => updateIngredient(idx, "name", e.target.value)} required />
+                    <Input placeholder="Amount" value={ing.amount} onChange={(e) => updateIngredient(idx, "amount", e.target.value)} className="w-28" required />
+                    <Input placeholder="Unit" value={ing.unit} onChange={(e) => updateIngredient(idx, "unit", e.target.value)} className="w-24" required />
                     {ingredients.length > 1 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => removeIngredient(idx)}
-                      >
+                      <Button type="button" variant="ghost" size="icon" onClick={() => removeIngredient(idx)}>
                         <X className="h-4 w-4" />
                       </Button>
                     )}
                   </div>
                 ))}
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={addIngredient}
-                className="mt-2 w-full"
-              >
+              <Button type="button" variant="outline" onClick={addIngredient} className="mt-2 w-full">
                 <Plus className="h-4 w-4 mr-2" />
                 Add Ingredient
               </Button>

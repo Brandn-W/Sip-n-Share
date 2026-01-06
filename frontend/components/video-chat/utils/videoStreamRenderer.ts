@@ -1,10 +1,4 @@
-import {
-  LocalVideoStream,
-  RemoteParticipant,
-  RemoteVideoStream,
-  VideoStreamRenderer,
-  VideoStreamRendererView,
-} from "@azure/communication-calling";
+import { LocalVideoStream, RemoteParticipant, RemoteVideoStream, VideoStreamRenderer, VideoStreamRendererView } from "@azure/communication-calling";
 import type { VideoContainerId } from "../types";
 
 // Track renderers and wrappers for proper cleanup
@@ -14,11 +8,7 @@ const localStreamRenderers = new WeakMap<LocalVideoStream, VideoStreamRenderer>(
 /**
  * Display a local video stream in the specified container
  */
-export async function displayLocalVideoStream(
-  stream: LocalVideoStream,
-  targetContainerId: VideoContainerId,
-  displayName?: string
-): Promise<void> {
+export async function displayLocalVideoStream(stream: LocalVideoStream, targetContainerId: VideoContainerId, displayName?: string): Promise<void> {
   try {
     // Clean up any existing renderer for this stream
     const existingRenderer = localStreamRenderers.get(stream);
@@ -53,8 +43,7 @@ export async function displayLocalVideoStream(
       // Create name label overlay
       if (displayName) {
         const nameLabel = document.createElement("div");
-        nameLabel.className =
-          "absolute bottom-0 left-0 right-0 bg-black/70 text-white px-2 py-1 text-sm font-medium z-10";
+        nameLabel.className = "absolute bottom-0 left-0 right-0 bg-black/70 text-white px-2 py-1 text-sm font-medium z-10";
         nameLabel.textContent = displayName;
         videoWrapper.appendChild(nameLabel);
       }
@@ -110,10 +99,7 @@ export function clearVideoContainer(containerId: VideoContainerId): void {
 /**
  * Subscribe to a remote participant's video streams
  */
-export function subscribeToRemoteParticipant(
-  remoteParticipant: RemoteParticipant,
-  targetContainerId: VideoContainerId
-): void {
+export function subscribeToRemoteParticipant(remoteParticipant: RemoteParticipant, targetContainerId: VideoContainerId): void {
   const participantDisplayName = remoteParticipant.displayName || "Unknown";
   try {
     console.log(`Remote participant state: ${remoteParticipant.state}`);
@@ -144,11 +130,7 @@ export function subscribeToRemoteParticipant(
 /**
  * Subscribe to a remote video stream and handle its lifecycle
  */
-async function subscribeToRemoteVideoStream(
-  remoteVideoStream: RemoteVideoStream,
-  targetContainerId: VideoContainerId,
-  displayName?: string
-): Promise<void> {
+async function subscribeToRemoteVideoStream(remoteVideoStream: RemoteVideoStream, targetContainerId: VideoContainerId, displayName?: string): Promise<void> {
   const renderer = new VideoStreamRenderer(remoteVideoStream);
   let view: VideoStreamRendererView;
   const videoWrapper = document.createElement("div");
@@ -176,8 +158,7 @@ async function subscribeToRemoteVideoStream(
     // Create name label overlay
     if (displayName) {
       const nameLabel = document.createElement("div");
-      nameLabel.className =
-        "absolute bottom-0 left-0 right-0 bg-black/70 text-white px-2 py-1 text-sm font-medium z-10";
+      nameLabel.className = "absolute bottom-0 left-0 right-0 bg-black/70 text-white px-2 py-1 text-sm font-medium z-10";
       nameLabel.textContent = displayName;
       videoWrapper.appendChild(nameLabel);
     }

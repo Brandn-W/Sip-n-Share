@@ -7,10 +7,7 @@ interface UseIntersectionObserverOptions {
   enabled?: boolean;
 }
 
-export function useIntersectionObserver(
-  callback: () => void,
-  options: UseIntersectionObserverOptions = {}
-) {
+export function useIntersectionObserver(callback: () => void, options: UseIntersectionObserverOptions = {}) {
   const { threshold = 0, root = null, rootMargin = "0px", enabled = true } = options;
   const observerRef = useRef<IntersectionObserver | null>(null);
   const elementRef = useRef<HTMLDivElement>(null);

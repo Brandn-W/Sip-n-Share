@@ -1,32 +1,8 @@
 "use client";
 
-import {
-  HomeIcon,
-  UsersIcon,
-  MessageSquareIcon,
-  BookmarkIcon,
-  SettingsIcon,
-  UserIcon,
-  TrendingUpIcon,
-  Sparkles,
-  PlusCircle,
-  Star,
-  VideoIcon,
-} from "lucide-react";
+import { HomeIcon, UsersIcon, MessageSquareIcon, BookmarkIcon, SettingsIcon, UserIcon, TrendingUpIcon, Sparkles, PlusCircle, Star, VideoIcon } from "lucide-react";
 
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarSeparator,
-} from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator } from "@/components/ui/sidebar";
 import { UserAvatar } from "@/components/feed/user-avatar";
 import { getInitials } from "@/lib/utils";
 import { APP_NAME } from "@/config";
@@ -39,62 +15,62 @@ const mainNavItems = [
     title: "Home",
     url: "/",
     icon: HomeIcon,
-    isActive: true,
+    isActive: true
   },
   {
     title: "Create Post",
     url: "/create",
-    icon: PlusCircle,
+    icon: PlusCircle
   },
   {
     title: "AI Generator",
     url: "/generate",
-    icon: Sparkles,
+    icon: Sparkles
   },
   {
     title: "Taste Tracker",
     url: "/tracker",
-    icon: Star,
+    icon: Star
   },
   {
     title: "Explore",
     url: "/explore",
-    icon: TrendingUpIcon,
+    icon: TrendingUpIcon
   },
   {
     title: "Live Sips",
     url: "/live",
     icon: VideoIcon,
-    badge: 3,
+    badge: 3
   },
   {
     title: "Messages",
     url: "#",
-    icon: MessageSquareIcon,
+    icon: MessageSquareIcon
   },
   {
     title: "Friends",
     url: "/friends",
-    icon: UsersIcon,
+    icon: UsersIcon
   },
   {
     title: "Bookmarks",
     url: "/bookmarks",
-    icon: BookmarkIcon,
-  },
+    icon: BookmarkIcon
+  }
 ];
 
 const getSecondaryNavItems = (username?: string) => [
   {
     title: "Profile",
     url: `/profile/${username || ""}`,
-    icon: UserIcon,
+    icon: UserIcon
   },
   {
     title: "Settings",
     url: "/settings",
-    icon: SettingsIcon,
-  },
+    icon: SettingsIcon
+  }
 ];
 
 export function AppSidebar() {
@@ -151,11 +127,7 @@ export function AppSidebar() {
 
       <SidebarFooter className="border-t border-sidebar-border">
         <div className="flex items-center gap-3 p-2" suppressHydrationWarning>
-          <UserAvatar
-            src={auth?.avatarURL}
-            fallback={getInitials(auth?.displayName || "")}
-            size="sm"
-          />
+          <UserAvatar src={auth?.avatarURL} fallback={getInitials(auth?.displayName || "")} size="sm" />
           <div className="flex flex-col text-sm">
             <span className="font-medium">{auth?.displayName}</span>
             <span className="text-xs text-muted-foreground">{auth?.username}</span>

@@ -9,13 +9,7 @@ export interface VideoCallState {
 }
 
 export interface VideoStreamHandlers {
-  displayLocalVideoStream: (
-    stream: LocalVideoStream,
-    containerId: VideoContainerId
-  ) => Promise<void>;
+  displayLocalVideoStream: (stream: LocalVideoStream, containerId: VideoContainerId) => Promise<void>;
   removeLocalVideoStream: (stream: LocalVideoStream) => Promise<void>;
-  subscribeToRemoteParticipant: (
-    participant: RemoteParticipant,
-    containerId: VideoContainerId
-  ) => void;
+  subscribeToRemoteParticipant: (participant: RemoteParticipant, containerId: VideoContainerId) => void;
 }

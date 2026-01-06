@@ -9,7 +9,12 @@ import logging
 
 import azure.functions as func
 
-from lib.cosmos import PostContainerProxy, PostLikesContainerProxy, FollowsContainerProxy, PostBookmarksContainerProxy
+from lib.cosmos import (
+    FollowsContainerProxy,
+    PostBookmarksContainerProxy,
+    PostContainerProxy,
+    PostLikesContainerProxy,
+)
 
 bp = func.Blueprint()
 
@@ -58,7 +63,9 @@ def check_user_bookmarked_post(post_id: str, username: str) -> bool:
         )
         return result[0] > 0 if result else False
     except Exception as e:
-        logging.warning(f"Failed to check if user {username} bookmarked post {post_id}: {e}")
+        logging.warning(
+            f"Failed to check if user {username} bookmarked post {post_id}: {e}"
+        )
         return False
 
 
@@ -154,7 +161,9 @@ def get_feed(req: func.HttpRequest) -> func.HttpResponse:
             post["likesCount"] = get_post_like_count(post.get("id"))
             if username:
                 post["isLiked"] = check_user_liked_post(post.get("id"), username)
-                post["isBookmarked"] = check_user_bookmarked_post(post.get("id"), username)
+                post["isBookmarked"] = check_user_bookmarked_post(
+                    post.get("id"), username
+                )
             else:
                 post["isLiked"] = False
                 post["isBookmarked"] = False

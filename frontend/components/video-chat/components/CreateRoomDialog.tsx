@@ -2,15 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 
 interface CreateRoomDialogProps {
@@ -51,9 +43,7 @@ export function CreateRoomDialog({ onCreateRoom, disabled = false }: CreateRoomD
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Create New Room</DialogTitle>
-          <DialogDescription>
-            Create a new video chat room. The room will be valid for 1 hour from now.
-          </DialogDescription>
+          <DialogDescription>Create a new video chat room. The room will be valid for 1 hour from now.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={isCreating}>

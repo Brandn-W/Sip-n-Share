@@ -1,5 +1,1 @@
-export {
-  displayLocalVideoStream,
-  removeLocalVideoStream,
-  subscribeToRemoteParticipant,
-} from "./videoStreamRenderer";
+export { displayLocalVideoStream, removeLocalVideoStream, subscribeToRemoteParticipant } from "./videoStreamRenderer";

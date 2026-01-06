@@ -13,12 +13,12 @@ from azure.core.exceptions import HttpResponseError
 from lib.cosmos import (
     CommentLikesContainerProxy,
     CommentsContainerProxy,
+    FollowsContainerProxy,
     PostBookmarksContainerProxy,
     PostContainerProxy,
     PostLikesContainerProxy,
     TasteProfilesContainerProxy,
     UserContainerProxy,
-    FollowsContainerProxy,
 )
 from lib.creds import get_secret
 from lib.errors import InvalidPasswordError, InvalidUsernameError
@@ -392,27 +392,72 @@ def createComment(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
             status_code=500,
         )
-    
+
+
+def get_comment_like_count(comment_id: str) -> int:
+    """Count the number of likes for a specific comment."""
+    try:
+        query = f"SELECT VALUE COUNT(1) FROM c WHERE c.commentId = '{comment_id}'"
+        result = list(
+            CommentLikesContainerProxy.query_items(
+                query=query,
+                enable_cross_partition_query=True,
+            )
+        )
+        return result[0] if result else 0
+    except Exception as e:
+        logging.warning(f"Failed to count likes for comment {comment_id}: {e}")
+        return 0
+
+
+def check_user_liked_comment(comment_id: str, username: str) -> bool:
+    """Check if a specific user has liked a specific comment."""
+    try:
+        query = f"SELECT VALUE COUNT(1) FROM c WHERE c.commentId = '{comment_id}' AND c.username = '{username}'"
+        result = list(
+            CommentLikesContainerProxy.query_items(
+                query=query,
+                enable_cross_partition_query=True,
+            )
+        )
+        return result[0] > 0 if result else False
+    except Exception as e:
+        logging.warning(
+            f"Failed to check if user {username} liked comment {comment_id}: {e}"
+        )
+        return False
+
+
 def getCommentsByPost(req: func.HttpRequest) -> func.HttpResponse:
     try:
         post_id = req.params.get("postId")
-        
+        viewer_username = req.params.get("viewerUsername", "")
+
         if not post_id:
             return func.HttpResponse(
                 body=json.dumps({"result": False, "msg": "Missing post ID parameter"}),
                 mimetype="application/json",
                 status_code=400,
             )
-        
+
         query_dict = {"postId": (Relation.EQ, post_id)}
 
         comments = getFromTableByFilter(
-            get_secret("CommentsContainerName", "comments"),
-            query_dict
+            get_secret("CommentsContainerName", "comments"), query_dict
         )
 
+        # Add likesCount and isLiked status for each comment
+        for comment in comments:
+            comment["likesCount"] = get_comment_like_count(comment.get("id"))
+            if viewer_username:
+                comment["isLiked"] = check_user_liked_comment(
+                    comment.get("id"), viewer_username
+                )
+            else:
+                comment["isLiked"] = False
+
         logging.info(f"Comments for post {post_id}: {json.dumps(comments, indent=2)}")
-        
+
         return func.HttpResponse(
             body=json.dumps({"result": True, "msg": "OK", "body": comments}),
             mimetype="application/json",
@@ -424,7 +469,8 @@ def getCommentsByPost(req: func.HttpRequest) -> func.HttpResponse:
             body=json.dumps({"result": False, "msg": str(e)}),
             mimetype="application/json",
             status_code=500,
-            )
+        )
+
 
 def like(req: func.HttpRequest) -> func.HttpResponse:
     try:
@@ -573,15 +619,24 @@ def toggleBookmark(req: func.HttpRequest) -> func.HttpResponse:
             status_code=500,
         )
 
-def checkUserExist(username:str) -> bool:
+
+def checkUserExist(username: str) -> bool:
     query = f"SELECT * FROM c WHERE c.username = '{username}'"
-    results = list(UserContainerProxy.query_items(query=query, enable_cross_partition_query = True))
+    results = list(
+        UserContainerProxy.query_items(query=query, enable_cross_partition_query=True)
+    )
     return len(results) > 0
 
-def checkFollowExist(follower:str, following:str) -> bool:
+
+def checkFollowExist(follower: str, following: str) -> bool:
     query = f"SELECT * FROM c WHERE c.follower = '{follower}' AND c.following = '{following}'"
-    results = list(FollowsContainerProxy.query_items(query=query, enable_cross_partition_query = True))
+    results = list(
+        FollowsContainerProxy.query_items(
+            query=query, enable_cross_partition_query=True
+        )
+    )
     return len(results) > 0
+
 
 def createFollowBody(follower: str, following: str) -> dict:
     body = {
@@ -607,29 +662,34 @@ def followUser(req: func.HttpRequest) -> func.HttpResponse:
 
         if not (checkUserExist(loggedInUser) and checkUserExist(userToFollow)):
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "One or both users do not exist"}),
+                body=json.dumps(
+                    {"result": False, "msg": "One or both users do not exist"}
+                ),
                 mimetype="application/json",
                 status_code=400,
             )
 
-        if (loggedInUser == userToFollow):
+        if loggedInUser == userToFollow:
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "User tried to follow themselves"}),
+                body=json.dumps(
+                    {"result": False, "msg": "User tried to follow themselves"}
+                ),
                 mimetype="application/json",
                 status_code=400,
             )
 
         if checkFollowExist(loggedInUser, userToFollow):
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "User already follows the other user"}),
+                body=json.dumps(
+                    {"result": False, "msg": "User already follows the other user"}
+                ),
                 mimetype="application/json",
                 status_code=400,
             )
 
         follow_json = createFollowBody(loggedInUser, userToFollow)
         FollowsContainerProxy.create_item(
-            body = follow_json,
-            enable_automatic_id_generation=True
+            body=follow_json, enable_automatic_id_generation=True
         )
         return func.HttpResponse(
             body=json.dumps({"result": True, "msg": "Follow relationship created"}),
@@ -657,38 +717,51 @@ def unfollowUser(req: func.HttpRequest) -> func.HttpResponse:
                 mimetype="application/json",
                 status_code=400,
             )
-        
+
         if not (checkUserExist(loggedInUser) and checkUserExist(userToUnfollow)):
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "One or both users do not exist"}),
+                body=json.dumps(
+                    {"result": False, "msg": "One or both users do not exist"}
+                ),
                 mimetype="application/json",
                 status_code=400,
             )
-        if (not checkFollowExist(loggedInUser, userToUnfollow)):
+        if not checkFollowExist(loggedInUser, userToUnfollow):
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "User does not follow the other user"}),
+                body=json.dumps(
+                    {"result": False, "msg": "User does not follow the other user"}
+                ),
                 mimetype="application/json",
                 status_code=400,
             )
         query = f"SELECT * FROM c WHERE c.follower = '{loggedInUser}' AND c.following = '{userToUnfollow}'"
-        results = list(FollowsContainerProxy.query_items(query=query, enable_cross_partition_query=True))
+        results = list(
+            FollowsContainerProxy.query_items(
+                query=query, enable_cross_partition_query=True
+            )
+        )
         if len(results) > 0:
             follow_id = results[0]["id"]
             FollowsContainerProxy.delete_item(
-                item=follow_id,
-                partition_key=loggedInUser
+                item=follow_id, partition_key=loggedInUser
             )
-            
-            logging.info(f"User {loggedInUser} successfully unfollowed {userToUnfollow}")
-            
+
+            logging.info(
+                f"User {loggedInUser} successfully unfollowed {userToUnfollow}"
+            )
+
             return func.HttpResponse(
-                body=json.dumps({"result": True, "msg": "Relationship removed from container"}),
+                body=json.dumps(
+                    {"result": True, "msg": "Relationship removed from container"}
+                ),
                 mimetype="application/json",
                 status_code=200,
             )
         else:
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "Follow relationship not found"}),
+                body=json.dumps(
+                    {"result": False, "msg": "Follow relationship not found"}
+                ),
                 mimetype="application/json",
                 status_code=400,
             )
@@ -699,30 +772,45 @@ def unfollowUser(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
             status_code=500,
         )
-    
+
+
 def getUsers(req: func.HttpRequest) -> func.HttpResponse:
     try:
         search_query = req.params.get("search")
         current_username = req.params.get("username")
         following_set = set()
         if current_username:
-            follow_query = f"SELECT c.following FROM c WHERE c.follower = '{current_username}'"
-            follow_result = list(FollowsContainerProxy.query_items(query=follow_query, enable_cross_partition_query=True))
-            following_set = {item['following'] for item in follow_result}
+            follow_query = (
+                f"SELECT c.following FROM c WHERE c.follower = '{current_username}'"
+            )
+            follow_result = list(
+                FollowsContainerProxy.query_items(
+                    query=follow_query, enable_cross_partition_query=True
+                )
+            )
+            following_set = {item["following"] for item in follow_result}
         results = []
         # if search query present, finding a specific person
         if search_query:
             query = f"SELECT TOP 20 * FROM c WHERE CONTAINS(LOWER(c.username), '{search_query.lower()}') OR CONTAINS(LOWER(c.displayName), '{search_query.lower()}')"
-            results = list(UserContainerProxy.query_items(query=query, enable_cross_partition_query=True))
+            results = list(
+                UserContainerProxy.query_items(
+                    query=query, enable_cross_partition_query=True
+                )
+            )
         # if no search query, find people user is already following
         elif current_username and len(following_set) > 0:
             usernames = "', '".join(following_set)
             query = f"SELECT * FROM c WHERE c.username IN ('{usernames}')"
-            results = list(UserContainerProxy.query_items(query=query, enable_cross_partition_query=True))
+            results = list(
+                UserContainerProxy.query_items(
+                    query=query, enable_cross_partition_query=True
+                )
+            )
         users_list = []
         # adding a isFollowing tag for results to update the UI button element
         for user in results:
-            if user['username'] in following_set:
+            if user["username"] in following_set:
                 user["isFollowing"] = True
             else:
                 user["isFollowing"] = False

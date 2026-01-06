@@ -1,9 +1,12 @@
 {
   "semi": true,
-  "trailingComma": "es5",
+  "trailingComma": "none",
   "singleQuote": false,
-  "printWidth": 100,
+  "printWidth": 10000,
+  "proseWrap": "never",
   "tabWidth": 2,
   "useTabs": false,
-  "arrowParens": "always"
+  "arrowParens": "always",
+  "bracketSameLine": true,
+  "jsxBracketSameLine": true
 }

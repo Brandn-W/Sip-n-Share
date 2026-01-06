@@ -11,16 +11,16 @@ export function useRooms() {
     data: rooms,
     error,
     isLoading,
-    mutate,
+    mutate
   } = useSWR<Room[]>(`${BACKEND_URL}/list-rooms`, fetchRooms, {
     revalidateOnFocus: false,
-    revalidateOnReconnect: true,
+    revalidateOnReconnect: true
   });
 
   return {
     rooms: rooms || [],
     error,
     isLoading,
-    refetch: mutate,
+    refetch: mutate
   };
 }

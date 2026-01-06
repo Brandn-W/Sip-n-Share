@@ -18,10 +18,7 @@ export function getInitials(name: string) {
  * Extracts text from a Translation array, preferring the specified language,
  * falling back to English, then the first available translation.
  */
-export function getTranslatedText(
-  translations: Translation[],
-  preferredLanguage: string = "en"
-): string {
+export function getTranslatedText(translations: Translation[], preferredLanguage: string = "en"): string {
   if (!translations || translations.length === 0) {
     return "";
   }

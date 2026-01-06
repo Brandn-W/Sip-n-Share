@@ -24,38 +24,29 @@ export default function ProfilePage() {
   const {
     data: profile,
     isLoading: profileLoading,
-    isError: profileError,
+    isError: profileError
   } = useQuery({
     queryKey: queryKeys.profile.detail(username),
     queryFn: () => getUserProfile(username),
-    enabled: !!username,
+    enabled: !!username
   });
 
-  const {
-    data: stats,
-    isLoading: statsLoading,
-  } = useQuery({
+  const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: queryKeys.profile.stats(username),
     queryFn: () => getUserStats(username),
-    enabled: !!username,
+    enabled: !!username
   });
 
-  const {
-    data: posts,
-    isLoading: postsLoading,
-  } = useQuery({
+  const { data: posts, isLoading: postsLoading } = useQuery({
     queryKey: queryKeys.posts.byUsername(username),
     queryFn: () => getUserPosts(username, auth?.username),
-    enabled: !!username && !!auth?.username,
+    enabled: !!username && !!auth?.username
   });
 
-  const {
-    data: bookmarks,
-    isLoading: bookmarksLoading,
-  } = useQuery({
+  const { data: bookmarks, isLoading: bookmarksLoading } = useQuery({
     queryKey: queryKeys.bookmarks.list(username),
     queryFn: () => fetchBookmarks(username),
-    enabled: isOwnProfile && !!username,
+    enabled: isOwnProfile && !!username
   });
 
   if (profileLoading || statsLoading) {
@@ -69,9 +60,7 @@ export default function ProfilePage() {
   if (profileError || !profile) {
     return (
       <div className="rounded-lg border border-destructive bg-destructive/10 p-4 m-4">
-        <p className="text-sm text-destructive">
-          Error: User not found
-        </p>
+        <p className="text-sm text-destructive">Error: User not found</p>
       </div>
     );
   }
@@ -84,23 +73,11 @@ export default function ProfilePage() {
 
       <main className="flex-1 overflow-auto p-4">
         <div className="mx-auto max-w-2xl">
-          <ProfileHeader
-            profile={profile}
-            stats={stats}
-            isOwnProfile={isOwnProfile}
-            viewerUsername={auth?.username || ""}
-          />
+          <ProfileHeader profile={profile} stats={stats} isOwnProfile={isOwnProfile} viewerUsername={auth?.username || ""} />
 
           <Separator className="my-6" />
 
-          <ProfileTabs
-            username={username}
-            posts={posts || []}
-            bookmarks={bookmarks || []}
-            isOwnProfile={isOwnProfile}
-            postsLoading={postsLoading}
-            bookmarksLoading={bookmarksLoading}
-          />
+          <ProfileTabs username={username} posts={posts || []} bookmarks={bookmarks || []} isOwnProfile={isOwnProfile} postsLoading={postsLoading} bookmarksLoading={bookmarksLoading} />
         </div>
       </main>
     </>

@@ -30,10 +30,7 @@ export function RoomCard({ room, onJoin, disabled }: RoomCardProps) {
 
   return (
     <>
-      <Card
-        className="cursor-pointer transition-all duration-200 hover:shadow-md"
-        onClick={handleJoinClick}
-      >
+      <Card className="cursor-pointer transition-all duration-200 hover:shadow-md" onClick={handleJoinClick}>
         <CardHeader>
           <div className="flex items-start justify-between">
             <div className="flex-1">
@@ -54,13 +51,7 @@ export function RoomCard({ room, onJoin, disabled }: RoomCardProps) {
           </div>
         </CardContent>
       </Card>
-      <JoinRoomDialog
-        room={room}
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        onJoin={handleJoin}
-        disabled={disabled}
-      />
+      <JoinRoomDialog room={room} open={dialogOpen} onOpenChange={setDialogOpen} onJoin={handleJoin} disabled={disabled} />
     </>
   );
 }

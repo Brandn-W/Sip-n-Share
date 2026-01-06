@@ -4,18 +4,7 @@ import { useState, useEffect } from "react";
 import { useAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { authAtom } from "@/atoms/auth";
-import {
-  Sparkles,
-  Wand2,
-  Wine,
-  Flame,
-  Leaf,
-  RefreshCw,
-  Save,
-  ImageIcon,
-  Upload,
-  X,
-} from "lucide-react";
+import { Sparkles, Wand2, Wine, Flame, Leaf, RefreshCw, Save, ImageIcon, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -31,7 +20,7 @@ const flavorOptions = ["Sweet", "Sour", "Bitter", "Fruity", "Herbal", "Smoky"];
 const strengthOptions = [
   { value: "light", label: "Light", icon: Leaf },
   { value: "medium", label: "Medium", icon: Wine },
-  { value: "strong", label: "Strong", icon: Flame },
+  { value: "strong", label: "Strong", icon: Flame }
 ] as const;
 
 export default function AIGenerator() {
@@ -74,14 +63,13 @@ export default function AIGenerator() {
         preferences: {
           spirit: spirit || undefined,
           flavor: flavor || undefined,
-          strength: strength || undefined,
-        },
+          strength: strength || undefined
+        }
       });
       setResult(generated);
       toast.success("Drink generated successfully!");
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to generate drink. Please try again.";
+      const errorMessage = err instanceof Error ? err.message : "Failed to generate drink. Please try again.";
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
@@ -98,8 +86,7 @@ export default function AIGenerator() {
       setResult({ ...result, generatedImageUrl: imageUrl });
       toast.success("Image regenerated successfully!");
     } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to generate image. Please try again.";
+      const errorMessage = err instanceof Error ? err.message : "Failed to generate image. Please try again.";
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {
@@ -117,7 +104,7 @@ export default function AIGenerator() {
 
       const drinkData = {
         ...result,
-        generatedImageUrl: imageToUse,
+        generatedImageUrl: imageToUse
       };
 
       // Create published post and auto-bookmark
@@ -147,7 +134,7 @@ export default function AIGenerator() {
       description: result.description,
       ingredients: result.ingredients,
       instructions: result.instructions,
-      image: imageToUse, // Include the image data URL
+      image: imageToUse // Include the image data URL
     };
 
     localStorage.setItem("prefillPostData", JSON.stringify(drinkData));
@@ -195,9 +182,7 @@ export default function AIGenerator() {
       <main className="flex-1 overflow-auto p-4">
         <div className="mx-auto max-w-7xl">
           <div className="mb-6 text-center">
-            <p className="text-muted-foreground">
-              Describe your perfect drink and let AI create a custom recipe for you
-            </p>
+            <p className="text-muted-foreground">Describe your perfect drink and let AI create a custom recipe for you</p>
           </div>
 
           <div className="grid lg:grid-cols-2 gap-8">
@@ -216,12 +201,7 @@ export default function AIGenerator() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  <Textarea
-                    placeholder="e.g., A refreshing summer cocktail with tropical vibes, not too sweet..."
-                    value={prompt}
-                    onChange={(e) => setPrompt(e.target.value)}
-                    rows={4}
-                  />
+                  <Textarea placeholder="e.g., A refreshing summer cocktail with tropical vibes, not too sweet..." value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={4} />
 
                   {/* Spirit Selection */}
                   <div>
@@ -230,13 +210,7 @@ export default function AIGenerator() {
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {spiritOptions.map((s) => (
-                        <Button
-                          key={s}
-                          type="button"
-                          variant={spirit === s ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setSpirit(spirit === s ? null : s)}
-                        >
+                        <Button key={s} type="button" variant={spirit === s ? "default" : "outline"} size="sm" onClick={() => setSpirit(spirit === s ? null : s)}>
                           {s}
                         </Button>
                       ))}
@@ -250,13 +224,7 @@ export default function AIGenerator() {
                     </label>
                     <div className="flex flex-wrap gap-2">
                       {flavorOptions.map((f) => (
-                        <Button
-                          key={f}
-                          type="button"
-                          variant={flavor === f ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => setFlavor(flavor === f ? null : f)}
-                        >
+                        <Button key={f} type="button" variant={flavor === f ? "default" : "outline"} size="sm" onClick={() => setFlavor(flavor === f ? null : f)}>
                           {f}
                         </Button>
                       ))}
@@ -270,13 +238,7 @@ export default function AIGenerator() {
                     </label>
                     <div className="flex gap-3">
                       {strengthOptions.map(({ value, label, icon: Icon }) => (
-                        <Button
-                          key={value}
-                          type="button"
-                          variant={strength === value ? "default" : "outline"}
-                          className="flex-1"
-                          onClick={() => setStrength(strength === value ? null : value)}
-                        >
+                        <Button key={value} type="button" variant={strength === value ? "default" : "outline"} className="flex-1" onClick={() => setStrength(strength === value ? null : value)}>
                           <Icon className="mr-2 h-4 w-4" />
                           {label}
                         </Button>
@@ -293,11 +255,7 @@ export default function AIGenerator() {
                     </p>
                   )}
 
-                  <Button
-                    onClick={handleGenerate}
-                    disabled={!isAuthenticated || !prompt.trim() || isLoading}
-                    className="w-full"
-                  >
+                  <Button onClick={handleGenerate} disabled={!isAuthenticated || !prompt.trim() || isLoading} className="w-full">
                     {isLoading ? (
                       <>
                         <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
@@ -325,20 +283,14 @@ export default function AIGenerator() {
                     <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
                       {customImagePreview || result.generatedImageUrl ? (
                         <>
-                          <Image
-                            src={(customImagePreview || result.generatedImageUrl)!}
-                            alt={result.title}
-                            fill
-                            className="object-contain"
-                          />
+                          <Image src={(customImagePreview || result.generatedImageUrl)!} alt={result.title} fill className="object-contain" />
                           {customImagePreview && (
                             <button
                               onClick={() => {
                                 setCustomImage(null);
                                 setCustomImagePreview(undefined);
                               }}
-                              className="absolute top-2 right-2 p-1 rounded-full bg-red-500 text-white hover:bg-red-600"
-                            >
+                              className="absolute top-2 right-2 p-1 rounded-full bg-red-500 text-white hover:bg-red-600">
                               <X className="h-4 w-4" />
                             </button>
                           )}
@@ -353,13 +305,7 @@ export default function AIGenerator() {
 
                     {/* Image Actions */}
                     <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleRegenerateImage}
-                        disabled={isGeneratingImage}
-                        className="flex-1"
-                      >
+                      <Button variant="outline" size="sm" onClick={handleRegenerateImage} disabled={isGeneratingImage} className="flex-1">
                         {isGeneratingImage ? (
                           <>
                             <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
@@ -372,12 +318,7 @@ export default function AIGenerator() {
                           </>
                         )}
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleUploadImage}
-                        className="flex-1"
-                      >
+                      <Button variant="outline" size="sm" onClick={handleUploadImage} className="flex-1">
                         <Upload className="mr-2 h-4 w-4" />
                         Upload Image
                       </Button>
@@ -412,10 +353,7 @@ export default function AIGenerator() {
                         <h4 className="text-lg font-semibold mb-3">Ingredients</h4>
                         <ul className="space-y-2">
                           {result.ingredients.map((ingredient, index) => (
-                            <li
-                              key={index}
-                              className="flex justify-between py-2 border-b last:border-0"
-                            >
+                            <li key={index} className="flex justify-between py-2 border-b last:border-0">
                               <span>{ingredient.name}</span>
                               <span className="text-muted-foreground text-sm">
                                 {ingredient.amount} {ingredient.unit}
@@ -431,9 +369,7 @@ export default function AIGenerator() {
                         <ol className="space-y-3">
                           {result.instructions.map((instruction, index) => (
                             <li key={index} className="flex gap-3">
-                              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-semibold">
-                                {index + 1}
-                              </span>
+                              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-semibold">{index + 1}</span>
                               <p className="text-sm">{instruction}</p>
                             </li>
                           ))}
@@ -442,12 +378,7 @@ export default function AIGenerator() {
 
                       {/* Action Buttons */}
                       <div className="flex gap-2">
-                        <Button
-                          variant="secondary"
-                          onClick={handleSaveDrink}
-                          disabled={isSaving}
-                          className="flex-1"
-                        >
+                        <Button variant="secondary" onClick={handleSaveDrink} disabled={isSaving} className="flex-1">
                           {isSaving ? (
                             <>
                               <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
@@ -473,9 +404,7 @@ export default function AIGenerator() {
                   <Card className="border-dashed">
                     <CardContent className="flex flex-col items-center justify-center py-16 text-center">
                       <Sparkles size={48} className="mb-4 text-muted-foreground opacity-50" />
-                      <p className="text-muted-foreground">
-                        Your AI-generated drink will appear here
-                      </p>
+                      <p className="text-muted-foreground">Your AI-generated drink will appear here</p>
                     </CardContent>
                   </Card>
                 </div>

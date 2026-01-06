@@ -11,29 +11,8 @@ interface AuthFormProps {
   isLoading?: boolean;
 }
 
-export function AuthForm({
-  defaultMode = "signin",
-  onSignIn,
-  onSignUp,
-  isLoading = false,
-}: AuthFormProps) {
+export function AuthForm({ defaultMode = "signin", onSignIn, onSignUp, isLoading = false }: AuthFormProps) {
   const [mode, setMode] = React.useState<"signin" | "signup">(defaultMode);
 
-  return (
-    <div className="w-full">
-      {mode === "signin" ? (
-        <SignIn
-          onSubmit={onSignIn}
-          onSwitchToSignUp={() => setMode("signup")}
-          isLoading={isLoading}
-        />
-      ) : (
-        <SignUp
-          onSubmit={onSignUp}
-          onSwitchToSignIn={() => setMode("signin")}
-          isLoading={isLoading}
-        />
-      )}
-    </div>
-  );
+  return <div className="w-full">{mode === "signin" ? <SignIn onSubmit={onSignIn} onSwitchToSignUp={() => setMode("signup")} isLoading={isLoading} /> : <SignUp onSubmit={onSignUp} onSwitchToSignIn={() => setMode("signin")} isLoading={isLoading} />}</div>;
 }

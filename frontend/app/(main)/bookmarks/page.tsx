@@ -18,11 +18,11 @@ export default function BookmarksPage() {
     data: posts,
     isLoading,
     isError,
-    error,
+    error
   } = useQuery({
     queryKey: queryKeys.bookmarks.list(username),
     queryFn: () => fetchBookmarks(username),
-    enabled: !!username,
+    enabled: !!username
   });
 
   return (
@@ -43,9 +43,7 @@ export default function BookmarksPage() {
 
           {isError && (
             <div className="rounded-lg border border-destructive bg-destructive/10 p-4">
-              <p className="text-sm text-destructive">
-                Error: {error?.message || "Failed to load bookmarks"}
-              </p>
+              <p className="text-sm text-destructive">Error: {error?.message || "Failed to load bookmarks"}</p>
             </div>
           )}
 

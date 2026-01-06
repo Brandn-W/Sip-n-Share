@@ -31,7 +31,9 @@ def get_user_stats(req: func.HttpRequest) -> func.HttpResponse:
 
         if not username:
             return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "username parameter is required"}),
+                body=json.dumps(
+                    {"result": False, "msg": "username parameter is required"}
+                ),
                 mimetype="application/json",
                 status_code=400,
             )
@@ -80,7 +82,9 @@ def get_user_stats(req: func.HttpRequest) -> func.HttpResponse:
     except Exception as e:
         logging.error(f"Error fetching user stats: {str(e)}", exc_info=True)
         return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": f"Failed to fetch user stats: {str(e)}"}),
+            body=json.dumps(
+                {"result": False, "msg": f"Failed to fetch user stats: {str(e)}"}
+            ),
             mimetype="application/json",
             status_code=500,
         )

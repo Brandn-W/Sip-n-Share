@@ -29,15 +29,11 @@ export async function getToken(url: string): Promise<TokenResponse> {
   return (await response.json()) as TokenResponse;
 }
 
-export async function joinRoom(
-  roomId: string,
-  userId: string,
-  role: string = "Presenter"
-): Promise<void> {
+export async function joinRoom(roomId: string, userId: string, role: string = "Presenter"): Promise<void> {
   const response = await fetch(`${BACKEND_URL}/join-room`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ room_id: roomId, user_id: userId, role }),
+    body: JSON.stringify({ room_id: roomId, user_id: userId, role })
   });
 
   if (!response.ok) {
@@ -50,7 +46,7 @@ export async function createRoom(validFrom?: string, validUntil?: string): Promi
   const response = await fetch(`${BACKEND_URL}/create-room`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ valid_from: validFrom, valid_until: validUntil }),
+    body: JSON.stringify({ valid_from: validFrom, valid_until: validUntil })
   });
 
   if (!response.ok) {
@@ -65,7 +61,7 @@ export async function leaveRoom(roomId: string, userId: string): Promise<void> {
   const response = await fetch(`${BACKEND_URL}/leave-room`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ room_id: roomId, user_id: userId }),
+    body: JSON.stringify({ room_id: roomId, user_id: userId })
   });
 
   if (!response.ok) {
