@@ -49,7 +49,5 @@ backend/testTemp/test_prompt_get.py
 backend/testTemp/test_prompt_delete.py
 backend/testTemp/test_player_welcome.py
 
-# Athropic
-.claude/
 
 .nvmrc
