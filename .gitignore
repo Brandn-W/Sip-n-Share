@@ -44,8 +44,12 @@ terraform.tfstate.backup
 terraform.*.backup
 *.tfvars
 **/*.tfstate.lock.info
+backend/testTemp/test_prompt_moderate.py
+backend/testTemp/test_prompt_get.py
+backend/testTemp/test_prompt_delete.py
+backend/testTemp/test_player_welcome.py
 
-# Athropic 
-.claude/ 
+# Athropic
+.claude/
 
 .nvmrc
