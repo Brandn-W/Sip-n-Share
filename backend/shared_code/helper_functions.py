@@ -560,6 +560,7 @@ def deleteComment(req):
             return func.HttpResponse(
                 body=json.dumps({"result": False, "msg": "Invalid delete subject"}),
                 mimetype="application/json",
+                status_code=404,
             )
         query_dict = {
             "id": (Relation.EQ, id),
