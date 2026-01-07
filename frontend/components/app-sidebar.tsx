@@ -1,6 +1,6 @@
 "use client";
 
-import { HomeIcon, UsersIcon, MessageSquareIcon, BookmarkIcon, SettingsIcon, UserIcon, TrendingUpIcon, Sparkles, PlusCircle, Star, VideoIcon } from "lucide-react";
+import { HomeIcon, UsersIcon, BookmarkIcon, SettingsIcon, UserIcon, TrendingUpIcon, Sparkles, PlusCircle, Star, VideoIcon } from "lucide-react";
 
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator } from "@/components/ui/sidebar";
 import { UserAvatar } from "@/components/feed/user-avatar";
