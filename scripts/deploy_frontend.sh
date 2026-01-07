@@ -7,5 +7,6 @@ GCP_ARTIFACT_REGISTRY_NAME="sip-n-share"
 FRONTEND_SERVICE_NAME="frontend"
 FRONTEND_IMAGE="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REGISTRY_NAME}/${FRONTEND_SERVICE_NAME}:latest"
 
-gcloud run deploy ${FRONTEND_SERVICE_NAME} --image=${FRONTEND_IMAGE} --region=${GCP_REGION} --platform=managed --allow-unauthenticated
+gcloud run deploy ${FRONTEND_SERVICE_NAME} --image=${FRONTEND_IMAGE} --region=${GCP_REGION} --platform=managed --allow-unauthenticated --port=3000
+
 
