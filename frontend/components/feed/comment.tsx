@@ -37,7 +37,6 @@ export function Comment({ comment, replies = [], className, depth = 0 }: Comment
   const queryClient = useQueryClient();
   const auth = useAtomValue(authAtom);
   const preferredLanguage = useAtomValue(preferredLanguageAtom);
-  const router = useRouter();
 
   const commentText = getTranslatedText(comment.text, preferredLanguage);
   const isNested = depth > 0;
