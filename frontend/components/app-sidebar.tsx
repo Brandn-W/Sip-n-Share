@@ -44,11 +44,6 @@ const mainNavItems = [
     badge: 3
   },
   {
-    title: "Messages",
-    url: "#",
-    icon: MessageSquareIcon
-  },
-  {
     title: "Friends",
     url: "/friends",
     icon: UsersIcon
