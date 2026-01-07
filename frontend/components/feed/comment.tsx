@@ -14,7 +14,6 @@ import { toggleCommentLike, deleteCommentAzure } from "@/lib/api/comments";
 import { useAtomValue } from "jotai";
 import { authAtom } from "@/atoms/auth";
 import { preferredLanguageAtom } from "@/atoms/language";
-import { useRouter } from "next/navigation";
 
 export interface CommentNode extends CommentData {
   children: CommentNode[];
