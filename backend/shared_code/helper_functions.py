@@ -119,7 +119,9 @@ def getProxy(table: str):
 def getFromTableByFilter(table: str, query_filter: dict):
     try:
         query_results_all = []
-        for queried_item in getProxy(table).query_items(
+        containerProxy = getProxy(table)
+        logging.info(f"container: {containerProxy}")
+        for queried_item in containerProxy.query_items(
             query=buildQuery(table, query_filter),
             enable_cross_partition_query=True,
         ):
@@ -127,7 +129,7 @@ def getFromTableByFilter(table: str, query_filter: dict):
             query_results_all.append(json.loads(json.dumps(queried_item, indent=True)))
         return query_results_all
     except Exception as e:
-        logging.error(e)
+        logging.warning(e)
         return []
 
 
@@ -332,7 +334,7 @@ def createTasteProfileBody(
 def createComment(req: func.HttpRequest) -> func.HttpResponse:
     try:
         req_body = req.get_json()
-        if not (20 <= len(req_body["text"]) < 50000):
+        if not (5 <= len(req_body["text"]) < 50000):
             return func.HttpResponse(
                 body=json.dumps(
                     {
@@ -540,6 +542,86 @@ def like(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
             status_code=500,
         )
+
+
+def deleteRepliesRecursive(replies):
+    for reply in replies:
+        deleteCommentById(reply['id'])
+        repliesR = getRepliesById(reply['id'])
+        deleteRepliesRecursive(repliesR)
+
+
+def deleteComment(req):
+    try:
+        req_body = req.get_json()
+        id = req_body.get("id")
+        username = req_body.get("username")
+        if (id is None or username is None):
+            return func.HttpResponse(
+                body=json.dumps({"result": False, "msg": "Invalid delete subject"}),
+                mimetype="application/json",
+            )
+        query_dict = {
+            "id": (Relation.EQ, id),
+            "username": (Relation.EQ, username)
+        }
+        container_name = get_secret("CommentsContainerName", "comments")
+        comments = getFromTableByFilter(container_name, query_dict)
+        if len(comments) > 0:
+            comment = comments[0]
+            CommentsContainerProxy.delete_item(item=comment, partition_key = comment['username'])
+            replies = getRepliesById(id)
+            deleteRepliesRecursive(replies)
+        else:
+            return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": "Bad Request: Either the id or username is invalid."}),
+            mimetype="application/json",
+            status_code=400,
+        )
+        return func.HttpResponse(
+            body=json.dumps({"result": True, "msg": "OK"}),
+            mimetype="application/json",
+            status_code=200
+        )
+    except Exception as e:
+        logging.error(e)
+        return func.HttpResponse(
+            body=json.dumps({"result": False, "msg": e.__str__}),
+            mimetype="application/json",
+            status_code=500,
+        )
+
+
+def deleteCommentById(id):
+    query_dict = {
+            "id": (Relation.EQ, id),
+        }
+    container_name = get_secret("CommentsContainerName", "comments")
+    comments = getFromTableByFilter(container_name, query_dict)
+    if len(comments) > 0:
+        comment = comments[0]
+        CommentsContainerProxy.delete_item(item=comment, partition_key = comment['username'])
+        deleteCommentLikesByCommentId(comment['id'])
+        
+
+def deleteCommentLikesByCommentId(id):
+    query_dict = {
+            "commentId": (Relation.EQ, id),
+        }
+    container_name = get_secret("CommentLikesContainerName", "commentLikes")
+    commentLikes = getFromTableByFilter(container_name, query_dict)
+    if len(commentLikes) > 0:
+        like = commentLikes[0]
+        CommentsContainerProxy.delete_item(item=like, partition_key = like['username'])
+
+def getRepliesById(id):
+    query_dict_2 = {
+        "repliesTo" : (Relation.EQ, id)
+    }
+    container_name = get_secret("CommentsContainerName", "comments")
+    replies = getFromTableByFilter(container_name, query_dict_2)
+    return replies
+    
 
 
 def createBookmarkBody(postId, username):

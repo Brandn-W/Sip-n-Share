@@ -12,3 +12,4 @@ bp = func.Blueprint()
 )
 def upvoteComment(req: func.HttpRequest) -> func.HttpResponse:
     return like(req)
+    
