@@ -7,6 +7,7 @@ export interface TranslatedIngredient {
   name: Translation[];
   amount: string;
   unit: string;
+  quantity: string;
 }
 
 export interface Ingredient {
@@ -42,6 +43,9 @@ export interface PostData {
   comments?: CommentData[];
   isBookmarked?: boolean;
   isLiked?: boolean;
+  content?: Translation[];
+  images?: string[];
+
 }
 
 export interface UserData {
