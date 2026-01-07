@@ -32,6 +32,8 @@ from routes.user_stats_get import bp as user_stats_get_bp
 from routes.users_get import bp as users_get
 from routes.userUpdate import bp as user_update_bp
 from routes.welcome import bp as welcome_bp
+from routes.post_delete import bp as post_delete_bp
+from routes.comment_delete import bp as comment_delete_bp
 
 azure_logger = logging.getLogger("azure")
 azure_logger.setLevel(logging.WARNING)
@@ -73,3 +75,5 @@ app.register_functions(follow_status_get_bp)
 app.register_functions(rooms_bp)
 app.register_functions(acs_bp)
 app.register_functions(users_get)
+app.register_functions(post_delete_bp)
+app.register_functions(comment_delete_bp)
