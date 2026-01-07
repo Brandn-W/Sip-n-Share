@@ -10,10 +10,11 @@ import { CommentData } from "@/types/social-feed";
 import { queryKeys } from "@/providers/react-query-provider";
 import { cn, getInitials, getTranslatedText, formatTimeAgo } from "@/lib/utils";
 import { toast } from "sonner";
-import { toggleCommentLike } from "@/lib/api/comments";
+import { toggleCommentLike, deleteCommentAzure } from "@/lib/api/comments";
 import { useAtomValue } from "jotai";
 import { authAtom } from "@/atoms/auth";
 import { preferredLanguageAtom } from "@/atoms/language";
+import { useRouter } from "next/navigation";
 
 export interface CommentNode extends CommentData {
   children: CommentNode[];
@@ -36,6 +37,7 @@ export function Comment({ comment, replies = [], className, depth = 0 }: Comment
   const queryClient = useQueryClient();
   const auth = useAtomValue(authAtom);
   const preferredLanguage = useAtomValue(preferredLanguageAtom);
+  const router = useRouter();
 
   const commentText = getTranslatedText(comment.text, preferredLanguage);
   const isNested = depth > 0;
@@ -80,6 +82,18 @@ export function Comment({ comment, replies = [], className, depth = 0 }: Comment
     setIsReplying(false);
   };
 
+  const deleteComment = async (id: string, username: string | undefined) => {
+    // call endpoint delete fn
+    if (username !== undefined) {
+      const deleted = await deleteCommentAzure(id, username);
+      if (deleted) {
+        window.location.reload();
+      }
+    } else {
+      console.log("Rip Bozo");
+    }
+  }
+
   return (
     <div className={cn("group", className)}>
       <div className={cn("flex gap-3", isNested && "relative")}>
@@ -90,6 +104,14 @@ export function Comment({ comment, replies = [], className, depth = 0 }: Comment
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-sm font-semibold text-foreground">{comment.username}</span>
               <span className="text-[11px] text-muted-foreground">{formatTimeAgo(comment.createdAt)}</span>
+              <button 
+                onClick={() => {deleteComment(comment.id, auth?.username)}}
+                className="ml-auto text-muted-foreground hover:text-red-500 transition-colors p-1 rounded-md hover:bg-red-50"
+                title="Delete comment">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+              </button>
             </div>
             <p className="mt-1 text-sm text-foreground/90 leading-relaxed wrap-break-word">{commentText}</p>
           </div>
