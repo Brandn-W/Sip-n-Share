@@ -126,3 +126,31 @@ export async function toggleCommentLike(commentId: string, username: string): Pr
 
   return { liked: data.liked };
 }
+
+/**
+ * Delete a comment
+ * Backend endpoint: POST /comment/delete
+ */
+export async function deleteCommentAzure(commentId: string, username: string): Promise<boolean> {
+  const response = await fetch(`${BACKEND_URL}/comment/delete`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      username : username, id : commentId
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to delete comment");
+  }
+
+  const data = await response.json();
+
+  if (!data.result) {
+    throw new Error(data.msg || "Failed to delete comment");
+  }
+
+  return true;
+}

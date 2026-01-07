@@ -16,7 +16,7 @@ import { cn, getInitials, getTranslatedText } from "@/lib/utils";
 import { toast } from "sonner";
 import Image from "next/image";
 import { toggleBookmark } from "@/lib/api/bookmarks";
-import { togglePostLike } from "@/lib/api/posts";
+import { togglePostLike, deletePostAzure } from "@/lib/api/posts";
 import { getPostComments } from "@/lib/api/comments";
 import { useAtomValue } from "jotai";
 import { authAtom } from "@/atoms/auth";
@@ -100,6 +100,18 @@ export function PostCard({ post, className }: PostCardProps) {
     setShowComments(!showComments);
   };
 
+  const deletePost = async (id: string, username: string | undefined) => {
+      // call endpoint delete fn
+      if (username !== undefined) {
+        const deleted = await deletePostAzure(id, username);
+        if (deleted) {
+          window.location.reload();
+        }
+      } else {
+        console.log("Rip Bozo");
+      }
+    }
+
   // Fetch comments when the comments section is expanded
   const {
     data: comments,
@@ -115,15 +127,25 @@ export function PostCard({ post, className }: PostCardProps) {
   return (
     <Card className={cn("w-full", className)}>
       <CardHeader className="pb-3">
-        <button onClick={handleProfileClick} className="flex items-center gap-3 hover:opacity-80 transition-opacity w-fit">
-          <UserAvatar src={undefined} fallback={getInitials(displayName)} size="md" />
-          <div className="flex flex-col">
-            <span className="font-semibold">{displayName}</span>
-            <span className="text-xs text-muted-foreground" suppressHydrationWarning>
-              {post.createdAt}
-            </span>
-          </div>
-        </button>
+        <div className="flex items-center justify-between">
+          <button onClick={handleProfileClick} className="flex items-center gap-3 hover:opacity-80 transition-opacity w-fit">
+            <UserAvatar src={undefined} fallback={getInitials(displayName)} size="md" />
+            <div className="flex flex-col">
+              <span className="font-semibold">{displayName}</span>
+              <span className="text-xs text-muted-foreground" suppressHydrationWarning>
+                {post.createdAt}
+              </span>
+            </div>
+          </button>
+          <button 
+                onClick={() => {deletePost(post.id, auth?.username)}}
+                className="ml-auto text-muted-foreground hover:text-red-500 transition-colors p-1 rounded-md hover:bg-red-50"
+                title="Delete post">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+              </button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <When condition={!!title}>

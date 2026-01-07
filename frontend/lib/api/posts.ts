@@ -90,3 +90,32 @@ export async function togglePostLike(postId: string, username: string): Promise<
 
   return { liked: data.liked };
 }
+
+
+/**
+ * Delete a post
+ * Backend endpoint: POST /post/delete
+ */
+export async function deletePostAzure(postId: string, username: string): Promise<boolean> {
+  const response = await fetch(`${BACKEND_URL}/post/delete`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      username : username, postId : postId
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to delete post");
+  }
+
+  const data = await response.json();
+
+  if (!data.result) {
+    throw new Error(data.msg || "Failed to delete post");
+  }
+
+  return true;
+}
