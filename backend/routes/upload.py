@@ -17,29 +17,15 @@ def upload(req: func.HttpRequest) -> func.HttpResponse:
     try:
         file = req.files.get("file")
         if not file:
-            return func.HttpResponse(
-                json.dumps({"error": "No file provided"}),
-                status_code=400,
-                mimetype="application/json",
-            )
+            return func.HttpResponse(json.dumps({"error": "No file provided"}), status_code=400, mimetype="application/json", )
 
         container_name = get_secret(key="AZURE_BLOB_CONTAINER_NAME", default="images")
         blob_service_client = get_blob_client()
         container_client = blob_service_client.get_container_client(container_name)
 
-        container_client.upload_blob(
-            name=file.filename, data=file.stream.read(), overwrite=True
-        )
+        container_client.upload_blob(name=file.filename, data=file.stream.read(), overwrite=True)
 
-        return func.HttpResponse(
-            json.dumps({"message": f"File {file.filename} uploaded successfully"}),
-            status_code=200,
-            mimetype="application/json",
-        )
+        return func.HttpResponse(json.dumps({"message": f"File {file.filename} uploaded successfully"}), status_code=200, mimetype="application/json", )
     except Exception as e:
         logging.error(f"Unexpected error: {e}")
-        return func.HttpResponse(
-            json.dumps({"error": f"Unexpected error: {e}"}),
-            status_code=500,
-            mimetype="application/json",
-        )
+        return func.HttpResponse(json.dumps({"error": f"Unexpected error: {e}"}), status_code=500, mimetype="application/json", )

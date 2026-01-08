@@ -45,7 +45,6 @@ export interface PostData {
   isLiked?: boolean;
   content?: Translation[];
   images?: string[];
-
 }
 
 export interface UserData {

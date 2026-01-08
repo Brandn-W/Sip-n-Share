@@ -11,5 +11,5 @@ export const SUPPORTED_LANGUAGES = [
   { code: "cy", name: "Welsh", nativeName: "Cymraeg" },
   { code: "ta", name: "Tamil", nativeName: "தமிழ்" },
   { code: "zh-Hans", name: "Chinese Simplified", nativeName: "简体中文" },
-  { code: "ar", name: "Arabic", nativeName: "العربية" },
+  { code: "ar", name: "Arabic", nativeName: "العربية" }
 ] as const;

@@ -29,11 +29,7 @@ try:
     if not azure_endpoint:
         raise ValueError("AzureOpenAIEndpoint is missing")
 
-    OpenAIClient = AzureOpenAI(
-        api_key=api_key,
-        api_version=api_version,
-        azure_endpoint=azure_endpoint,
-    )
+    OpenAIClient = AzureOpenAI(api_key=api_key, api_version=api_version, azure_endpoint=azure_endpoint, )
     print("[OpenAI Init] Client initialized successfully")
     logging.info("Azure OpenAI client initialized successfully")
 except Exception as e:

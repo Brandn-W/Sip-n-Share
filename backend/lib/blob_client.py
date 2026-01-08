@@ -8,12 +8,7 @@ credential = AzureNamedKeyCredential(
     # NO DEFAULT KEY HERE
     key=get_secret(key="AZURE_STORAGE_ACCOUNT_KEY"),
 )
-blob_service_client = BlobServiceClient(
-    account_url=get_secret(
-        "AZURE_STORAGE_ACCOUNT_URL", default="https://sipnshare.blob.core.windows.net/"
-    ),
-    credential=credential,
-)
+blob_service_client = BlobServiceClient(account_url=get_secret("AZURE_STORAGE_ACCOUNT_URL", default="https://sipnshare.blob.core.windows.net/"), credential=credential, )
 
 
 def get_blob_client():

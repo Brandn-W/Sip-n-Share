@@ -16,11 +16,7 @@ from shared_code.helper_functions import Relation, getFromTableByFilter
 bp = func.Blueprint()
 
 
-@bp.route(
-    route="api/taste/profiles",
-    methods=[func.HttpMethod.GET],
-    auth_level=func.AuthLevel.ANONYMOUS,
-)
+@bp.route(route="api/taste/profiles", methods=[func.HttpMethod.GET], auth_level=func.AuthLevel.ANONYMOUS, )
 def get_taste_profiles(req: func.HttpRequest) -> func.HttpResponse:
     """
     Retrieve all taste profiles for a user.
@@ -38,33 +34,19 @@ def get_taste_profiles(req: func.HttpRequest) -> func.HttpResponse:
         username = req.params.get("username")
 
         if not username:
-            return func.HttpResponse(
-                body=json.dumps(
-                    {"result": False, "msg": "Username query parameter is required"}
-                ),
-                mimetype="application/json",
-            )
+            return func.HttpResponse(body=json.dumps({"result": False, "msg": "Username query parameter is required"}), mimetype="application/json", )
 
         # Query all taste profiles for the user
         query_dict = {"username": (Relation.EQ, username)}
-        profiles = getFromTableByFilter(
-            get_secret("TasteProfilesContainerName", "tasteProfiles"), query_dict
-        )
+        profiles = getFromTableByFilter(get_secret("TasteProfilesContainerName", "tasteProfiles"), query_dict)
 
         # Sort by dateTried descending (most recent first)
         # Cosmos DB queries would require ORDER BY clause, so we sort client-side
         profiles.sort(key=lambda x: x.get("dateTried", ""), reverse=True)
 
         logging.info(f"Retrieved {len(profiles)} taste profiles for user: {username}")
-        return func.HttpResponse(
-            body=json.dumps({"result": True, "msg": "OK", "body": profiles}),
-            mimetype="application/json",
-        )
+        return func.HttpResponse(body=json.dumps({"result": True, "msg": "OK", "body": profiles}), mimetype="application/json", )
 
     except Exception as e:
         logging.error(f"Error retrieving taste profiles: {e}")
-        return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": str(e)}),
-            mimetype="application/json",
-            status_code=500,
-        )
+        return func.HttpResponse(body=json.dumps({"result": False, "msg": str(e)}), mimetype="application/json", status_code=500, )

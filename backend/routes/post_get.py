@@ -18,12 +18,7 @@ def get_post_like_count(post_id: str) -> int:
     """Count the number of likes for a specific post."""
     try:
         query = f"SELECT VALUE COUNT(1) FROM c WHERE c.postId = '{post_id}'"
-        result = list(
-            PostLikesContainerProxy.query_items(
-                query=query,
-                enable_cross_partition_query=True,
-            )
-        )
+        result = list(PostLikesContainerProxy.query_items(query=query, enable_cross_partition_query=True, ))
         return result[0] if result else 0
     except Exception as e:
         logging.warning(f"Failed to count likes for post {post_id}: {e}")
@@ -34,23 +29,14 @@ def check_user_liked_post(post_id: str, username: str) -> bool:
     """Check if a specific user has liked a specific post."""
     try:
         query = f"SELECT VALUE COUNT(1) FROM c WHERE c.postId = '{post_id}' AND c.username = '{username}'"
-        result = list(
-            PostLikesContainerProxy.query_items(
-                query=query,
-                enable_cross_partition_query=True,
-            )
-        )
+        result = list(PostLikesContainerProxy.query_items(query=query, enable_cross_partition_query=True, ))
         return result[0] > 0 if result else False
     except Exception as e:
         logging.warning(f"Failed to check if user {username} liked post {post_id}: {e}")
         return False
 
 
-@bp.route(
-    route="api/post",
-    methods=[func.HttpMethod.GET],
-    auth_level=func.AuthLevel.ANONYMOUS,
-)
+@bp.route(route="api/post", methods=[func.HttpMethod.GET], auth_level=func.AuthLevel.ANONYMOUS, )
 def get_single_post(req: func.HttpRequest) -> func.HttpResponse:
     """
     Get a single post by its ID.
@@ -71,13 +57,7 @@ def get_single_post(req: func.HttpRequest) -> func.HttpResponse:
         username = req.params.get("username", "")
 
         if not post_id:
-            return func.HttpResponse(
-                body=json.dumps(
-                    {"result": False, "msg": "Missing 'postId' query parameter"}
-                ),
-                mimetype="application/json",
-                status_code=400,
-            )
+            return func.HttpResponse(body=json.dumps({"result": False, "msg": "Missing 'postId' query parameter"}), mimetype="application/json", status_code=400, )
 
         # Query Cosmos DB for the specific post
         query = f"SELECT * FROM c WHERE c.id = '{post_id}'"
@@ -85,19 +65,12 @@ def get_single_post(req: func.HttpRequest) -> func.HttpResponse:
         logging.info(f"Fetching post with ID: {post_id}")
 
         posts = []
-        for queried_item in PostContainerProxy.query_items(
-            query=query,
-            enable_cross_partition_query=True,
-        ):
+        for queried_item in PostContainerProxy.query_items(query=query, enable_cross_partition_query=True, ):
             posts.append(json.loads(json.dumps(queried_item)))
 
         if len(posts) == 0:
             logging.info(f"Post not found with ID: {post_id}")
-            return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "Post not found"}),
-                mimetype="application/json",
-                status_code=404,
-            )
+            return func.HttpResponse(body=json.dumps({"result": False, "msg": "Post not found"}), mimetype="application/json", status_code=404, )
 
         # Update like count and isLiked status for the post
         post = posts[0]
@@ -109,16 +82,8 @@ def get_single_post(req: func.HttpRequest) -> func.HttpResponse:
 
         logging.info(f"Successfully fetched post with ID: {post_id}")
 
-        return func.HttpResponse(
-            body=json.dumps({"result": True, "msg": "OK", "body": post}),
-            mimetype="application/json",
-            status_code=200,
-        )
+        return func.HttpResponse(body=json.dumps({"result": True, "msg": "OK", "body": post}), mimetype="application/json", status_code=200, )
 
     except Exception as e:
         logging.error(f"Error fetching post: {e}")
-        return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": str(e)}),
-            mimetype="application/json",
-            status_code=500,
-        )
+        return func.HttpResponse(body=json.dumps({"result": False, "msg": str(e)}), mimetype="application/json", status_code=500, )

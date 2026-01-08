@@ -66,11 +66,7 @@ Requirements:
     return prompt
 
 
-@bp.route(
-    route="api/ai/generate-drink",
-    methods=[func.HttpMethod.POST],
-    auth_level=func.AuthLevel.ANONYMOUS,
-)
+@bp.route(route="api/ai/generate-drink", methods=[func.HttpMethod.POST], auth_level=func.AuthLevel.ANONYMOUS, )
 def generate_drink(req: func.HttpRequest) -> func.HttpResponse:
     """
     Generate an AI-powered drink recipe using Azure OpenAI.
@@ -95,22 +91,14 @@ def generate_drink(req: func.HttpRequest) -> func.HttpResponse:
 
         # Validate required fields
         if "prompt" not in req_body:
-            return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "Missing 'prompt' field"}),
-                mimetype="application/json",
-                status_code=400,
-            )
+            return func.HttpResponse(body=json.dumps({"result": False, "msg": "Missing 'prompt' field"}), mimetype="application/json", status_code=400, )
 
         user_prompt = req_body["prompt"]
         preferences = req_body.get("preferences", {})
 
         # Validate prompt is not empty
         if not user_prompt or not user_prompt.strip():
-            return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "Prompt cannot be empty"}),
-                mimetype="application/json",
-                status_code=400,
-            )
+            return func.HttpResponse(body=json.dumps({"result": False, "msg": "Prompt cannot be empty"}), mimetype="application/json", status_code=400, )
 
         # Build prompt for AI
         ai_prompt = build_drink_generation_prompt(user_prompt, preferences)
@@ -118,28 +106,13 @@ def generate_drink(req: func.HttpRequest) -> func.HttpResponse:
         # Check if OpenAI client is initialized
         if OpenAIClient is None:
             logging.error("Azure OpenAI client is not initialized")
-            return func.HttpResponse(
-                body=json.dumps(
-                    {
-                        "result": False,
-                        "msg": "Azure OpenAI service is not available. Check configuration.",
-                    }
-                ),
-                mimetype="application/json",
-                status_code=500,
-            )
+            return func.HttpResponse(body=json.dumps({"result": False, "msg": "Azure OpenAI service is not available. Check configuration.", }), mimetype="application/json", status_code=500, )
 
         # Call Azure OpenAI (Phi-4)
         logging.info(f"Generating drink recipe for prompt: '{user_prompt}'...")
         response = OpenAIClient.chat.completions.create(
             model=OPENAI_DEPLOYMENT,  # "Phi-4"
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are an expert mixologist and cocktail creator with years of experience. You create creative, delicious, and realistic drink recipes. Always respond with valid JSON in the exact format requested.",
-                },
-                {"role": "user", "content": ai_prompt},
-            ],
+            messages=[{"role": "system", "content": "You are an expert mixologist and cocktail creator with years of experience. You create creative, delicious, and realistic drink recipes. Always respond with valid JSON in the exact format requested.", }, {"role": "user", "content": ai_prompt}, ],
             temperature=0.8,  # Higher temperature for more creativity
             max_tokens=1500,  # More tokens for detailed recipes
             response_format={"type": "json_object"},  # Ensures JSON response
@@ -150,34 +123,14 @@ def generate_drink(req: func.HttpRequest) -> func.HttpResponse:
         drink_recipe = json.loads(ai_response)
 
         logging.info(f"Successfully generated drink: {drink_recipe.get('title')}")
-        return func.HttpResponse(
-            body=json.dumps({"result": True, "msg": "OK", "data": drink_recipe}),
-            mimetype="application/json",
-        )
+        return func.HttpResponse(body=json.dumps({"result": True, "msg": "OK", "data": drink_recipe}), mimetype="application/json", )
 
     except json.JSONDecodeError as e:
         logging.error(f"Failed to parse AI response as JSON: {e}")
-        return func.HttpResponse(
-            body=json.dumps(
-                {
-                    "result": False,
-                    "msg": "AI response parsing error - invalid JSON format",
-                }
-            ),
-            mimetype="application/json",
-            status_code=500,
-        )
+        return func.HttpResponse(body=json.dumps({"result": False, "msg": "AI response parsing error - invalid JSON format", }), mimetype="application/json", status_code=500, )
     except ValueError as e:
         logging.error(f"Invalid request body: {e}")
-        return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": "Invalid JSON in request body"}),
-            mimetype="application/json",
-            status_code=400,
-        )
+        return func.HttpResponse(body=json.dumps({"result": False, "msg": "Invalid JSON in request body"}), mimetype="application/json", status_code=400, )
     except Exception as e:
         logging.error(f"Error generating drink recipe: {e}")
-        return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": str(e)}),
-            mimetype="application/json",
-            status_code=500,
-        )
+        return func.HttpResponse(body=json.dumps({"result": False, "msg": str(e)}), mimetype="application/json", status_code=500, )
