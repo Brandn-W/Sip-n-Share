@@ -14,12 +14,7 @@ from shared_code.helper_functions import Relation, getFromTableByFilter
 bp = func.Blueprint()
 
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
-CONTENT_TYPE_EXTENSIONS = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/gif": "gif",
-    "image/webp": "webp",
-}
+CONTENT_TYPE_EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png", "image/gif": "gif", "image/webp": "webp", }
 
 
 def delete_old_avatar_from_blob(avatar_url: str | None) -> None:
@@ -34,10 +29,7 @@ def delete_old_avatar_from_blob(avatar_url: str | None) -> None:
 
     try:
         # Get the storage account URL to check if this is our blob
-        storage_account_url = get_secret(
-            "AZURE_STORAGE_ACCOUNT_URL",
-            default="https://sipnshare.blob.core.windows.net/",
-        )
+        storage_account_url = get_secret("AZURE_STORAGE_ACCOUNT_URL", default="https://sipnshare.blob.core.windows.net/", )
 
         # Only attempt to delete if it's a blob in our storage account
         if not avatar_url.startswith(storage_account_url):
@@ -60,9 +52,7 @@ def delete_old_avatar_from_blob(avatar_url: str | None) -> None:
         logging.warning(f"Failed to delete old avatar (may not exist): {e}")
 
 
-def upload_avatar_to_blob(
-    username: str, base64_data: str, content_type: str
-) -> str | None:
+def upload_avatar_to_blob(username: str, base64_data: str, content_type: str) -> str | None:
     """
     Upload base64 encoded image data to Azure Blob Storage.
 
@@ -87,12 +77,7 @@ def upload_avatar_to_blob(
         blob_service_client = get_blob_client()
         container_client = blob_service_client.get_container_client(container_name)
 
-        blob_client = container_client.upload_blob(
-            name=blob_name,
-            data=image_data,
-            content_settings=ContentSettings(content_type=content_type),
-            overwrite=True,
-        )
+        blob_client = container_client.upload_blob(name=blob_name, data=image_data, content_settings=ContentSettings(content_type=content_type), overwrite=True, )
 
         # Return the URL of the uploaded blob
         return blob_client.url
@@ -101,11 +86,7 @@ def upload_avatar_to_blob(
         return None
 
 
-@bp.route(
-    route="user/update",
-    methods=[func.HttpMethod.PUT],
-    auth_level=func.AuthLevel.ANONYMOUS,
-)
+@bp.route(route="user/update", methods=[func.HttpMethod.PUT], auth_level=func.AuthLevel.ANONYMOUS, )
 def update(req: func.HttpRequest) -> func.HttpResponse:
     try:
         req_body: dict[str, str] = req.get_json()
@@ -115,9 +96,7 @@ def update(req: func.HttpRequest) -> func.HttpResponse:
         bio = req_body.get("bio")
         avatar = req_body.get("avatar")
         query_dict = {"username": (Relation.EQ, username)}
-        query_results_all = getFromTableByFilter(
-            get_secret("UserContainerName", "users"), query_dict
-        )
+        query_results_all = getFromTableByFilter(get_secret("UserContainerName", "users"), query_dict)
         if len(query_results_all) == 1:
             user = query_results_all[0]
             if displayName is not None and len(displayName) > 0:
@@ -129,43 +108,22 @@ def update(req: func.HttpRequest) -> func.HttpResponse:
                 content_type = avatar.get("contentType")
                 if avatar_data and content_type:
                     if content_type not in ALLOWED_CONTENT_TYPES:
-                        return func.HttpResponse(
-                            body=json.dumps(
-                                {
-                                    "result": False,
-                                    "msg": f"Invalid content type. Allowed: {', '.join(ALLOWED_CONTENT_TYPES)}",
-                                }
-                            ),
-                            mimetype="application/json",
-                            status_code=400,
-                        )
+                        return func.HttpResponse(body=json.dumps({"result": False, "msg": f"Invalid content type. Allowed: {', '.join(ALLOWED_CONTENT_TYPES)}", }), mimetype="application/json", status_code=400, )
                     # Delete old avatar from blob storage if it exists
                     old_avatar_url = user.get("avatarURL")
                     delete_old_avatar_from_blob(old_avatar_url)
 
                     # Upload new avatar to blob storage
-                    avatar_url = upload_avatar_to_blob(
-                        username, avatar_data, content_type
-                    )
+                    avatar_url = upload_avatar_to_blob(username, avatar_data, content_type)
                     if avatar_url:
                         user["avatarURL"] = avatar_url
             logging.info(user)
             UserContainerProxy.upsert_item(body=user)
             logging.info("update successful")
-            return func.HttpResponse(
-                body=json.dumps({"result": True, "msg": "OK"}),
-                mimetype="application/json",
-            )
+            return func.HttpResponse(body=json.dumps({"result": True, "msg": "OK"}), mimetype="application/json", )
         elif len(query_results_all) == 0:
             logging.info("Nonexistent user!")
-            return func.HttpResponse(
-                body=json.dumps({"result": False, "msg": "User does not exist"}),
-                mimetype="application/json",
-            )
+            return func.HttpResponse(body=json.dumps({"result": False, "msg": "User does not exist"}), mimetype="application/json", )
     except Exception as e:
         logging.error(e)
-        return func.HttpResponse(
-            body=json.dumps({"result": False, "msg": e.__str__}),
-            mimetype="application/json",
-            status_code=500,
-        )
+        return func.HttpResponse(body=json.dumps({"result": False, "msg": e.__str__}), mimetype="application/json", status_code=500, )

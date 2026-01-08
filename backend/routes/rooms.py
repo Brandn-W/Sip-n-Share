@@ -12,9 +12,7 @@ bp = func.Blueprint()
 def list_rooms(req: func.HttpRequest) -> func.HttpResponse:
     logging.info(f"Request: {req.route_params}")
     rooms_list = rooms.list_rooms()
-    return func.HttpResponse(
-        json.dumps(rooms_list), status_code=200, mimetype="application/json"
-    )
+    return func.HttpResponse(json.dumps(rooms_list), status_code=200, mimetype="application/json")
 
 
 @bp.route(route="create-room", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
@@ -26,14 +24,10 @@ def create_room(req: func.HttpRequest) -> func.HttpResponse:
         valid_until = body.get("valid_until")
 
         room = rooms.create_room(valid_from, valid_until)
-        return func.HttpResponse(
-            json.dumps(room), status_code=201, mimetype="application/json"
-        )
+        return func.HttpResponse(json.dumps(room), status_code=201, mimetype="application/json")
     except Exception as e:
         logging.error(f"Error creating room: {e}")
-        return func.HttpResponse(
-            json.dumps({"error": str(e)}), status_code=500, mimetype="application/json"
-        )
+        return func.HttpResponse(json.dumps({"error": str(e)}), status_code=500, mimetype="application/json")
 
 
 @bp.route(route="join-room", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
@@ -46,23 +40,13 @@ def join_room(req: func.HttpRequest) -> func.HttpResponse:
         role = body.get("role", "Presenter")
 
         if not room_id or not user_id:
-            return func.HttpResponse(
-                json.dumps({"error": "room_id and user_id are required"}),
-                status_code=400,
-                mimetype="application/json",
-            )
+            return func.HttpResponse(json.dumps({"error": "room_id and user_id are required"}), status_code=400, mimetype="application/json", )
 
         rooms.add_participant_to_room(room_id, user_id, role)
-        return func.HttpResponse(
-            json.dumps({"success": True, "room_id": room_id, "user_id": user_id}),
-            status_code=200,
-            mimetype="application/json",
-        )
+        return func.HttpResponse(json.dumps({"success": True, "room_id": room_id, "user_id": user_id}), status_code=200, mimetype="application/json", )
     except Exception as e:
         logging.error(f"Error joining room: {e}")
-        return func.HttpResponse(
-            json.dumps({"error": str(e)}), status_code=500, mimetype="application/json"
-        )
+        return func.HttpResponse(json.dumps({"error": str(e)}), status_code=500, mimetype="application/json")
 
 
 @bp.route(route="leave-room", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
@@ -74,19 +58,9 @@ def leave_room(req: func.HttpRequest) -> func.HttpResponse:
         user_id = body.get("user_id")
         logging.info(f"Leaving room: {room_id} for user: {user_id}")
         if not room_id or not user_id:
-            return func.HttpResponse(
-                json.dumps({"error": "room_id and user_id are required"}),
-                status_code=400,
-                mimetype="application/json",
-            )
+            return func.HttpResponse(json.dumps({"error": "room_id and user_id are required"}), status_code=400, mimetype="application/json", )
         rooms.remove_participant_from_room(room_id, user_id)
-        return func.HttpResponse(
-            json.dumps({"success": True, "room_id": room_id, "user_id": user_id}),
-            status_code=200,
-            mimetype="application/json",
-        )
+        return func.HttpResponse(json.dumps({"success": True, "room_id": room_id, "user_id": user_id}), status_code=200, mimetype="application/json", )
     except Exception as e:
         logging.error(f"Error leaving room: {e}")
-        return func.HttpResponse(
-            json.dumps({"error": str(e)}), status_code=500, mimetype="application/json"
-        )
+        return func.HttpResponse(json.dumps({"error": str(e)}), status_code=500, mimetype="application/json")

@@ -91,7 +91,6 @@ export async function togglePostLike(postId: string, username: string): Promise<
   return { liked: data.liked };
 }
 
-
 /**
  * Delete a post
  * Backend endpoint: POST /post/delete
@@ -103,7 +102,8 @@ export async function deletePostAzure(postId: string, username: string): Promise
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      username : username, postId : postId
+      username: username,
+      postId: postId
     })
   });
 

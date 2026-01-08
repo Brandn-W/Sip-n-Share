@@ -38,9 +38,7 @@ from routes.comment_delete import bp as comment_delete_bp
 azure_logger = logging.getLogger("azure")
 azure_logger.setLevel(logging.WARNING)
 
-azure_core_logger = logging.getLogger(
-    "azure.core.pipeline.policies.http_logging_policy"
-)
+azure_core_logger = logging.getLogger("azure.core.pipeline.policies.http_logging_policy")
 azure_core_logger.setLevel(logging.WARNING)
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)

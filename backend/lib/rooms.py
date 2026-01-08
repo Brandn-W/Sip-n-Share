@@ -7,9 +7,7 @@ from azure.communication.rooms import ParticipantRole, RoomParticipant, RoomsCli
 
 from lib.creds import get_secret
 
-rooms_client: RoomsClient = RoomsClient.from_connection_string(
-    get_secret("COMMUNICATION_SERVICES_CONNECTION_STRING")
-)
+rooms_client: RoomsClient = RoomsClient.from_connection_string(get_secret("COMMUNICATION_SERVICES_CONNECTION_STRING"))
 
 
 # ISO 8601 format date strings
@@ -21,9 +19,7 @@ class Room(TypedDict):
     participant_count: int
 
 
-def add_participant_to_room(
-    room_id: str, user_id: str, role: str = "Presenter"
-) -> bool:
+def add_participant_to_room(room_id: str, user_id: str, role: str = "Presenter") -> bool:
     """Add a user as a participant to a room."""
     participant_role = ParticipantRole.PRESENTER
     if role == "Attendee":
@@ -31,10 +27,7 @@ def add_participant_to_room(
     elif role == "Consumer":
         participant_role = ParticipantRole.CONSUMER
 
-    participant = RoomParticipant(
-        communication_identifier=CommunicationUserIdentifier(user_id),
-        role=participant_role,
-    )
+    participant = RoomParticipant(communication_identifier=CommunicationUserIdentifier(user_id), role=participant_role, )
     rooms_client.add_or_update_participants(room_id=room_id, participants=[participant])
     return True
 
@@ -55,15 +48,7 @@ def list_rooms() -> list[Room]:
                 logging.warning(f"Failed to get participants for room {room.id}: {e}")
                 participant_count = 0
 
-            rooms.append(
-                {
-                    "created_at": str(room.created_at),
-                    "id": room.id,
-                    "valid_from": str(room.valid_from),
-                    "valid_until": str(room.valid_until),
-                    "participant_count": participant_count,
-                }
-            )
+            rooms.append({"created_at": str(room.created_at), "id": room.id, "valid_from": str(room.valid_from), "valid_until": str(room.valid_until), "participant_count": participant_count, })
     return rooms
 
 
@@ -88,9 +73,7 @@ def create_room(valid_from: str = None, valid_until: str = None) -> Room:
     duration = valid_until - valid_from
 
     if duration > max_duration:
-        raise ValueError(
-            f"Room duration cannot exceed 1 hour. Requested: {duration}, Maximum: {max_duration}"
-        )
+        raise ValueError(f"Room duration cannot exceed 1 hour. Requested: {duration}, Maximum: {max_duration}")
 
     if duration <= timedelta(0):
         raise ValueError("valid_until must be after valid_from")
@@ -109,7 +92,5 @@ def create_room(valid_from: str = None, valid_until: str = None) -> Room:
 def remove_participant_from_room(room_id: str, user_id: str) -> bool:
     """Remove a user from a room."""
     participant_identifier = CommunicationUserIdentifier(user_id)
-    rooms_client.remove_participants(
-        room_id=room_id, participants=[participant_identifier]
-    )
+    rooms_client.remove_participants(room_id=room_id, participants=[participant_identifier])
     return True

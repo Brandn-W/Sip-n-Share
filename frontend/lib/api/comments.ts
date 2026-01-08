@@ -138,7 +138,8 @@ export async function deleteCommentAzure(commentId: string, username: string): P
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      username : username, id : commentId
+      username: username,
+      id: commentId
     })
   });
 

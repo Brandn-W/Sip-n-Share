@@ -12,6 +12,4 @@ bp = func.Blueprint()
 def acs_token(req: func.HttpRequest) -> func.HttpResponse:
     logging.info(f"Request: {req.route_params}")
     acs_token_response = get_acs_token(req.route_params.get("acs_user_id"))
-    return func.HttpResponse(
-        json.dumps(acs_token_response), status_code=200, mimetype="application/json"
-    )
+    return func.HttpResponse(json.dumps(acs_token_response), status_code=200, mimetype="application/json")
