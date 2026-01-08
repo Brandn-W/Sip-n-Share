@@ -2,11 +2,11 @@
 
 ## Description
 
-Contains all the backend logic for the project.
+Contains all the frontend logic for the project.
 
 ## Installing requirements:
 
-Execute from backend folder
+Execute from frontend folder
 
 ```bash
 npm i
@@ -14,7 +14,7 @@ npm i
 
 ## Deployment:
 
-Execute from backend folder.
+Execute from frontend folder.
 
 ```bash
 gcloud app deploy --version test
