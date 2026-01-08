@@ -1,6 +1,6 @@
 # Cloud App Development CW2 Repo
 
-## Base Setup
+## Base Setup (EXAMINER INSTRUCTIONS)
 
 ### Root Folder [root](./)
 
@@ -22,6 +22,24 @@ pip install -r requirements.txt
 npm install
 ```
 
+### DEPLOYMENT:
+
+First, make sure you have set up your Function App and GCloud app.
+
+(From project root) 
+```bash
+cd ./backend
+func azure functionapp publish <YOUR FUNCTION APP NAME>
+cd ../frontend
+gcloud app deploy --version test
+```
+
+
+
+
+
+
+
 ### Running the Application [root](./)
 
 ```bash
@@ -30,14 +48,13 @@ npm run dev
 
 **Reason**: This will start the application.
 _Note: This will start the backend and frontend servers simultaneously._
-
 ## Next Steps
 
 - [Fill local.settings.json](./local.settings.json.example) (Required)
 
 - [Setup pre-commit hooks](./docs/PRE_COMMIT_SETUP.md) (Recommended)
 
-- [Setup CI/CD](./docs/CI.md) (Optional)
+- [Setup CI/CD](./docs/CICD.md) (Optional)
 - [Setup Terraform](./docs/TERRAFORM.md) (Optional)
 
 ## Documentation
