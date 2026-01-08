@@ -147,7 +147,7 @@ def remove_duplicates(xs: list):
 
 
 def unsupported_language(translation: dict) -> bool:
-    return (translation["score"] < 0.2 or translation["language"] not in supported_languages)
+    return (translation["score"] < 0.1 or translation["language"] not in supported_languages)
 
 
 def getModerationInfo(prompt):
