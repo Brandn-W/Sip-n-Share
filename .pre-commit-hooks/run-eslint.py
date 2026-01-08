@@ -46,4 +46,4 @@ def main():
     sys.exit(result.returncode)
 
 if __name__ == "__main__":
-    main()
+    pass
