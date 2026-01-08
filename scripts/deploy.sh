@@ -1,6 +1,6 @@
 #!/bin/bash
 
-./build_backend.sh
-./build_frontend.sh
-./deploy_backend.sh
-./deploy_frontend.sh
+scripts/build_backend.sh
+scripts/build_frontend.sh
+scripts/deploy_backend.sh
+scripts/deploy_frontend.sh
